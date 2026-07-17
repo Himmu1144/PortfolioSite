@@ -24,8 +24,129 @@ export const hero = {
     tail: "leads handled by my AI systems — in production",
   },
   ctaPrimary: { label: "See the work", href: "#work" },
-  ctaSecondary: { label: "Call my AI agent", href: "#voice", note: "[DEMO-NUMBER]" },
+  ctaSecondary: { label: "Call my AI agent", href: "#work", note: "[DEMO-NUMBER]" },
 };
+
+export type WorkCategory = {
+  id: string;
+  name: string;
+  tag: string;
+  blurb: string;
+  metric?: { value: string; label: string };
+  image: string; // placeholder until real screenshots/renders provided
+  constellation: { points: [number, number][]; path: string };
+};
+
+export const workCategories: WorkCategory[] = [
+  {
+    id: "ai-voice-agents",
+    name: "AI Voice Agents",
+    tag: "LiveKit · live demo",
+    blurb:
+      "A platform for creating and deploying AI voice agents on a LiveKit realtime pipeline. Call the demo line and talk to one.",
+    image: "[IMG-VOICE]",
+    constellation: {
+      points: [
+        [10, 60],
+        [30, 40],
+        [50, 60],
+        [70, 35],
+        [90, 50],
+      ],
+      path: "M10 60 L30 40 L50 60 L70 35 L90 50",
+    },
+  },
+  {
+    id: "ai-automations",
+    name: "AI Automations",
+    tag: "n8n · WhatsApp · AI APIs",
+    blurb:
+      "Workflow automations wired into real operations — n8n / Make pipelines, WhatsApp Business API flows with Meta approvals handled, OpenAI / Gemini / Claude integrations.",
+    image: "[IMG-AUTOMATIONS]",
+    constellation: {
+      points: [
+        [50, 12],
+        [82, 32],
+        [76, 68],
+        [46, 84],
+        [16, 62],
+        [22, 28],
+      ],
+      path: "M50 12 L82 32 L76 68 L46 84 L16 62 L22 28 Z",
+    },
+  },
+  {
+    id: "crm-systems",
+    name: "CRM Systems",
+    tag: "OnlyBigCars · LexTalk · in production",
+    blurb:
+      "Custom CRMs used daily by real sales teams — OnlyBigCars with the full WhatsApp lifecycle automated, and LexTalk for event management.",
+    metric: { value: "10,600+", label: "leads managed" },
+    image: "[IMG-CRM]",
+    constellation: {
+      points: [
+        [14, 18],
+        [86, 18],
+        [62, 52],
+        [52, 84],
+        [42, 52],
+      ],
+      path: "M14 18 L86 18 L62 52 L52 84 L42 52 L14 18",
+    },
+  },
+  {
+    id: "web-saas",
+    name: "Web & SaaS",
+    tag: "VahanOne · live",
+    blurb: "[VAHANONE-DETAILS] — live SaaS products, built and shipped.",
+    image: "[IMG-SAAS]",
+    constellation: {
+      points: [
+        [14, 80],
+        [40, 56],
+        [62, 46],
+        [86, 20],
+        [76, 62],
+      ],
+      path: "M14 80 L40 56 L62 46 L86 20 M62 46 L76 62",
+    },
+  },
+  {
+    id: "internal-tools",
+    name: "Internal Tools",
+    tag: "[INTERNAL-TOOLS-TAG]",
+    blurb: "[INTERNAL-TOOLS-DETAILS] — details coming.",
+    image: "[IMG-TOOLS]",
+    constellation: {
+      points: [
+        [18, 70],
+        [34, 28],
+        [54, 54],
+        [76, 24],
+        [86, 64],
+      ],
+      path: "M18 70 L34 28 L54 54 L76 24 L86 64",
+    },
+  },
+  {
+    id: "experiments",
+    name: "Experiments",
+    tag: "VibeSync · Mentos",
+    blurb:
+      "[PERSONAL-PROJECTS-DETAILS] — VibeSync, Mentos and other things built for the joy of it.",
+    image: "[IMG-EXPERIMENTS]",
+    constellation: {
+      points: [
+        [10, 76],
+        [28, 28],
+        [50, 58],
+        [72, 26],
+        [90, 74],
+      ],
+      path: "M10 76 L28 28 L50 58 L72 26 L90 74",
+    },
+  },
+];
 
 export type WorkProject = {
   id: string;
