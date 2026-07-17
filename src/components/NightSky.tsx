@@ -102,6 +102,8 @@ export default function NightSky() {
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
       if (!visible) return;
+      // Hero is pinned behind later sections — stop drawing once fully covered
+      if (window.scrollY > window.innerHeight * 1.25) return;
       const t = now / 1000;
 
       ctx.clearRect(0, 0, w, h);

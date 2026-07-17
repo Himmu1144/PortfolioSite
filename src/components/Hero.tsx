@@ -99,10 +99,10 @@ export default function Hero() {
   });
 
   return (
-    <div ref={wrapRef} id="top" className="relative h-svh">
+    <div ref={wrapRef} id="top" className="sticky top-0 h-svh">
       <motion.section
         style={reduced ? undefined : { scale, filter: blur, opacity: dim }}
-        className="sticky top-0 flex h-svh flex-col items-center justify-center overflow-hidden"
+        className="flex h-full flex-col items-center justify-center overflow-hidden"
       >
         <NightSky />
         <LightRain />
