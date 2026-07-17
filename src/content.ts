@@ -27,73 +27,167 @@ export const hero = {
   ctaSecondary: { label: "Call my AI agent", href: "#voice", note: "[DEMO-NUMBER]" },
 };
 
-export type Project = {
+export type WorkProject = {
   id: string;
   name: string;
   tag: string;
-  status: string;
-  summary: string;
-  highlights: string[];
+  blurb: string; // one-liner for the hover preview
   metric?: { value: string; label: string };
-  video?: { placeholder: string; duration: string };
-  link?: string;
-  depth: "flagship" | "medium" | "brief";
+  /** Unique constellation glyph: star points (0-100 space) + connecting path */
+  constellation: { points: [number, number][]; path: string };
+  expanded: {
+    summary: string;
+    highlights: string[];
+    videos?: { placeholder: string; duration: string; label: string }[];
+    cta?: { label: string; note: string };
+    link?: string;
+  };
 };
 
-export const projects: Project[] = [
+export const workProjects: WorkProject[] = [
   {
-    id: "onlybigcars",
-    name: "OnlyBigCars CRM",
-    tag: "WhatsApp automation · CRM",
-    status: "Live in production — used daily by the sales team",
-    summary:
-      "Custom CRM for a car-servicing chain in India. Every stage of the lead lifecycle triggers automated WhatsApp Business API messages — from first contact to 6-month re-service campaigns.",
-    highlights: [
-      "Welcome message fires the moment a lead is created",
-      "Appointment scheduling confirmations + pre-appointment reminders",
-      "Auto-generated job-card PDF sent via WhatsApp",
-      "Estimate PDF with costs, payment-due receipts, completion message",
-      "6-month re-service reminder campaigns",
-      "Admin panel, lead pipeline, status tracking, telephony integration",
-    ],
+    id: "voice",
+    name: "AI Voice Agents",
+    tag: "LiveKit · live demo",
+    blurb: "A platform for creating and deploying AI voice agents.",
+    constellation: {
+      points: [
+        [10, 60],
+        [30, 40],
+        [50, 60],
+        [70, 35],
+        [90, 50],
+      ],
+      path: "M10 60 L30 40 L50 60 L70 35 L90 50",
+    },
+    expanded: {
+      summary:
+        "A platform I built for creating and deploying AI voice agents, on a LiveKit realtime audio pipeline. Don't take my word for it — call the demo line and talk to one.",
+      highlights: [
+        "Create and deploy voice agents from a dashboard",
+        "LiveKit-based realtime audio pipeline",
+        "Currently being polished for public showing",
+      ],
+      cta: { label: "Call the live agent", note: "[DEMO-NUMBER]" },
+    },
+  },
+  {
+    id: "automations",
+    name: "Automations",
+    tag: "n8n · WhatsApp · AI APIs",
+    blurb: "Workflow automations wired into real business operations.",
+    constellation: {
+      points: [
+        [50, 12],
+        [82, 32],
+        [76, 68],
+        [46, 84],
+        [16, 62],
+        [22, 28],
+      ],
+      path: "M50 12 L82 32 L76 68 L46 84 L16 62 L22 28 Z",
+    },
+    expanded: {
+      summary:
+        "AI workflow automation and integrations — n8n / Make pipelines, OpenAI / Gemini / Claude APIs, and WhatsApp Business API flows with Meta template approvals handled.",
+      highlights: [
+        "[AUTOMATIONS-LIST] — specific automation types to be added",
+        "WhatsApp Business API: status-triggered flows, PDF generation & delivery",
+        "Meta compliance & template approvals — no banned numbers",
+      ],
+    },
+  },
+  {
+    id: "crm",
+    name: "CRM Systems",
+    tag: "OnlyBigCars · LexTalk · in production",
+    blurb: "Custom CRMs used daily by real sales teams.",
     metric: { value: "10,600+", label: "leads managed" },
-    video: { placeholder: "[LOOM-OBC]", duration: "55s" },
-    depth: "flagship",
-  },
-  {
-    id: "lextalk",
-    name: "LexTalk CRM",
-    tag: "CRM · Dashboards",
-    status: "Live in production",
-    summary:
-      "Custom CRM for an event-management company — lead pipeline, client records, and dashboards their team works in every day.",
-    highlights: ["Lead pipeline", "Client records", "Operational dashboards"],
-    video: { placeholder: "[LOOM-LEXTALK]", duration: "44s" },
-    depth: "medium",
-  },
-  {
-    id: "voice-platform",
-    name: "Zorrow Voice AI Platform",
-    tag: "Voice AI · LiveKit",
-    status: "Being polished for public showing",
-    summary:
-      "A platform for creating and deploying AI voice agents, built on LiveKit. Don't take my word for it — call the demo line and talk to one.",
-    highlights: [
-      "Create and deploy voice agents from a dashboard",
-      "LiveKit-based realtime audio pipeline",
-      "Live demo number you can call right now: [DEMO-NUMBER]",
-    ],
-    depth: "medium",
+    constellation: {
+      points: [
+        [14, 18],
+        [86, 18],
+        [62, 52],
+        [52, 84],
+        [42, 52],
+      ],
+      path: "M14 18 L86 18 L62 52 L52 84 L42 52 L14 18",
+    },
+    expanded: {
+      summary:
+        "OnlyBigCars: custom CRM for a car-servicing chain — 10,600+ leads managed, with the full WhatsApp lifecycle automated: welcome on new lead, appointment confirmations, reminders, auto-generated job-card and estimate PDFs, payment receipts, completion messages, and 6-month re-service campaigns. LexTalk: CRM for an event-management company — pipeline, client records, dashboards.",
+      highlights: [
+        "Live in production, used daily by sales teams",
+        "WhatsApp Business API automation tied to lead status",
+        "Auto-generated PDFs (job cards, estimates, receipts) sent via WhatsApp",
+        "Admin panel, lead pipeline, telephony integration",
+      ],
+      videos: [
+        { placeholder: "[LOOM-OBC]", duration: "55s", label: "OnlyBigCars demo" },
+        { placeholder: "[LOOM-LEXTALK]", duration: "44s", label: "LexTalk walkthrough" },
+      ],
+    },
   },
   {
     id: "vahanone",
     name: "VahanOne",
-    tag: "SaaS",
-    status: "Live",
-    summary: "[VAHANONE-DETAILS] — a live SaaS product.",
-    highlights: [],
-    link: "[VAHANONE-URL]",
-    depth: "brief",
+    tag: "SaaS · live",
+    blurb: "[VAHANONE-DETAILS] — a live SaaS product.",
+    constellation: {
+      points: [
+        [14, 80],
+        [40, 56],
+        [62, 46],
+        [86, 20],
+        [76, 62],
+      ],
+      path: "M14 80 L40 56 L62 46 L86 20 M62 46 L76 62",
+    },
+    expanded: {
+      summary: "[VAHANONE-DETAILS] — details and link coming.",
+      highlights: [],
+      link: "[VAHANONE-URL]",
+    },
+  },
+  {
+    id: "vibesync",
+    name: "VibeSync",
+    tag: "[VIBESYNC-TAG]",
+    blurb: "[VIBESYNC-DETAILS]",
+    constellation: {
+      points: [
+        [18, 70],
+        [34, 28],
+        [54, 54],
+        [76, 24],
+        [86, 64],
+      ],
+      path: "M18 70 L34 28 L54 54 L76 24 L86 64",
+    },
+    expanded: {
+      summary: "[VIBESYNC-DETAILS] — details coming.",
+      highlights: [],
+    },
+  },
+  {
+    id: "mentos",
+    name: "Mentos",
+    tag: "[MENTOS-TAG]",
+    blurb: "[MENTOS-DETAILS]",
+    constellation: {
+      points: [
+        [10, 76],
+        [28, 28],
+        [50, 58],
+        [72, 26],
+        [90, 74],
+      ],
+      path: "M10 76 L28 28 L50 58 L72 26 L90 74",
+    },
+    expanded: {
+      summary: "[MENTOS-DETAILS] — details coming.",
+      highlights: [],
+    },
   },
 ];
 
