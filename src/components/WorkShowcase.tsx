@@ -125,7 +125,7 @@ function Constellation({
           : "none",
       }}
     >
-      {/* Lines: always faintly drawn; glow violet when active */}
+      {/* Lines: always faintly drawn; ignite violet when the rocket arrives (~0.9s) */}
       <motion.path
         d={cat.constellation.path}
         fill="none"
@@ -136,7 +136,7 @@ function Constellation({
           pathLength: 1,
           opacity: 1,
         }}
-        transition={{ duration: 0.5, ease: EASE }}
+        transition={{ duration: 0.5, ease: EASE, delay: active ? 0.85 : 0 }}
       />
       {cat.constellation.points.map(([x, y], i) => (
         <motion.circle
@@ -149,10 +149,171 @@ function Constellation({
             fill: active ? "#ffffff" : "rgba(235,235,245,0.75)",
             opacity: active ? 1 : 0.7,
           }}
-          transition={{ duration: 0.3, delay: active ? 0.06 * i : 0 }}
+          transition={{ duration: 0.3, delay: active ? 0.9 + 0.06 * i : 0 }}
         />
       ))}
     </svg>
+  );
+}
+
+/* ---------- rocket: launches from the kid, bursts on the active constellation ---------- */
+type Spark = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  age: number;
+  violet: boolean;
+};
+type Rocket = {
+  fx: number;
+  fy: number;
+  cx: number;
+  cy: number;
+  tx: number;
+  ty: number;
+  t: number;
+  trail: { x: number; y: number }[];
+};
+
+function RocketFx({
+  active,
+  targets,
+}: {
+  active: number;
+  targets: React.RefObject<(HTMLSpanElement | null)[]>;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fx = useRef<{ rockets: Rocket[]; sparks: Spark[]; raf: number; running: boolean }>({
+    rockets: [],
+    sparks: [],
+    raf: 0,
+    running: false,
+  });
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Debounce: only launch once focus settles on a category
+    const timer = setTimeout(() => {
+      const canvas = canvasRef.current;
+      const el = targets.current?.[active];
+      if (!canvas || !el) return;
+      const cRect = canvas.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const tx = r.left - cRect.left + r.width / 2;
+      const ty = r.top - cRect.top + r.height / 2;
+      const fxp = 150; // kid's telescope tip
+      const fyp = cRect.height - 72;
+      // Control point bends the flight path into a nice arc
+      const cx = (fxp + tx) / 2 - 120;
+      const cy = Math.min(fyp, ty) - 140;
+
+      const state = fx.current;
+      state.rockets = [{ fx: fxp, fy: fyp, cx, cy, tx, ty, t: 0, trail: [] }];
+
+      if (!state.running) {
+        state.running = true;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(cRect.width * dpr);
+        canvas.height = Math.round(cRect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        let last = performance.now();
+        const loop = (now: number) => {
+          const dt = Math.min((now - last) / 1000, 0.05);
+          last = now;
+          ctx.clearRect(0, 0, cRect.width, cRect.height);
+
+          // Rockets
+          for (const rk of state.rockets) {
+            rk.t = Math.min(rk.t + dt / 0.65, 1);
+            const e = 1 - Math.pow(1 - rk.t, 2); // ease-out
+            const x =
+              (1 - e) * (1 - e) * rk.fx + 2 * (1 - e) * e * rk.cx + e * e * rk.tx;
+            const y =
+              (1 - e) * (1 - e) * rk.fy + 2 * (1 - e) * e * rk.cy + e * e * rk.ty;
+            rk.trail.unshift({ x, y });
+            if (rk.trail.length > 14) rk.trail.pop();
+
+            for (let i = 0; i < rk.trail.length - 1; i++) {
+              const a = (1 - i / rk.trail.length) * 0.7;
+              ctx.beginPath();
+              ctx.moveTo(rk.trail[i].x, rk.trail[i].y);
+              ctx.lineTo(rk.trail[i + 1].x, rk.trail[i + 1].y);
+              ctx.strokeStyle =
+                i < 3 ? `rgba(255,255,255,${a})` : `rgba(124,92,255,${a * 0.9})`;
+              ctx.lineWidth = Math.max(0.5, 2 * (1 - i / rk.trail.length));
+              ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.arc(x, y, 2, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255,255,255,0.95)";
+            ctx.fill();
+
+            // Arrival → burst
+            if (rk.t >= 1) {
+              for (let i = 0; i < 26; i++) {
+                const ang = (Math.PI * 2 * i) / 26 + Math.random() * 0.4;
+                const speed = 40 + Math.random() * 110;
+                state.sparks.push({
+                  x: rk.tx,
+                  y: rk.ty,
+                  vx: Math.cos(ang) * speed,
+                  vy: Math.sin(ang) * speed,
+                  life: 0.6 + Math.random() * 0.5,
+                  age: 0,
+                  violet: Math.random() < 0.6,
+                });
+              }
+            }
+          }
+          state.rockets = state.rockets.filter((r) => r.t < 1);
+
+          // Sparks
+          for (const s of state.sparks) {
+            s.age += dt;
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            s.vy += 70 * dt; // gravity
+            const a = Math.max(0, 1 - s.age / s.life);
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, 1.6 * a + 0.4, 0, Math.PI * 2);
+            ctx.fillStyle = s.violet
+              ? `rgba(159, 130, 255, ${a})`
+              : `rgba(255, 255, 255, ${a * 0.9})`;
+            ctx.fill();
+          }
+          state.sparks = state.sparks.filter((s) => s.age < s.life);
+
+          if (state.rockets.length > 0 || state.sparks.length > 0) {
+            state.raf = requestAnimationFrame(loop);
+          } else {
+            ctx.clearRect(0, 0, cRect.width, cRect.height);
+            state.running = false;
+          }
+        };
+        state.raf = requestAnimationFrame(loop);
+      }
+    }, 260);
+
+    return () => clearTimeout(timer);
+  }, [active, targets]);
+
+  useEffect(() => {
+    const state = fx.current;
+    return () => cancelAnimationFrame(state.raf);
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+      aria-hidden
+    />
   );
 }
 
@@ -195,6 +356,7 @@ function TelescopeKid({ aimIndex }: { aimIndex: number }) {
 /* ---------- the scroll-locked showcase ---------- */
 export default function WorkShowcase() {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const constellationRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [active, setActive] = useState(0);
   const [openCat, setOpenCat] = useState<number | null>(null);
 
@@ -265,6 +427,9 @@ export default function WorkShowcase() {
                 {/* Staircase: each constellation steps further right, descending diagonally.
                     The card anchors to the glyph itself so spacing is identical on every row. */}
                 <span
+                  ref={(el) => {
+                    constellationRefs.current[i] = el;
+                  }}
                   className="relative hidden md:flex"
                   style={{ transform: `translateX(${i * 22}px)` }}
                 >
@@ -363,6 +528,7 @@ export default function WorkShowcase() {
         </div>
 
         <TelescopeKid aimIndex={active} />
+        <RocketFx active={active} targets={constellationRefs} />
       </section>
 
       {/* Category detail panel — slides in from the right */}
