@@ -82,7 +82,7 @@ body {
 .cursor-dot.cursor-invert {
   width: 56px;
   height: 56px;
-  background: #fff;
+  background: var(--accent);
 }
 .cursor-dot.cursor-invert.cursor-press {
   width: 42px;
