@@ -406,7 +406,7 @@ export default function WorkShowcase() {
             return (
               <div
                 key={c.id}
-                className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-4 py-3 md:grid-cols-[3rem_minmax(0,auto)_12rem_minmax(0,1fr)] md:gap-5 md:py-4"
+                className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-4 py-3 md:grid-cols-[3rem_clamp(20rem,40vw,36rem)_10rem_minmax(0,1fr)] md:gap-5 md:py-4"
               >
                 <span
                   className={`text-sm transition-all duration-500 ${
@@ -516,11 +516,6 @@ export default function WorkShowcase() {
           })}
         </div>
 
-        {/* Quiet subline between the kid and the counter */}
-        <p className="absolute bottom-7 left-1/2 hidden w-max -translate-x-1/2 text-xs text-faint md:block">
-          Real businesses use these every day — where there&apos;s a video,
-          watch it; where there&apos;s a number, call it.
-        </p>
 
         {/* Progress indicator */}
         <div className="absolute bottom-6 right-6 hidden font-[family-name:var(--font-display)] text-sm text-faint md:block">
