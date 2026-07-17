@@ -80,13 +80,13 @@ body {
     opacity 0.25s ease;
 }
 .cursor-dot.cursor-invert {
-  width: 88px;
-  height: 88px;
+  width: 56px;
+  height: 56px;
   background: #fff;
 }
 .cursor-dot.cursor-invert.cursor-press {
-  width: 64px;
-  height: 64px;
+  width: 42px;
+  height: 42px;
 }
 .cursor-hidden {
   opacity: 0;
