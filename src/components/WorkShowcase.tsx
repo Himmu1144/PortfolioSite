@@ -431,6 +431,12 @@ export default function WorkShowcase() {
                       constellationRefs.current[i] = el;
                     }}
                     className="relative hidden md:flex"
+                    // Nudge the shorter top rows so their glyphs line up with row 04's
+                    style={{
+                      marginLeft: `calc(clamp(1.6rem, 3.8vw, 3rem) * ${
+                        [1.5, 1.5, 2.7, 0, 0, 0][i]
+                      })`,
+                    }}
                   >
                   <Constellation cat={c} active={isActive} />
 
