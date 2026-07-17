@@ -43,7 +43,7 @@ export default function Splash() {
     <AnimatePresence>
       {show && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-background"
+          className="fixed inset-0 z-[80] flex items-center justify-center overflow-hidden bg-background"
           exit={{ y: "-100%" }}
           transition={{ duration: 0.7, ease: EASE }}
         >

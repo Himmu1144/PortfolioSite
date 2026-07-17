@@ -3,6 +3,7 @@ import Splash from "@/components/Splash";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
+import CaseStudies from "@/components/CaseStudies";
 
 /**
  * Step 0: section shells only — each becomes a real component in Steps 1–4.
@@ -44,7 +45,7 @@ export default function Home() {
       <Hero />
       <Marquee />
 
-      <Shell id="work" step="Step 2" title="Case studies" />
+      <CaseStudies />
       <Shell id="services" step="Step 3" title="Productized offers" />
       <Shell id="process" step="Step 4" title="How I work" />
       <Shell id="contact" step="Step 4" title="Contact" />
