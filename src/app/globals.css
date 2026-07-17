@@ -59,11 +59,8 @@ body {
 }
 
 /* ---------- Custom cursor ---------- */
-.has-custom-cursor,
-.has-custom-cursor * {
-  cursor: none !important;
-}
-/* Single dot, dmind-style; expands into an inverting disc over text/links */
+/* Native cursor stays visible — the ball is a trailing companion.
+   Single dot, dmind-style; expands into an inverting disc over text/links */
 .cursor-dot {
   position: fixed;
   top: 0;

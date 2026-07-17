@@ -16,7 +16,6 @@ export default function Cursor() {
     if (!window.matchMedia("(pointer: fine)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setEnabled(true);
-    document.documentElement.classList.add("has-custom-cursor");
 
     let mx = window.innerWidth / 2;
     let my = window.innerHeight / 2;
@@ -61,7 +60,6 @@ export default function Cursor() {
 
     return () => {
       cancelAnimationFrame(raf);
-      document.documentElement.classList.remove("has-custom-cursor");
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseover", onOver);
       window.removeEventListener("mousedown", onDown);
