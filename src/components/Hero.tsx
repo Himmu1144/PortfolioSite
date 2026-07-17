@@ -76,7 +76,7 @@ export default function Hero() {
 
   useEffect(() => {
     // Sync with the splash: start mid-curtain-lift so it reads as one motion
-    const delay = splashState.active ? 1800 : 80;
+    const delay = splashState.active ? 2400 : 80;
     const t = setTimeout(() => setReady(true), delay);
 
     let t2: ReturnType<typeof setTimeout> | undefined;
