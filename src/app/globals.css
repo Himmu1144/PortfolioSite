@@ -228,7 +228,7 @@ body {
 }
 .kid-body {
   animation: kid-sway 6s ease-in-out infinite;
-  transform-origin: 88px 124px;
+  transform-origin: 104px 122px;
   transform-box: view-box;
 }
 @keyframes kid-sway {

@@ -242,36 +242,26 @@ export default function NightSky() {
           d="M-10 150 L-10 128 Q60 108 130 124 Q200 138 270 132 L270 150 Z"
           fill="#050506"
         />
-        {/* Kid group (idle sway) — real-kid proportions, back view */}
+        {/* Kid group (idle sway) */}
         <g className="kid-body" fill="#050506">
-          {/* Head — slightly oval, tilted up-right, with messy hair tufts */}
-          <ellipse cx="89" cy="53" rx="8" ry="8.6" />
-          <path d="M81 50 Q80 44 84 45.5 Q84.5 42.5 88 43.5 Q90 41 92 44 Q95.5 43 95.5 46.5 Q98 47.5 96.5 51 L82 52 Z" />
-          {/* Tiny ears peeking from behind */}
-          <ellipse cx="81.5" cy="54" rx="1.6" ry="2.2" />
-          <ellipse cx="96.3" cy="53.5" rx="1.5" ry="2.1" />
-          {/* Neck */}
-          <path d="M86.5 60 L91.5 60 L91 65 L87 65 Z" />
-          {/* Torso — jacket with sloped shoulders, slight lean, flared hem */}
-          <path d="M79 68 Q80 64.5 84 64 L94 64 Q98 64.5 99 68 L100.5 86 Q101 95 97 96.5 L81 96.5 Q77 95 77.8 86 Z" />
-          {/* Resting arm (left side), hanging with a small hand */}
-          <path d="M79.5 67 Q75.5 70 75 79 Q74.6 87 76.5 92 L80 92 Q79 85 79.5 78 Q80 71 82 68 Z" />
-          <circle cx="78" cy="93.5" r="2.4" />
-          {/* Legs — natural stance, feet slightly apart */}
-          <path d="M81 96.5 L80.5 121 Q80.5 123 83 123 L86 123 Q87.5 123 87.3 121 L87.8 96.5 Z" />
-          <path d="M90.5 96.5 L90.8 121 Q90.8 123 93 123 L96 123 Q97.8 123 97.6 121 L96.8 96.5 Z" />
-          {/* Shoes — small forward bumps */}
-          <path d="M80.5 121 Q77.5 121.5 77.8 123.5 Q78 125 81 124.8 L86.5 124.5 L86.8 121.5 Z" />
-          <path d="M90.8 121 L96.9 121.3 Q99.8 121.8 99.5 123.6 Q99.2 125.2 96.5 125 L91 124.6 Z" />
-          {/* Pointing arm — tapered, bent at the elbow, ends in a finger; rotates to follow shooting stars */}
+          {/* Legs */}
+          <path d="M96 122 L94 100 L102 100 L101 122 Q101 124 98.5 124 Q96 124 96 122 Z" />
+          <path d="M106 121 L104 100 L112 100 L111 121 Q111 123 108.5 123 Q106 123 106 121 Z" />
+          {/* Torso — slight lean back, looking up */}
+          <path d="M93 102 Q91 82 97 74 Q102 68 108 72 Q114 76 113 88 Q112.5 96 112 102 Z" />
+          {/* Left arm resting down */}
+          <path d="M95 78 Q90 86 91 95 L95 96 Q96 88 99 81 Z" />
+          {/* Head — tilted up toward the sky */}
+          <circle cx="106" cy="64" r="8.2" />
+          <path d="M100 68 Q104 72 110 70 L108 74 Q103 75 100 72 Z" />
+          {/* Pointing arm — rotates to follow shooting stars */}
           <g
             ref={armRef}
-            style={{ transformOrigin: "96px 69px", transformBox: "view-box" }}
+            style={{ transformOrigin: "108px 76px", transformBox: "view-box" }}
           >
-            <path d="M95 71 Q93.6 67.5 96.5 65.5 L103.5 57.5 L110.5 47 Q111.5 45.5 113 46.4 Q114.5 47.4 113.6 49 L107 59 L100.3 67.5 Q98.3 70.8 95 71 Z" />
-            {/* Hand + pointing finger */}
-            <circle cx="112.6" cy="47.6" r="2" />
-            <path d="M113.4 46.2 L117 41.8 Q117.8 40.8 118.7 41.6 Q119.5 42.4 118.7 43.4 L115.2 47.6 Z" />
+            <path d="M108 76 L130 52 Q132 50 133.5 51.5 Q135 53 133 55 L112 79 Z" />
+            {/* Tiny hand */}
+            <circle cx="132.5" cy="52.8" r="2.2" />
           </g>
         </g>
       </svg>
