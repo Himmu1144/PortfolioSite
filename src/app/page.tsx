@@ -2,7 +2,6 @@ import { Reveal } from "@/components/motion";
 import Splash from "@/components/Splash";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
-import Marquee from "@/components/Marquee";
 import CaseStudies from "@/components/CaseStudies";
 
 /**
@@ -43,9 +42,10 @@ export default function Home() {
       <Splash />
       <Nav />
       <Hero />
-      <Marquee />
 
-      <CaseStudies />
+      {/* Everything after the hero rides OVER it as it shrinks and blurs away */}
+      <div className="relative z-10 bg-background">
+        <CaseStudies />
       <Shell id="services" step="Step 3" title="Productized offers" />
       <Shell id="process" step="Step 4" title="How I work" />
       <Shell id="contact" step="Step 4" title="Contact" />
@@ -53,6 +53,7 @@ export default function Home() {
       <footer className="mx-auto w-full max-w-6xl px-6 py-10 border-t border-border text-sm text-faint">
         © {new Date().getFullYear()} Himanshu Sharma
       </footer>
+      </div>
     </main>
   );
 }

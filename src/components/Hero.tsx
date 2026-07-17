@@ -1,6 +1,12 @@
 "use client";
 
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import {
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { hero } from "@/content";
 import { splashState } from "@/components/Splash";
@@ -68,6 +74,17 @@ export default function Hero() {
   const reduced = useReducedMotion();
   const [ready, setReady] = useState(false);
 
+  // dmind-style exit: hero stays pinned while the next section slides over it;
+  // scroll progress scrubs the hero smaller, blurrier, dimmer.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: wrapRef,
+    offset: ["start start", "end start"],
+  });
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.88]);
+  const blur = useTransform(scrollYProgress, [0, 1], ["blur(0px)", "blur(14px)"]);
+  const dim = useTransform(scrollYProgress, [0, 0.9], [1, 0.45]);
+
   useEffect(() => {
     // Sync with the splash: start mid-curtain-lift so it reads as one motion
     const delay = splashState.active ? 2400 : 80;
@@ -82,12 +99,13 @@ export default function Hero() {
   });
 
   return (
-    <section
-      id="top"
-      className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden"
-    >
-      <NightSky />
-      <LightRain />
+    <div ref={wrapRef} id="top" className="relative h-svh">
+      <motion.section
+        style={reduced ? undefined : { scale, filter: blur, opacity: dim }}
+        className="sticky top-0 flex h-svh flex-col items-center justify-center overflow-hidden"
+      >
+        <NightSky />
+        <LightRain />
 
       <div className="mx-auto w-full max-w-6xl px-6 pt-20 pb-16 text-center">
         <h1 className="font-[family-name:var(--font-display)] font-bold uppercase leading-[1.02] tracking-tight text-[clamp(2.4rem,6.8vw,5.2rem)]">
@@ -132,6 +150,7 @@ export default function Hero() {
           {hero.stat.tail}
         </motion.p>
       </div>
-    </section>
+      </motion.section>
+    </div>
   );
 }
