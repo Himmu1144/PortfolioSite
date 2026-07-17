@@ -27,7 +27,6 @@ type Shot = {
 export default function NightSky() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const armRef = useRef<SVGGElement>(null);
-  const hopRef = useRef<SVGGElement>(null);
   const kidRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
@@ -95,16 +94,6 @@ export default function NightSky() {
         born: now,
       });
       nextSpawn = now + 3500 + Math.random() * 4000;
-
-      // The kid does an excited little hop when a star appears
-      const hop = hopRef.current;
-      if (hop) {
-        hop.classList.remove("kid-hop");
-        // restart the animation
-        void (hop as unknown as HTMLElement).getBoundingClientRect?.();
-        hop.classList.add("kid-hop");
-        setTimeout(() => hop.classList.remove("kid-hop"), 700);
-      }
     };
 
     let armRot = 0; // current arm rotation (deg, 0 = drawn pose)
@@ -192,8 +181,8 @@ export default function NightSky() {
           (s) => s.x > -80 && s.x < w + 80 && s.y < h + 60 && now - s.born < 9000
         );
 
-        // ---- Kid's arm: tracks stars, or idly wanders the sky when quiet ----
-        let target = Math.sin(t * 0.45) * 7 + Math.sin(t * 0.13) * 4;
+        // ---- Kid's arm tracks the nearest shooting star ----
+        let target = 0;
         if (shots.length > 0 && kidRef.current) {
           const kidRect = kidRef.current.getBoundingClientRect();
           const canvasRect = canvas.getBoundingClientRect();
@@ -255,15 +244,12 @@ export default function NightSky() {
         />
         {/* Kid group (idle sway) — real-kid proportions, back view */}
         <g className="kid-body" fill="#050506">
-          <g ref={hopRef}>
-          {/* Head — own subtle tilt animation, like he's scanning the sky */}
-          <g className="kid-head">
-            <ellipse cx="89" cy="53" rx="8" ry="8.6" />
-            <path d="M81 50 Q80 44 84 45.5 Q84.5 42.5 88 43.5 Q90 41 92 44 Q95.5 43 95.5 46.5 Q98 47.5 96.5 51 L82 52 Z" />
-            {/* Tiny ears peeking from behind */}
-            <ellipse cx="81.5" cy="54" rx="1.6" ry="2.2" />
-            <ellipse cx="96.3" cy="53.5" rx="1.5" ry="2.1" />
-          </g>
+          {/* Head — slightly oval, tilted up-right, with messy hair tufts */}
+          <ellipse cx="89" cy="53" rx="8" ry="8.6" />
+          <path d="M81 50 Q80 44 84 45.5 Q84.5 42.5 88 43.5 Q90 41 92 44 Q95.5 43 95.5 46.5 Q98 47.5 96.5 51 L82 52 Z" />
+          {/* Tiny ears peeking from behind */}
+          <ellipse cx="81.5" cy="54" rx="1.6" ry="2.2" />
+          <ellipse cx="96.3" cy="53.5" rx="1.5" ry="2.1" />
           {/* Neck */}
           <path d="M86.5 60 L91.5 60 L91 65 L87 65 Z" />
           {/* Torso — jacket with sloped shoulders, slight lean, flared hem */}
@@ -286,7 +272,6 @@ export default function NightSky() {
             {/* Hand + pointing finger */}
             <circle cx="112.6" cy="47.6" r="2" />
             <path d="M113.4 46.2 L117 41.8 Q117.8 40.8 118.7 41.6 Q119.5 42.4 118.7 43.4 L115.2 47.6 Z" />
-          </g>
           </g>
         </g>
       </svg>
