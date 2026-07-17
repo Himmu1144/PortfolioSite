@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { hero } from "@/content";
 import { splashState } from "@/components/Splash";
 import Magnetic from "@/components/Magnetic";
-import LightRain from "@/components/LightRain";
+import ListeningWave from "@/components/ListeningWave";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -85,7 +85,7 @@ export default function Hero() {
       id="top"
       className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden"
     >
-      <LightRain />
+      <ListeningWave />
 
       <div className="mx-auto w-full max-w-6xl px-6 pt-20 pb-16 text-center">
         <h1 className="font-[family-name:var(--font-display)] font-bold uppercase leading-[1.02] tracking-tight text-[clamp(2.4rem,6.8vw,5.2rem)]">
