@@ -190,6 +190,38 @@ body {
   opacity: 1;
 }
 
+/* ---------- Light rain (hero background) ---------- */
+.rain-streak {
+  position: absolute;
+  top: 0;
+  width: 1.5px;
+  border-radius: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--accent) 50%,
+    transparent
+  );
+  animation-name: rain-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes rain-fall {
+  from {
+    transform: translateY(-35vh);
+  }
+  to {
+    transform: translateY(135vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rain-streak {
+    animation: none;
+    opacity: 0.08 !important;
+  }
+}
+
 /* Placeholder marker style — anything awaiting real data is visibly tagged */
 .placeholder {
   color: var(--faint);

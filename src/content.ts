@@ -16,14 +16,13 @@ export const identity = {
 };
 
 export const hero = {
-  headline: "I build AI systems that run real businesses.",
-  subline:
-    "Voice agents, WhatsApp automation, and CRMs — live in production, used daily by real teams. Not demos. Not prototypes.",
-  metrics: [
-    { value: 10600, suffix: "+", label: "leads managed in production" },
-    { value: 2, suffix: "", label: "CRMs in daily use by real teams" },
-    { value: 55, suffix: "s", label: "to see it working on video" },
-  ],
+  headlineLine1: "I build AI systems",
+  headlineLine2: "that run real businesses.", // line 2 rendered in accent
+  stat: {
+    value: 10600,
+    suffix: "+",
+    tail: "leads handled by my AI systems — in production",
+  },
   ctaPrimary: { label: "See the work", href: "#work" },
   ctaSecondary: { label: "Call my AI agent", href: "#voice", note: "[DEMO-NUMBER]" },
 };
