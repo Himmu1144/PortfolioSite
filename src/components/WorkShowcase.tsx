@@ -406,7 +406,7 @@ export default function WorkShowcase() {
             return (
               <div
                 key={c.id}
-                className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-4 py-3 md:grid-cols-[3rem_clamp(20rem,40vw,36rem)_10rem_minmax(0,1fr)] md:gap-5 md:py-4"
+                className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-4 py-3 md:grid-cols-[3rem_minmax(0,1fr)_auto] md:gap-5 md:py-4"
               >
                 <span
                   className={`text-sm transition-all duration-500 ${
@@ -415,24 +415,23 @@ export default function WorkShowcase() {
                 >
                   0{i + 1}
                 </span>
-                <span
-                  className={`origin-left font-[family-name:var(--font-display)] text-[clamp(1.6rem,3.8vw,3rem)] font-bold uppercase leading-none tracking-tight transition-all duration-500 ${
-                    isActive
-                      ? "text-accent"
-                      : "text-foreground opacity-30"
-                  }`}
-                >
-                  {c.name}
-                </span>
-                {/* Staircase: each constellation steps further right, descending diagonally.
-                    The card anchors to the glyph itself so spacing is identical on every row. */}
-                <span
-                  ref={(el) => {
-                    constellationRefs.current[i] = el;
-                  }}
-                  className="relative hidden md:flex"
-                  style={{ transform: `translateX(${i * 22}px)` }}
-                >
+                {/* Name + constellation travel together: glyph sits a fixed beat after the text */}
+                <span className="flex min-w-0 items-center gap-10">
+                  <span
+                    className={`origin-left font-[family-name:var(--font-display)] text-[clamp(1.6rem,3.8vw,3rem)] font-bold uppercase leading-none tracking-tight transition-all duration-500 ${
+                      isActive
+                        ? "text-accent"
+                        : "text-foreground opacity-30"
+                    }`}
+                  >
+                    {c.name}
+                  </span>
+                  <span
+                    ref={(el) => {
+                      constellationRefs.current[i] = el;
+                    }}
+                    className="relative hidden md:flex"
+                  >
                   <Constellation cat={c} active={isActive} />
 
                   <AnimatePresence>
@@ -497,11 +496,12 @@ export default function WorkShowcase() {
                       </motion.button>
                     )}
                   </AnimatePresence>
+                  </span>
                 </span>
 
                 {/* Tag on the far right — fades out on the active row */}
                 <span
-                  className={`hidden text-right text-xs tracking-wide text-muted transition-opacity duration-300 md:block ${
+                  className={`hidden whitespace-nowrap text-right text-xs tracking-wide text-muted transition-opacity duration-300 md:block ${
                     isActive ? "opacity-0" : "opacity-50"
                   }`}
                 >
