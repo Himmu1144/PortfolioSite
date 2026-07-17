@@ -63,50 +63,33 @@ body {
 .has-custom-cursor * {
   cursor: none !important;
 }
+/* Single dot, dmind-style; expands into an inverting disc over text/links */
 .cursor-dot {
   position: fixed;
   top: 0;
   left: 0;
-  width: 6px;
-  height: 6px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--accent);
+  mix-blend-mode: difference;
   z-index: 70;
   pointer-events: none;
   will-change: transform;
-}
-.cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(244, 244, 245, 0.75);
-  mix-blend-mode: difference;
-  z-index: 69;
-  pointer-events: none;
-  will-change: transform;
-  background: transparent;
   transition:
-    width 0.25s ease,
-    height 0.25s ease,
-    border-color 0.25s ease,
-    background 0.25s ease,
+    width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s ease,
     opacity 0.25s ease;
 }
-/* The Eclipse: on hover the ring becomes a solid white disc with difference
-   blending — everything beneath it inverts, dmind-style */
-.cursor-ring.cursor-hover {
+.cursor-dot.cursor-invert {
+  width: 88px;
+  height: 88px;
+  background: #fff;
+}
+.cursor-dot.cursor-invert.cursor-press {
   width: 64px;
   height: 64px;
-  border-color: transparent;
-  background: #fff;
-  mix-blend-mode: difference;
-}
-.cursor-ring.cursor-press {
-  width: 40px;
-  height: 40px;
 }
 .cursor-hidden {
   opacity: 0;

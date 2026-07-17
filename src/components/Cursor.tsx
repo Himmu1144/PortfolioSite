@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Custom cursor: violet dot glued to the pointer + soft ring trailing with
- * physics lag. Ring expands over interactive elements, shrinks on press,
- * inverts what's beneath it (mix-blend difference). Desktop (fine pointer) only.
+ * dmind-style cursor: a single accent dot with slight follow-lag.
+ * Over interactive elements AND text it expands into a large white disc
+ * with difference blending — inverting whatever sits beneath it.
+ * Desktop (fine pointer) only.
  */
 export default function Cursor() {
   const dotRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
@@ -20,44 +20,37 @@ export default function Cursor() {
 
     let mx = window.innerWidth / 2;
     let my = window.innerHeight / 2;
-    let rx = mx;
-    let ry = my;
+    let x = mx;
+    let y = my;
     let raf: number;
 
     const onMove = (e: MouseEvent) => {
       mx = e.clientX;
       my = e.clientY;
-      // Dot follows instantly — zero perceived lag
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
-      }
     };
 
     const loop = () => {
-      rx += (mx - rx) * 0.16;
-      ry += (my - ry) * 0.16;
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
+      // Slight lag gives the dot physical weight
+      x += (mx - x) * 0.3;
+      y += (my - y) * 0.3;
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
       }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
 
-    const INTERACTIVE = "a, button, [role='button'], input, textarea, label, [data-cursor]";
+    // Invert over anything interactive OR textual — like dmind
+    const INVERT_TARGETS =
+      "a, button, [role='button'], input, textarea, label, [data-cursor], h1, h2, h3, h4, p, li, blockquote";
     const onOver = (e: MouseEvent) => {
-      const hit = (e.target as Element).closest?.(INTERACTIVE);
-      ringRef.current?.classList.toggle("cursor-hover", !!hit);
+      const hit = (e.target as Element).closest?.(INVERT_TARGETS);
+      dotRef.current?.classList.toggle("cursor-invert", !!hit);
     };
-    const onDown = () => ringRef.current?.classList.add("cursor-press");
-    const onUp = () => ringRef.current?.classList.remove("cursor-press");
-    const onLeave = () => {
-      dotRef.current?.classList.add("cursor-hidden");
-      ringRef.current?.classList.add("cursor-hidden");
-    };
-    const onEnter = () => {
-      dotRef.current?.classList.remove("cursor-hidden");
-      ringRef.current?.classList.remove("cursor-hidden");
-    };
+    const onDown = () => dotRef.current?.classList.add("cursor-press");
+    const onUp = () => dotRef.current?.classList.remove("cursor-press");
+    const onLeave = () => dotRef.current?.classList.add("cursor-hidden");
+    const onEnter = () => dotRef.current?.classList.remove("cursor-hidden");
 
     window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("mouseover", onOver, { passive: true });
@@ -79,10 +72,5 @@ export default function Cursor() {
   }, []);
 
   if (!enabled) return null;
-  return (
-    <>
-      <div ref={dotRef} className="cursor-dot" aria-hidden />
-      <div ref={ringRef} className="cursor-ring" aria-hidden />
-    </>
-  );
+  return <div ref={dotRef} className="cursor-dot" aria-hidden />;
 }
