@@ -116,15 +116,27 @@ function Constellation({
   active: boolean;
 }) {
   return (
-    <svg viewBox="0 0 100 100" className="h-12 w-14 shrink-0 md:h-14 md:w-[4.5rem]">
+    <svg
+      viewBox="0 0 100 100"
+      className="h-16 w-20 shrink-0 transition-[filter] duration-500"
+      style={{
+        filter: active
+          ? "drop-shadow(0 0 6px rgba(124,92,255,0.8))"
+          : "none",
+      }}
+    >
+      {/* Lines: always faintly drawn; glow violet when active */}
       <motion.path
         d={cat.constellation.path}
         fill="none"
-        stroke="#7c5cff"
-        strokeWidth={1.2}
         initial={false}
-        animate={{ pathLength: active ? 1 : 0, opacity: active ? 0.85 : 0 }}
-        transition={{ duration: 0.6, ease: EASE }}
+        animate={{
+          stroke: active ? "#a78fff" : "rgba(235,235,245,0.22)",
+          strokeWidth: active ? 1.4 : 1,
+          pathLength: 1,
+          opacity: 1,
+        }}
+        transition={{ duration: 0.5, ease: EASE }}
       />
       {cat.constellation.points.map(([x, y], i) => (
         <motion.circle
@@ -133,11 +145,11 @@ function Constellation({
           cy={y}
           initial={false}
           animate={{
-            r: active ? 2.4 : 0,
-            fill: active ? "#b3a1ff" : "rgba(235,235,245,0.5)",
-            opacity: active ? 1 : 0,
+            r: active ? 2.6 : 1.7,
+            fill: active ? "#ffffff" : "rgba(235,235,245,0.75)",
+            opacity: active ? 1 : 0.7,
           }}
-          transition={{ duration: 0.3, delay: active ? 0.08 * i : 0 }}
+          transition={{ duration: 0.3, delay: active ? 0.06 * i : 0 }}
         />
       ))}
     </svg>
@@ -204,8 +216,6 @@ export default function WorkShowcase() {
     };
   }, [openCat]);
 
-  const cat = workCategories[active];
-
   return (
     <div
       ref={wrapRef}
@@ -226,96 +236,110 @@ export default function WorkShowcase() {
           </h2>
         </div>
 
-        {/* Body: category list + active card */}
-        <div className="relative mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-8 px-6 pb-16 md:grid-cols-[1.15fr_0.85fr] md:gap-14">
-          {/* Category list */}
-          <div className="flex flex-col">
-            {workCategories.map((c, i) => {
-              const isActive = active === i;
-              return (
-                <div
-                  key={c.id}
-                  className="flex items-center gap-4 py-2.5 transition-all duration-500 md:gap-6 md:py-3"
-                  style={{ opacity: isActive ? 1 : 0.28 }}
-                >
-                  <span
-                    className={`w-8 text-sm transition-colors duration-500 ${
-                      isActive ? "text-accent" : "text-faint"
-                    }`}
-                  >
-                    0{i + 1}
-                  </span>
-                  <span
-                    className={`origin-left font-[family-name:var(--font-display)] text-[clamp(1.5rem,3.4vw,2.6rem)] font-bold uppercase leading-none tracking-tight transition-all duration-500 ${
-                      isActive ? "scale-[1.04] text-accent" : "text-foreground"
-                    }`}
-                  >
-                    {c.name}
-                  </span>
-                  <span className="hidden md:block">
-                    <Constellation cat={c} active={isActive} />
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Active category card */}
-          <div className="relative hidden md:block">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={cat.id}
-                initial={{ opacity: 0, y: 26 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -18 }}
-                transition={{ duration: 0.45, ease: EASE }}
-                className="rounded-2xl border border-border bg-surface/80 p-5 backdrop-blur-sm"
+        {/* Body: catalog rows — number | name | constellation | tag,
+            with the compact card floating at the active row's height */}
+        <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 pb-16">
+          {workCategories.map((c, i) => {
+            const isActive = active === i;
+            return (
+              <div
+                key={c.id}
+                className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-4 py-3 md:grid-cols-[3rem_minmax(0,1.1fr)_6rem_minmax(11rem,0.6fr)] md:gap-6 md:py-4"
               >
-                {/* Image slot */}
-                <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-surface-2">
-                  <span className="placeholder">{cat.image}</span>
-                </div>
-                <div className="mt-4 flex items-start justify-between gap-4">
-                  <div>
-                    <h3 className="font-[family-name:var(--font-display)] text-xl font-bold">
-                      {cat.name}
-                    </h3>
-                    <p className="mt-1 text-[11px] tracking-[0.15em] uppercase text-faint">
-                      {cat.tag.startsWith("[") ? (
-                        <span className="placeholder">{cat.tag}</span>
-                      ) : (
-                        cat.tag
-                      )}
-                    </p>
-                  </div>
-                  {cat.metric && (
-                    <div className="shrink-0 text-right">
-                      <div className="font-[family-name:var(--font-display)] text-lg font-bold text-accent">
-                        {cat.metric.value}
-                      </div>
-                      <div className="text-[10px] text-muted">{cat.metric.label}</div>
-                    </div>
-                  )}
-                </div>
-                <p className="mt-3 text-sm leading-relaxed text-muted">
-                  {cat.blurb.startsWith("[") ? (
-                    <span className="placeholder">{cat.blurb}</span>
-                  ) : (
-                    cat.blurb
-                  )}
-                </p>
-                <button
-                  onClick={() => setOpenCat(active)}
-                  className="group mt-5 inline-flex items-center gap-2 text-sm font-medium text-accent"
+                <span
+                  className={`text-sm transition-all duration-500 ${
+                    isActive ? "text-foreground" : "text-faint opacity-40"
+                  }`}
                 >
-                  View projects
-                  <span className="transition-transform duration-300 group-hover:translate-x-1">
-                    →
-                  </span>
-                </button>
-              </motion.div>
-            </AnimatePresence>
-          </div>
+                  0{i + 1}
+                </span>
+                <span
+                  className={`origin-left font-[family-name:var(--font-display)] text-[clamp(1.6rem,3.8vw,3rem)] font-bold uppercase leading-none tracking-tight transition-all duration-500 ${
+                    isActive
+                      ? "text-accent"
+                      : "text-foreground opacity-30"
+                  }`}
+                >
+                  {c.name}
+                </span>
+                <span className="hidden justify-center md:flex">
+                  <Constellation cat={c} active={isActive} />
+                </span>
+                {/* Tag on the far right — hidden on the active row (card takes its place) */}
+                <span
+                  className={`hidden text-right text-xs tracking-wide text-muted transition-opacity duration-300 md:block ${
+                    isActive ? "opacity-0" : "opacity-50"
+                  }`}
+                >
+                  {c.tag.startsWith("[") ? (
+                    <span className="placeholder">{c.tag}</span>
+                  ) : (
+                    c.tag
+                  )}
+                </span>
+
+                {/* Compact horizontal card, floating beside the active row */}
+                <AnimatePresence>
+                  {isActive && (
+                    <motion.div
+                      initial={{ opacity: 0, x: 24, scale: 0.96 }}
+                      animate={{ opacity: 1, x: 0, scale: 1 }}
+                      exit={{ opacity: 0, x: 12, scale: 0.97 }}
+                      transition={{ duration: 0.4, ease: EASE }}
+                      className="absolute right-0 top-1/2 z-10 hidden w-[340px] -translate-y-1/2 rounded-xl border border-accent/40 bg-surface/95 p-3 shadow-[0_0_30px_rgba(124,92,255,0.12)] backdrop-blur-sm md:block"
+                    >
+                      <div className="flex gap-3">
+                        {/* Thumbnail */}
+                        <div className="relative flex h-[76px] w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-2">
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-background/70">
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 text-foreground">
+                                <path d="M8 5v14l11-7z" />
+                              </svg>
+                            </div>
+                          </div>
+                          <span className="placeholder absolute bottom-1 left-1 right-1 truncate text-center !text-[9px]">
+                            {c.image}
+                          </span>
+                        </div>
+                        {/* Text */}
+                        <div className="min-w-0">
+                          {c.metric ? (
+                            <div className="font-[family-name:var(--font-display)] text-base font-bold leading-tight text-accent">
+                              {c.metric.value}{" "}
+                              <span className="text-xs font-normal text-muted">
+                                {c.metric.label}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="font-[family-name:var(--font-display)] text-sm font-bold leading-tight text-foreground">
+                              {c.name}
+                            </div>
+                          )}
+                          <p className="mt-1 line-clamp-3 text-[11px] leading-snug text-muted">
+                            {c.blurb.startsWith("[") ? (
+                              <span className="placeholder">{c.blurb}</span>
+                            ) : (
+                              c.blurb
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setOpenCat(i)}
+                        className="group mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-accent"
+                      >
+                        View projects
+                        <span className="transition-transform duration-300 group-hover:translate-x-1">
+                          →
+                        </span>
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
         </div>
 
         {/* Progress indicator */}
