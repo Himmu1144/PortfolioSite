@@ -74,16 +74,20 @@ export default function Hero() {
   const reduced = useReducedMotion();
   const [ready, setReady] = useState(false);
 
-  // dmind-style exit: hero stays pinned while the next section slides over it;
-  // scroll progress scrubs the hero smaller, blurrier, dimmer.
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: wrapRef,
-    offset: ["start start", "end start"],
-  });
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.88]);
-  const blur = useTransform(scrollYProgress, [0, 1], ["blur(0px)", "blur(14px)"]);
-  const dim = useTransform(scrollYProgress, [0, 0.9], [1, 0.45]);
+  // dmind-style exit: hero stays pinned while the next section slides over it.
+  // The hero is sticky (its own rect never moves), so we scrub against raw
+  // scrollY over the first viewport-height of scrolling instead.
+  const { scrollY } = useScroll();
+  const [vh, setVh] = useState(800);
+  useEffect(() => {
+    const set = () => setVh(window.innerHeight);
+    set();
+    window.addEventListener("resize", set);
+    return () => window.removeEventListener("resize", set);
+  }, []);
+  const scale = useTransform(scrollY, [0, vh], [1, 0.88]);
+  const blur = useTransform(scrollY, [0, vh], ["blur(0px)", "blur(14px)"]);
+  const dim = useTransform(scrollY, [0, vh * 0.9], [1, 0.45]);
 
   useEffect(() => {
     // Sync with the splash: start mid-curtain-lift so it reads as one motion
@@ -99,7 +103,7 @@ export default function Hero() {
   });
 
   return (
-    <div ref={wrapRef} id="top" className="sticky top-0 h-svh">
+    <div id="top" className="sticky top-0 h-svh">
       <motion.section
         style={reduced ? undefined : { scale, filter: blur, opacity: dim }}
         className="flex h-full flex-col items-center justify-center overflow-hidden"

@@ -16,10 +16,19 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      // dmind behavior: hide when scrolling down, reappear on the slightest scroll up
+      if (y > lastY + 4 && y > 140) setHidden(true);
+      else if (y < lastY - 2) setHidden(false);
+      lastY = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -37,6 +46,8 @@ export default function Nav() {
     <>
       <header
         className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
+          hidden && !open ? "-translate-y-full" : "translate-y-0"
+        } ${
           scrolled && !open
             ? "bg-background/70 backdrop-blur-md border-b border-border"
             : "bg-transparent border-b border-transparent"
