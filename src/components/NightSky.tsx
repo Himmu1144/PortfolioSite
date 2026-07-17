@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import PixelKid from "@/components/PixelKid";
-import { skyState } from "@/components/skyState";
 
 /**
  * Night-sky hero background:
@@ -28,6 +26,8 @@ type Shot = {
 
 export default function NightSky() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const armRef = useRef<SVGGElement>(null);
+  const kidRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -95,6 +95,8 @@ export default function NightSky() {
       });
       nextSpawn = now + 3500 + Math.random() * 4000;
     };
+
+    let armRot = 0; // current arm rotation (deg, 0 = drawn pose)
 
     let raf: number;
     const draw = (now: number) => {
@@ -179,15 +181,22 @@ export default function NightSky() {
           (s) => s.x > -80 && s.x < w + 80 && s.y < h + 60 && now - s.born < 9000
         );
 
-        // ---- Feed the kid's arm: angle from his shoulder to the current star ----
-        if (shots.length > 0) {
-          const shoulderX = 150; // kid sits bottom-left; approximation is fine
-          const shoulderY = h - 120;
+        // ---- Kid's arm tracks the nearest shooting star ----
+        let target = 0;
+        if (shots.length > 0 && kidRef.current) {
+          const kidRect = kidRef.current.getBoundingClientRect();
+          const canvasRect = canvas.getBoundingClientRect();
+          const shoulderX = kidRect.left - canvasRect.left + kidRect.width * 0.45;
+          const shoulderY = kidRect.top - canvasRect.top + kidRect.height * 0.4;
           const shot = shots[0];
-          skyState.angle =
+          const deg =
             (Math.atan2(shot.y - shoulderY, shot.x - shoulderX) * 180) / Math.PI;
-        } else {
-          skyState.angle = null;
+          // Arm is drawn pointing up-right (~-50°); rotate relative to that
+          target = Math.max(-38, Math.min(38, deg + 50));
+        }
+        armRot += (target - armRot) * 0.055;
+        if (armRef.current) {
+          armRef.current.style.transform = `rotate(${armRot.toFixed(2)}deg)`;
         }
       }
     };
@@ -222,22 +231,40 @@ export default function NightSky() {
         }}
       />
 
-      {/* The hill — paper-cut ground for the kid */}
+      {/* The kid on the hill — paper-cut silhouette, gentle sway, pointing arm */}
       <svg
-        viewBox="0 0 260 44"
+        ref={kidRef}
+        viewBox="0 0 260 150"
         className="kid-silhouette absolute -bottom-1 left-0 hidden w-[300px] md:block lg:w-[360px]"
-        preserveAspectRatio="none"
       >
+        {/* Hill */}
         <path
-          d="M-10 44 L-10 22 Q60 2 130 18 Q200 32 270 26 L270 44 Z"
+          d="M-10 150 L-10 128 Q60 108 130 124 Q200 138 270 132 L270 150 Z"
           fill="#050506"
         />
+        {/* Kid group (idle sway) */}
+        <g className="kid-body" fill="#050506">
+          {/* Legs */}
+          <path d="M96 122 L94 100 L102 100 L101 122 Q101 124 98.5 124 Q96 124 96 122 Z" />
+          <path d="M106 121 L104 100 L112 100 L111 121 Q111 123 108.5 123 Q106 123 106 121 Z" />
+          {/* Torso — slight lean back, looking up */}
+          <path d="M93 102 Q91 82 97 74 Q102 68 108 72 Q114 76 113 88 Q112.5 96 112 102 Z" />
+          {/* Left arm resting down */}
+          <path d="M95 78 Q90 86 91 95 L95 96 Q96 88 99 81 Z" />
+          {/* Head — tilted up toward the sky */}
+          <circle cx="106" cy="64" r="8.2" />
+          <path d="M100 68 Q104 72 110 70 L108 74 Q103 75 100 72 Z" />
+          {/* Pointing arm — rotates to follow shooting stars */}
+          <g
+            ref={armRef}
+            style={{ transformOrigin: "108px 76px", transformBox: "view-box" }}
+          >
+            <path d="M108 76 L130 52 Q132 50 133.5 51.5 Q135 53 133 55 L112 79 Z" />
+            {/* Tiny hand */}
+            <circle cx="132.5" cy="52.8" r="2.2" />
+          </g>
+        </g>
       </svg>
-
-      {/* The pixel kid, standing on the hill, pointing at the stars */}
-      <div className="absolute bottom-[34px] left-[84px] hidden md:block">
-        <PixelKid />
-      </div>
     </div>
   );
 }
