@@ -222,6 +222,30 @@ body {
   }
 }
 
+/* ---------- Night sky kid silhouette ---------- */
+.kid-silhouette {
+  filter: drop-shadow(0 0 10px rgba(124, 92, 255, 0.18));
+}
+.kid-body {
+  animation: kid-sway 6s ease-in-out infinite;
+  transform-origin: 104px 122px;
+  transform-box: view-box;
+}
+@keyframes kid-sway {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  50% {
+    transform: rotate(0.9deg) translateY(-1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kid-body {
+    animation: none;
+  }
+}
+
 /* Placeholder marker style — anything awaiting real data is visibly tagged */
 .placeholder {
   color: var(--faint);

@@ -6,6 +6,7 @@ import { hero } from "@/content";
 import { splashState } from "@/components/Splash";
 import Magnetic from "@/components/Magnetic";
 import LightRain from "@/components/LightRain";
+import NightSky from "@/components/NightSky";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -85,6 +86,7 @@ export default function Hero() {
       id="top"
       className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden"
     >
+      <NightSky />
       <LightRain />
 
       <div className="mx-auto w-full max-w-6xl px-6 pt-20 pb-16 text-center">
