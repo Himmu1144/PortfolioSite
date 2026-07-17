@@ -10,6 +10,9 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const NAME = "HIMANSHU SHARMA";
 
+/** Module singleton so Hero can sync its entrance with the splash curtain. */
+export const splashState = { active: false };
+
 export default function Splash() {
   const reduced = useReducedMotion();
   const [show, setShow] = useState(false);
@@ -18,8 +21,12 @@ export default function Splash() {
     if (reduced) return;
     if (sessionStorage.getItem("splash-shown")) return;
     sessionStorage.setItem("splash-shown", "1");
+    splashState.active = true;
     setShow(true);
-    const t = setTimeout(() => setShow(false), 2000);
+    const t = setTimeout(() => {
+      setShow(false);
+      splashState.active = false;
+    }, 2000);
     return () => clearTimeout(t);
   }, [reduced]);
 

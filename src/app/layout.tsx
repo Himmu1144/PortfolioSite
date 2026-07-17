@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import LenisProvider from "@/components/LenisProvider";
+import Cursor from "@/components/Cursor";
+import Grain from "@/components/Grain";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -31,6 +33,8 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <LenisProvider>{children}</LenisProvider>
+        <Grain />
+        <Cursor />
       </body>
     </html>
   );

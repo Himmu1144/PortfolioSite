@@ -2,6 +2,7 @@ import { Reveal } from "@/components/motion";
 import Splash from "@/components/Splash";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
+import Marquee from "@/components/Marquee";
 
 /**
  * Step 0: section shells only — each becomes a real component in Steps 1–4.
@@ -41,6 +42,7 @@ export default function Home() {
       <Splash />
       <Nav />
       <Hero />
+      <Marquee />
 
       <Shell id="work" step="Step 2" title="Case studies" />
       <Shell id="services" step="Step 3" title="Productized offers" />
