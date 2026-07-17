@@ -259,9 +259,9 @@ export default function NightSky() {
             ref={armRef}
             style={{ transformOrigin: "108px 76px", transformBox: "view-box" }}
           >
-            <path d="M108 76 L130 52 Q132 50 133.5 51.5 Q135 53 133 55 L112 79 Z" />
+            <path d="M108 76 L124 58 Q126 56 127.5 57.5 Q129 59 127 61 L112 79 Z" />
             {/* Tiny hand */}
-            <circle cx="132.5" cy="52.8" r="2.2" />
+            <circle cx="126.5" cy="58.8" r="2.2" />
           </g>
         </g>
       </svg>
