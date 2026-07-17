@@ -96,7 +96,7 @@ export const workCategories: WorkCategory[] = [
   },
   {
     id: "web-saas",
-    name: "Web & SaaS",
+    name: "Web & SaaS & Apps",
     tag: "VahanOne · live",
     blurb: "[VAHANONE-DETAILS] — live SaaS products, built and shipped.",
     image: "[IMG-SAAS]",

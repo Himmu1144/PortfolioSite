@@ -262,14 +262,79 @@ export default function WorkShowcase() {
                 >
                   {c.name}
                 </span>
-                {/* Staircase: each constellation steps further right, descending diagonally */}
+                {/* Staircase: each constellation steps further right, descending diagonally.
+                    The card anchors to the glyph itself so spacing is identical on every row. */}
                 <span
-                  className="hidden md:flex"
+                  className="relative hidden md:flex"
                   style={{ transform: `translateX(${i * 22}px)` }}
                 >
                   <Constellation cat={c} active={isActive} />
+
+                  <AnimatePresence>
+                    {isActive && (
+                      <motion.button
+                        onClick={() => setOpenCat(i)}
+                        initial={{ opacity: 0, x: 24, y: "-50%", scale: 0.96 }}
+                        animate={{ opacity: 1, x: 0, y: "-50%", scale: 1 }}
+                        exit={{ opacity: 0, x: 12, y: "-50%", scale: 0.97 }}
+                        transition={{ duration: 0.4, ease: EASE }}
+                        className="group absolute left-full top-1/2 z-10 ml-5 flex cursor-pointer items-center gap-4 text-left"
+                      >
+                        {/* The rectangular card */}
+                        <span className="block w-[330px] rounded-xl border border-accent/40 bg-surface/95 p-3 shadow-[0_0_30px_rgba(124,92,255,0.12)] backdrop-blur-sm">
+                          <span className="flex items-center gap-3">
+                            {/* Thumbnail */}
+                            <span className="relative flex h-[76px] w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-2">
+                              <span className="absolute inset-0 flex items-center justify-center">
+                                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background/70">
+                                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 text-foreground">
+                                    <path d="M8 5v14l11-7z" />
+                                  </svg>
+                                </span>
+                              </span>
+                              <span className="placeholder absolute bottom-1 left-1 right-1 truncate text-center !text-[9px]">
+                                {c.image}
+                              </span>
+                            </span>
+                            {/* Text */}
+                            <span className="block min-w-0 flex-1">
+                              {c.metric ? (
+                                <span className="block font-[family-name:var(--font-display)] text-base font-bold leading-tight text-accent">
+                                  {c.metric.value}{" "}
+                                  <span className="text-xs font-normal text-muted">
+                                    {c.metric.label}
+                                  </span>
+                                </span>
+                              ) : (
+                                <span className="block font-[family-name:var(--font-display)] text-sm font-bold leading-tight text-foreground">
+                                  {c.name}
+                                </span>
+                              )}
+                              <span className="mt-1 line-clamp-3 block text-[11px] leading-snug text-muted">
+                                {c.blurb.startsWith("[") ? (
+                                  <span className="placeholder">{c.blurb}</span>
+                                ) : (
+                                  c.blurb
+                                )}
+                              </span>
+                            </span>
+                          </span>
+                        </span>
+
+                        {/* Notched bold arrow OUTSIDE the card — the door to the category room */}
+                        <svg
+                          viewBox="0 0 48 48"
+                          className="h-10 w-10 shrink-0 fill-accent drop-shadow-[0_0_10px_rgba(124,92,255,0.45)] transition-transform duration-300 group-hover:translate-x-1.5 group-hover:scale-110"
+                          aria-hidden
+                        >
+                          <path d="M4 16 L20 16 L20 8 L44 24 L20 40 L20 32 L4 32 L12 24 Z" />
+                        </svg>
+                      </motion.button>
+                    )}
+                  </AnimatePresence>
                 </span>
-                {/* Tag on the far right — hidden on the active row (card takes its place) */}
+
+                {/* Tag on the far right — fades out on the active row */}
                 <span
                   className={`hidden text-right text-xs tracking-wide text-muted transition-opacity duration-300 md:block ${
                     isActive ? "opacity-0" : "opacity-50"
@@ -281,68 +346,16 @@ export default function WorkShowcase() {
                     c.tag
                   )}
                 </span>
-
-                {/* Compact horizontal card, floating beside the active row's constellation */}
-                <AnimatePresence>
-                  {isActive && (
-                    <motion.button
-                      onClick={() => setOpenCat(i)}
-                      initial={{ opacity: 0, x: i * 22 + 24, y: "-50%", scale: 0.96 }}
-                      animate={{ opacity: 1, x: i * 22, y: "-50%", scale: 1 }}
-                      exit={{ opacity: 0, x: i * 22 + 12, y: "-50%", scale: 0.97 }}
-                      transition={{ duration: 0.4, ease: EASE }}
-                      className="group absolute left-[46%] top-1/2 z-10 hidden w-[380px] cursor-pointer rounded-xl border border-accent/40 bg-surface/95 p-3 text-left shadow-[0_0_30px_rgba(124,92,255,0.12)] backdrop-blur-sm md:block"
-                    >
-                      <div className="flex items-center gap-3">
-                        {/* Thumbnail */}
-                        <div className="relative flex h-[76px] w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-2">
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-background/70">
-                              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 text-foreground">
-                                <path d="M8 5v14l11-7z" />
-                              </svg>
-                            </div>
-                          </div>
-                          <span className="placeholder absolute bottom-1 left-1 right-1 truncate text-center !text-[9px]">
-                            {c.image}
-                          </span>
-                        </div>
-                        {/* Text */}
-                        <div className="min-w-0 flex-1">
-                          {c.metric ? (
-                            <div className="font-[family-name:var(--font-display)] text-base font-bold leading-tight text-accent">
-                              {c.metric.value}{" "}
-                              <span className="text-xs font-normal text-muted">
-                                {c.metric.label}
-                              </span>
-                            </div>
-                          ) : (
-                            <div className="font-[family-name:var(--font-display)] text-sm font-bold leading-tight text-foreground">
-                              {c.name}
-                            </div>
-                          )}
-                          <p className="mt-1 line-clamp-3 text-[11px] leading-snug text-muted">
-                            {c.blurb.startsWith("[") ? (
-                              <span className="placeholder">{c.blurb}</span>
-                            ) : (
-                              c.blurb
-                            )}
-                          </p>
-                        </div>
-                        {/* Big expand arrow — there's a room behind this card */}
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/50 text-xl text-accent transition-all duration-300 group-hover:bg-accent group-hover:text-background group-hover:shadow-[0_0_20px_rgba(124,92,255,0.5)]">
-                          <span className="transition-transform duration-300 group-hover:translate-x-0.5">
-                            →
-                          </span>
-                        </div>
-                      </div>
-                    </motion.button>
-                  )}
-                </AnimatePresence>
               </div>
             );
           })}
         </div>
+
+        {/* Quiet subline between the kid and the counter */}
+        <p className="absolute bottom-7 left-1/2 hidden w-max -translate-x-1/2 text-xs text-faint md:block">
+          Real businesses use these every day — where there&apos;s a video,
+          watch it; where there&apos;s a number, call it.
+        </p>
 
         {/* Progress indicator */}
         <div className="absolute bottom-6 right-6 hidden font-[family-name:var(--font-display)] text-sm text-faint md:block">
