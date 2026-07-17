@@ -226,25 +226,25 @@ export default function WorkShowcase() {
       <section className="sticky top-0 flex h-svh flex-col overflow-hidden">
         <SparseStars />
 
-        {/* Header */}
+        {/* Header — dmind-style overline with rule */}
         <div className="relative mx-auto w-full max-w-6xl px-6 pt-24 md:pt-28">
-          <p className="mb-2 text-xs tracking-[0.25em] uppercase text-accent">
-            Selected work
-          </p>
-          <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold md:text-4xl">
-            Systems running in production.
-          </h2>
+          <div className="flex items-center gap-4">
+            <span className="h-px w-12 bg-accent" />
+            <p className="text-xs tracking-[0.3em] uppercase text-accent">
+              Selected work
+            </p>
+          </div>
         </div>
 
         {/* Body: catalog rows — number | name | constellation | tag,
             with the compact card floating at the active row's height */}
-        <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 pb-16">
+        <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 pb-16 md:pl-20 lg:pl-28">
           {workCategories.map((c, i) => {
             const isActive = active === i;
             return (
               <div
                 key={c.id}
-                className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-4 py-3 md:grid-cols-[3rem_minmax(0,1.1fr)_6rem_minmax(11rem,0.6fr)] md:gap-6 md:py-4"
+                className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-4 py-3 md:grid-cols-[3rem_minmax(0,auto)_12rem_minmax(0,1fr)] md:gap-5 md:py-4"
               >
                 <span
                   className={`text-sm transition-all duration-500 ${
@@ -262,7 +262,11 @@ export default function WorkShowcase() {
                 >
                   {c.name}
                 </span>
-                <span className="hidden justify-center md:flex">
+                {/* Staircase: each constellation steps further right, descending diagonally */}
+                <span
+                  className="hidden md:flex"
+                  style={{ transform: `translateX(${i * 22}px)` }}
+                >
                   <Constellation cat={c} active={isActive} />
                 </span>
                 {/* Tag on the far right — hidden on the active row (card takes its place) */}
@@ -278,17 +282,18 @@ export default function WorkShowcase() {
                   )}
                 </span>
 
-                {/* Compact horizontal card, floating beside the active row */}
+                {/* Compact horizontal card, floating beside the active row's constellation */}
                 <AnimatePresence>
                   {isActive && (
-                    <motion.div
-                      initial={{ opacity: 0, x: 24, scale: 0.96 }}
-                      animate={{ opacity: 1, x: 0, scale: 1 }}
-                      exit={{ opacity: 0, x: 12, scale: 0.97 }}
+                    <motion.button
+                      onClick={() => setOpenCat(i)}
+                      initial={{ opacity: 0, x: i * 22 + 24, y: "-50%", scale: 0.96 }}
+                      animate={{ opacity: 1, x: i * 22, y: "-50%", scale: 1 }}
+                      exit={{ opacity: 0, x: i * 22 + 12, y: "-50%", scale: 0.97 }}
                       transition={{ duration: 0.4, ease: EASE }}
-                      className="absolute right-0 top-1/2 z-10 hidden w-[340px] -translate-y-1/2 rounded-xl border border-accent/40 bg-surface/95 p-3 shadow-[0_0_30px_rgba(124,92,255,0.12)] backdrop-blur-sm md:block"
+                      className="group absolute left-[46%] top-1/2 z-10 hidden w-[380px] cursor-pointer rounded-xl border border-accent/40 bg-surface/95 p-3 text-left shadow-[0_0_30px_rgba(124,92,255,0.12)] backdrop-blur-sm md:block"
                     >
-                      <div className="flex gap-3">
+                      <div className="flex items-center gap-3">
                         {/* Thumbnail */}
                         <div className="relative flex h-[76px] w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-2">
                           <div className="absolute inset-0 flex items-center justify-center">
@@ -303,7 +308,7 @@ export default function WorkShowcase() {
                           </span>
                         </div>
                         {/* Text */}
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           {c.metric ? (
                             <div className="font-[family-name:var(--font-display)] text-base font-bold leading-tight text-accent">
                               {c.metric.value}{" "}
@@ -324,17 +329,14 @@ export default function WorkShowcase() {
                             )}
                           </p>
                         </div>
+                        {/* Big expand arrow — there's a room behind this card */}
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/50 text-xl text-accent transition-all duration-300 group-hover:bg-accent group-hover:text-background group-hover:shadow-[0_0_20px_rgba(124,92,255,0.5)]">
+                          <span className="transition-transform duration-300 group-hover:translate-x-0.5">
+                            →
+                          </span>
+                        </div>
                       </div>
-                      <button
-                        onClick={() => setOpenCat(i)}
-                        className="group mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-accent"
-                      >
-                        View projects
-                        <span className="transition-transform duration-300 group-hover:translate-x-1">
-                          →
-                        </span>
-                      </button>
-                    </motion.div>
+                    </motion.button>
                   )}
                 </AnimatePresence>
               </div>
