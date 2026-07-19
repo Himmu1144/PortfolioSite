@@ -645,13 +645,13 @@ function Carousel({
             <button
               key={g.src}
               onClick={() => onZoom(g.src)}
-              className="w-full shrink-0 cursor-zoom-in"
+              className="relative aspect-[16/9] w-full shrink-0 cursor-zoom-in overflow-hidden"
               aria-label={g.caption}
             >
               <img
                 src={g.src}
                 alt={g.caption}
-                className="aspect-video w-full object-cover object-left-top"
+                className="absolute inset-0 h-full w-full object-cover object-top"
               />
             </button>
           ))}
@@ -1075,20 +1075,17 @@ export default function WorkShowcase() {
 
                     {d ? (
                       <div className="mt-8 grid flex-1 gap-10 lg:grid-cols-[1fr_320px]">
-                        {/* Left: summary + gallery */}
+                        {/* Left: card first, then summary below it */}
                         <div className="order-2 lg:order-1">
-                          <p className="max-w-2xl text-base leading-relaxed text-muted md:text-lg">
+                          {d.gallery && (
+                            <Carousel gallery={d.gallery} onZoom={setLightbox} />
+                          )}
+                          <p className="mt-8 max-w-2xl text-base leading-relaxed text-muted md:text-lg">
                             {d.summary}
                           </p>
-
-                          {d.gallery && (
-                            <div className="mt-10">
-                              <Carousel gallery={d.gallery} onZoom={setLightbox} />
-                            </div>
-                          )}
                         </div>
 
-                        {/* Right: stack + access rail */}
+                        {/* Right: stack + access rail (intact) */}
                         <aside className="order-1 space-y-6 lg:order-2">
                           {d.stack && (
                             <div>
@@ -1182,28 +1179,31 @@ export default function WorkShowcase() {
         )}
       </AnimatePresence>
 
-            {/* Lightbox for gallery screenshots */}
+            {/* Lightbox — full screenshot, scrollable when taller than viewport */}
             <AnimatePresence>
               {lightbox && (
                 <motion.div
-                  className="fixed inset-0 z-[95] flex items-center justify-center bg-background/90 p-6 backdrop-blur-sm"
+                  className="fixed inset-0 z-[95] overflow-y-auto overscroll-contain bg-background/90 backdrop-blur-sm"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onClick={() => setLightbox(null)}
                 >
-                  <motion.img
-                    src={lightbox}
-                    alt=""
-                    initial={{ scale: 0.96, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.96, opacity: 0 }}
-                    transition={{ duration: 0.25, ease: EASE }}
-                    className="max-h-[90vh] max-w-[95vw] rounded-lg border border-border object-contain shadow-2xl"
-                  />
+                  <div className="flex min-h-full items-start justify-center p-6 md:p-10">
+                    <motion.img
+                      src={lightbox}
+                      alt=""
+                      initial={{ scale: 0.97, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0.97, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: EASE }}
+                      onClick={(e) => e.stopPropagation()}
+                      className="w-full max-w-6xl rounded-lg border border-border shadow-2xl"
+                    />
+                  </div>
                   <button
                     onClick={() => setLightbox(null)}
-                    className="absolute right-6 top-6 text-2xl text-foreground hover:text-accent transition-colors"
+                    className="fixed right-6 top-6 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background/80 text-2xl text-foreground backdrop-blur-sm hover:text-accent transition-colors"
                     aria-label="Close image"
                   >
                     ✕
