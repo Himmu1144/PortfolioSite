@@ -1,0 +1,877 @@
+"use client";
+
+import { AnimatePresence, motion, useScroll } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { offers } from "@/content";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/**
+ * Section 3 — "The Journey": the kid leaves the hill riding a rocket along a
+ * dashed survey route through three planets, one per productized offer.
+ * Scroll drives the rocket's position along the SVG path (getPointAtLength);
+ * each planet flyby reveals that offer's mission card. All 2D — layered
+ * gradients, no WebGL — so it stays in the paper-cut night-sky world.
+ */
+
+/* Scene coordinate space (viewBox). Everything shares it: path, planets,
+ * rocket and the foreignObject cards, so nothing can drift apart. */
+const VW = 1600;
+const VH = 1000;
+
+const PATH_D =
+  "M -80 -60 C 60 40 200 140 300 235 C 360 292 380 320 430 352 " +
+  "C 520 408 620 478 730 540 C 790 574 830 592 880 598 " +
+  "C 960 606 1040 560 1120 480 C 1200 400 1270 260 1330 187 " +
+  "C 1380 128 1500 80 1700 30";
+
+type PlanetDef = {
+  cx: number;
+  cy: number;
+  r: number;
+  /** parallax depth: how much it drifts with the cursor */
+  depth: number;
+  label: { x: number; y: number; anchor: "start" | "middle" | "end" };
+  card: { x: number; y: number };
+};
+
+const PLANETS: PlanetDef[] = [
+  {
+    cx: 430,
+    cy: 470,
+    r: 85,
+    depth: 14,
+    label: { x: 430, y: 610, anchor: "middle" },
+    card: { x: 600, y: 318 },
+  },
+  {
+    cx: 880,
+    cy: 720,
+    r: 70,
+    depth: 22,
+    label: { x: 880, y: 862, anchor: "middle" },
+    card: { x: 1015, y: 385 },
+  },
+  {
+    cx: 1330,
+    cy: 330,
+    r: 95,
+    depth: 10,
+    label: { x: 1330, y: 520, anchor: "middle" },
+    card: { x: 855, y: 95 },
+  },
+];
+
+/** How close (in path-fraction) the rocket must be for a card to show. */
+const WINDOW = 0.085;
+/** First slice of the path is the tumble-in entrance. */
+const ENTRY_FRAC = 0.055;
+
+/* ================= background stars ================= */
+function JourneyStars() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let w = 0;
+    let h = 0;
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width;
+      h = rect.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const stars = Array.from({ length: 170 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.25 + Math.random() * 0.9,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.12 + Math.random() * 0.4,
+      violet: Math.random() < 0.22,
+    }));
+
+    let visible = true;
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+    });
+    io.observe(canvas);
+
+    let raf: number;
+    const draw = (now: number) => {
+      raf = requestAnimationFrame(draw);
+      if (!visible) return;
+      const t = now / 1000;
+      ctx.clearRect(0, 0, w, h);
+      for (const s of stars) {
+        const tw = reduced ? 0.6 : 0.5 + 0.35 * Math.sin(t * s.speed + s.phase);
+        ctx.beginPath();
+        ctx.arc(s.x * w, s.y * h, s.r * (0.8 + 0.3 * tw), 0, Math.PI * 2);
+        ctx.fillStyle = s.violet
+          ? `rgba(146,116,255,${0.1 + 0.3 * tw})`
+          : `rgba(235,235,245,${0.08 + 0.26 * tw})`;
+        ctx.fill();
+      }
+    };
+    raf = requestAnimationFrame(draw);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  return (
+    <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
+  );
+}
+
+/* ================= planets =================
+ * Each is a distinct 2D "species": layered radial gradients for the lit
+ * sphere, split front/back rings, and its own idle life (moon, aurora,
+ * orbiting shards). Drawn in local coords centred on (0,0). */
+
+function GasGiant({ hovered }: { hovered: boolean }) {
+  return (
+    <g>
+      {/* halo */}
+      <circle r={190} fill="url(#oj-halo-warm)" opacity={hovered ? 0.9 : 0.55} className="planet-fade" />
+      {/* ring — back half */}
+      <g transform="rotate(-16)">
+        <ellipse rx={172} ry={46} fill="none" stroke="url(#oj-ring-warm)" strokeWidth={17} opacity={0.34} clipPath="url(#oj-clip-top)" />
+        <ellipse rx={143} ry={37} fill="none" stroke="rgba(255,241,224,0.2)" strokeWidth={4} clipPath="url(#oj-clip-top)" />
+      </g>
+      {/* body */}
+      <g className={`planet-inner ${hovered ? "is-hovered" : ""}`}>
+        <circle r={85} fill="url(#oj-body-gas)" />
+        {/* cloud bands, clipped to the sphere */}
+        <g clipPath="url(#oj-clip-p1)" transform="rotate(-8)">
+          <ellipse cx={0} cy={-38} rx={92} ry={11} fill="rgba(255,236,214,0.14)" />
+          <ellipse cx={-6} cy={-14} rx={96} ry={9} fill="rgba(58,38,74,0.3)" />
+          <ellipse cx={4} cy={10} rx={96} ry={12} fill="rgba(255,220,190,0.1)" />
+          <ellipse cx={-2} cy={36} rx={94} ry={10} fill="rgba(48,30,66,0.34)" />
+          <ellipse cx={8} cy={58} rx={90} ry={9} fill="rgba(255,228,200,0.07)" />
+        </g>
+        {/* limb shade + rim light */}
+        <circle r={85} fill="url(#oj-limb)" />
+        <circle r={84} fill="none" stroke="url(#oj-rim)" strokeWidth={1.6} />
+      </g>
+      {/* ring — front half */}
+      <g transform="rotate(-16)">
+        <ellipse rx={172} ry={46} fill="none" stroke="url(#oj-ring-warm)" strokeWidth={17} opacity={0.6} clipPath="url(#oj-clip-bottom)" />
+        <ellipse rx={143} ry={37} fill="none" stroke="rgba(255,241,224,0.35)" strokeWidth={4} clipPath="url(#oj-clip-bottom)" />
+      </g>
+    </g>
+  );
+}
+
+function RockyPlanet({ hovered }: { hovered: boolean }) {
+  return (
+    <g>
+      <circle r={150} fill="url(#oj-halo-violet)" opacity={hovered ? 0.95 : 0.5} className="planet-fade" />
+      {/* steep thin double ring — back */}
+      <g transform="rotate(-58)">
+        <ellipse rx={120} ry={21} fill="none" stroke="rgba(168,146,255,0.34)" strokeWidth={2.5} clipPath="url(#oj-clip-top)" />
+        <ellipse rx={106} ry={17} fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth={1.2} clipPath="url(#oj-clip-top)" />
+      </g>
+      <g className={`planet-inner ${hovered ? "is-hovered" : ""}`}>
+        <circle r={70} fill="url(#oj-body-rock)" />
+        {/* craters */}
+        <g clipPath="url(#oj-clip-p2)">
+          {[
+            [-26, -18, 13],
+            [18, -30, 8],
+            [26, 14, 16],
+            [-12, 30, 9],
+            [-38, 16, 6],
+          ].map(([x, y, r], i) => (
+            <g key={i}>
+              <circle cx={x} cy={y} r={r} fill="rgba(18,10,36,0.5)" />
+              <circle cx={x - r * 0.18} cy={y - r * 0.18} r={r * 0.82} fill="rgba(190,172,235,0.1)" />
+            </g>
+          ))}
+        </g>
+        <circle r={70} fill="url(#oj-limb)" />
+        <circle r={69} fill="none" stroke="url(#oj-rim)" strokeWidth={1.4} />
+      </g>
+      {/* ring — front + orbiting moon */}
+      <g transform="rotate(-58)">
+        <ellipse rx={120} ry={21} fill="none" stroke="rgba(168,146,255,0.55)" strokeWidth={2.5} clipPath="url(#oj-clip-bottom)" />
+        <ellipse rx={106} ry={17} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth={1.2} clipPath="url(#oj-clip-bottom)" />
+        <circle r={7.5} fill="url(#oj-body-moon)">
+          <animateMotion
+            dur="18s"
+            repeatCount="indefinite"
+            path="M 132 0 A 132 24 0 1 0 -132 0 A 132 24 0 1 0 132 0"
+          />
+        </circle>
+      </g>
+    </g>
+  );
+}
+
+function IcePlanet({ hovered }: { hovered: boolean }) {
+  return (
+    <g>
+      <circle r={210} fill="url(#oj-halo-ice)" opacity={hovered ? 1 : 0.6} className="planet-fade" />
+      {/* near-vertical ring — back */}
+      <g transform="rotate(70)">
+        <ellipse rx={152} ry={30} fill="none" stroke="url(#oj-ring-ice)" strokeWidth={9} opacity={0.4} clipPath="url(#oj-clip-top)" />
+        <ellipse rx={130} ry={24} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth={2} clipPath="url(#oj-clip-top)" />
+      </g>
+      <g className={`planet-inner ${hovered ? "is-hovered" : ""}`}>
+        <circle r={95} fill="url(#oj-body-ice)" />
+        <g clipPath="url(#oj-clip-p3)">
+          {/* polar cap + frost streaks */}
+          <ellipse cx={0} cy={-72} rx={62} ry={26} fill="rgba(240,252,255,0.2)" />
+          <ellipse cx={-10} cy={-30} rx={100} ry={8} fill="rgba(210,240,255,0.08)" transform="rotate(-6)" />
+          <ellipse cx={12} cy={16} rx={100} ry={10} fill="rgba(190,230,255,0.06)" transform="rotate(-4)" />
+          {/* aurora arcs near the pole */}
+          <path
+            d="M -58 -66 Q 0 -102 58 -64"
+            fill="none"
+            stroke="rgba(150,230,255,0.65)"
+            strokeWidth={5}
+            strokeLinecap="round"
+            filter="url(#oj-blur)"
+            className="planet-aurora"
+          />
+          <path
+            d="M -42 -76 Q 0 -104 44 -74"
+            fill="none"
+            stroke="rgba(180,160,255,0.5)"
+            strokeWidth={3.5}
+            strokeLinecap="round"
+            filter="url(#oj-blur)"
+            className="planet-aurora planet-aurora-late"
+          />
+        </g>
+        <circle r={95} fill="url(#oj-limb)" />
+        <circle r={94} fill="none" stroke="url(#oj-rim-ice)" strokeWidth={1.6} />
+      </g>
+      {/* ring — front + drifting ice shards */}
+      <g transform="rotate(70)">
+        <ellipse rx={152} ry={30} fill="none" stroke="url(#oj-ring-ice)" strokeWidth={9} opacity={0.75} clipPath="url(#oj-clip-bottom)" />
+        <ellipse rx={130} ry={24} fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth={2} clipPath="url(#oj-clip-bottom)" />
+      </g>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="26s" repeatCount="indefinite" />
+        <circle cx={168} cy={0} r={2.4} fill="rgba(220,245,255,0.85)" />
+      </g>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" from="200" to="560" dur="34s" repeatCount="indefinite" />
+        <circle cx={181} cy={0} r={1.6} fill="rgba(180,160,255,0.7)" />
+      </g>
+    </g>
+  );
+}
+
+const PLANET_RENDER = [GasGiant, RockyPlanet, IcePlanet];
+
+/* ================= mission card ================= */
+function MissionCard({ index }: { index: number }) {
+  const offer = offers[index];
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 18, scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -10, scale: 0.96, transition: { duration: 0.25 } }}
+      transition={{ duration: 0.5, ease: EASE }}
+      className="w-[330px] rounded-2xl border border-accent/25 bg-surface/85 p-5 shadow-[0_0_44px_rgba(124,92,255,0.13)] backdrop-blur-md"
+    >
+      <p className="text-[10px] uppercase tracking-[0.3em] text-accent">
+        Mission 0{index + 1}
+      </p>
+      <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-xl font-bold">
+        {offer.name}
+      </h3>
+      <ul className="mt-3 space-y-1.5">
+        {offer.scope.map((s) => (
+          <li key={s} className="flex gap-2 text-xs leading-relaxed text-muted">
+            <span className="mt-px shrink-0 text-accent">✦</span>
+            {s}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 flex items-center gap-6 border-t border-border pt-3">
+        <div>
+          <p className="text-[9px] uppercase tracking-[0.25em] text-faint">Fuel</p>
+          <p className="mt-0.5 text-sm font-semibold">
+            {offer.price.startsWith("[") ? (
+              <span className="placeholder">{offer.price}</span>
+            ) : (
+              offer.price
+            )}
+          </p>
+        </div>
+        <div>
+          <p className="text-[9px] uppercase tracking-[0.25em] text-faint">
+            Flight time
+          </p>
+          <p className="mt-0.5 text-sm font-semibold">
+            {offer.turnaround.startsWith("[") ? (
+              <span className="placeholder">{offer.turnaround}</span>
+            ) : (
+              offer.turnaround
+            )}
+          </p>
+        </div>
+      </div>
+      <a
+        href="#contact"
+        className="mt-4 block rounded-lg bg-accent py-2.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-background transition-all duration-300 hover:shadow-[0_0_24px_rgba(124,92,255,0.5)]"
+      >
+        Initiate launch →
+      </a>
+    </motion.div>
+  );
+}
+
+/* ================= the journey ================= */
+export default function OffersJourney() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const flownRef = useRef<SVGPathElement>(null);
+  const rocketRef = useRef<SVGGElement>(null);
+  const flameRef = useRef<SVGGElement>(null);
+  const trailRef = useRef<SVGPolylineElement>(null);
+  const sparkRefs = useRef<(SVGCircleElement | null)[]>([]);
+  const haloRefs = useRef<(SVGGElement | null)[]>([]);
+
+  const [activeCard, setActiveCard] = useState<number | null>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [endVisible, setEndVisible] = useState(false);
+
+  const { scrollYProgress } = useScroll({
+    target: wrapRef,
+    offset: ["start start", "end end"],
+  });
+
+  useEffect(() => {
+    const path = pathRef.current;
+    if (!path) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const total = path.getTotalLength();
+
+    // Find each planet's fraction along the path (closest-approach point).
+    const fracs = PLANETS.map((pl) => {
+      let best = 0;
+      let bd = Infinity;
+      for (let i = 0; i <= 400; i++) {
+        const s = (i / 400) * total;
+        const p = path.getPointAtLength(s);
+        const d = (p.x - pl.cx) ** 2 + (p.y - pl.cy) ** 2;
+        if (d < bd) {
+          bd = d;
+          best = s;
+        }
+      }
+      return best / total;
+    });
+
+    // Cursor parallax targets
+    let pmx = 0;
+    let pmy = 0;
+    const onMove = (e: MouseEvent) => {
+      pmx = (e.clientX / window.innerWidth) * 2 - 1;
+      pmy = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
+
+    type SparkP = { x: number; y: number; vx: number; vy: number; age: number; life: number };
+    const sparks: SparkP[] = [];
+    const trail: { x: number; y: number }[] = [];
+
+    let disp = 0; // displayed arc-length (lerped toward target)
+    let lastDeg = 0;
+    let cmx = 0;
+    let cmy = 0;
+    let lastCard: number | null = null;
+    let lastEnd = false;
+    let lastNow = performance.now();
+
+    let raf: number;
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      const dt = Math.min((now - lastNow) / 1000, 0.05);
+      lastNow = now;
+
+      const targetLen = scrollYProgress.get() * total;
+      disp = reduced ? targetLen : disp + (targetLen - disp) * 0.09;
+      if (Math.abs(targetLen - disp) < 0.15) disp = targetLen;
+      const p = disp / total;
+      const speed = Math.abs(targetLen - disp);
+
+      // --- rocket position + heading ---
+      const pt = path.getPointAtLength(disp);
+      const ahead = path.getPointAtLength(Math.min(disp + 22, total));
+      if (ahead.x !== pt.x || ahead.y !== pt.y) {
+        lastDeg = (Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180) / Math.PI;
+      }
+      let deg = lastDeg;
+      let scale = 1;
+      const entryLen = ENTRY_FRAC * total;
+      if (!reduced && disp < entryLen) {
+        // tumble-in: the kid falls from off-screen, spinning, then settles
+        const t = 1 - disp / entryLen;
+        deg += t * 300;
+        scale = 1 - t * 0.16;
+      }
+      rocketRef.current?.setAttribute(
+        "transform",
+        `translate(${pt.x} ${pt.y}) rotate(${deg}) scale(${scale})`,
+      );
+      if (flameRef.current) {
+        flameRef.current.style.opacity = String(
+          Math.min(1, 0.25 + speed * 0.12),
+        );
+      }
+
+      // --- flown route (solid line over the dashed plan) ---
+      flownRef.current?.setAttribute("stroke-dasharray", `${disp} ${total}`);
+
+      // --- comet trail ---
+      const lastT = trail[0];
+      if (!lastT || Math.hypot(pt.x - lastT.x, pt.y - lastT.y) > 4) {
+        trail.unshift({ x: pt.x, y: pt.y });
+        if (trail.length > 24) trail.pop();
+        trailRef.current?.setAttribute(
+          "points",
+          trail.map((t) => `${t.x},${t.y}`).join(" "),
+        );
+      }
+
+      // --- exhaust sparks ---
+      if (!reduced && speed > 1.2 && sparks.length < 30) {
+        const rad = (lastDeg * Math.PI) / 180;
+        const cosd = Math.cos(rad);
+        const sind = Math.sin(rad);
+        for (let i = 0; i < 2; i++) {
+          sparks.push({
+            x: pt.x - cosd * 34,
+            y: pt.y - sind * 34,
+            vx: -cosd * (70 + Math.random() * 80) + (Math.random() - 0.5) * 46,
+            vy: -sind * (70 + Math.random() * 80) + (Math.random() - 0.5) * 46,
+            age: 0,
+            life: 0.35 + Math.random() * 0.4,
+          });
+        }
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.age += dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        if (s.age >= s.life) sparks.splice(i, 1);
+      }
+      sparkRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const s = sparks[i];
+        if (!s) {
+          el.setAttribute("opacity", "0");
+          return;
+        }
+        const a = 1 - s.age / s.life;
+        el.setAttribute("cx", String(s.x));
+        el.setAttribute("cy", String(s.y));
+        el.setAttribute("r", String(1.2 + a * 1.6));
+        el.setAttribute("opacity", String(a * 0.85));
+      });
+
+      // --- planet halos brighten on approach; parallax drift ---
+      cmx += (pmx - cmx) * 0.04;
+      cmy += (pmy - cmy) * 0.04;
+      PLANETS.forEach((pl, i) => {
+        const g = haloRefs.current[i];
+        if (!g) return;
+        const near = Math.max(0, 1 - Math.abs(p - fracs[i]) / 0.14);
+        g.style.setProperty("--near", String(near));
+        g.setAttribute(
+          "transform",
+          `translate(${pl.cx + cmx * pl.depth} ${pl.cy + cmy * pl.depth})`,
+        );
+      });
+
+      // --- card + ending visibility (state changes are rare) ---
+      let card: number | null = null;
+      let bestD = WINDOW;
+      fracs.forEach((f, i) => {
+        const d = Math.abs(p - f);
+        if (d < bestD) {
+          bestD = d;
+          card = i;
+        }
+      });
+      if (card !== lastCard) {
+        lastCard = card;
+        setActiveCard(card);
+      }
+      const end = p > 0.9;
+      if (end !== lastEnd) {
+        lastEnd = end;
+        setEndVisible(end);
+      }
+    };
+    raf = requestAnimationFrame(loop);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("mousemove", onMove);
+    };
+  }, [scrollYProgress]);
+
+  /** Click a planet → fly the rocket there. */
+  const flyTo = (i: number) => {
+    const wrap = wrapRef.current;
+    const path = pathRef.current;
+    if (!wrap || !path) return;
+    const total = path.getTotalLength();
+    let best = 0;
+    let bd = Infinity;
+    for (let k = 0; k <= 400; k++) {
+      const s = (k / 400) * total;
+      const pp = path.getPointAtLength(s);
+      const d = (pp.x - PLANETS[i].cx) ** 2 + (pp.y - PLANETS[i].cy) ** 2;
+      if (d < bd) {
+        bd = d;
+        best = s;
+      }
+    }
+    const rect = wrap.getBoundingClientRect();
+    const top = window.scrollY + rect.top;
+    const scrollable = wrap.offsetHeight - window.innerHeight;
+    window.scrollTo({
+      top: top + (best / total) * scrollable,
+      behavior: "smooth",
+    });
+  };
+
+  return (
+    <div ref={wrapRef} id="services" className="relative" style={{ height: "450vh" }}>
+      <section className="sticky top-0 h-svh overflow-hidden">
+        <JourneyStars />
+
+        {/* Edge vignette, same treatment as the sky map */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 78% 73% at 50% 49%, transparent 42%, rgba(3,3,6,0.45) 72%, rgba(0,0,2,0.92) 100%)",
+          }}
+          aria-hidden
+        />
+
+        {/* Header */}
+        <div className="pointer-events-none absolute left-0 right-0 top-0 z-30 mx-auto w-full max-w-6xl px-6 pt-24 md:pt-28">
+          <div className="flex items-center gap-4">
+            <span className="h-px w-12 bg-accent" />
+            <p className="text-xs tracking-[0.3em] uppercase text-accent">
+              Productized offers
+            </p>
+          </div>
+          <h2 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold md:text-5xl">
+            Seen the sky.
+            <br />
+            <span className="text-accent">Now let&apos;s put yours in it.</span>
+          </h2>
+        </div>
+
+        {/* ---- The scene (desktop) ---- */}
+        <svg
+          viewBox={`0 0 ${VW} ${VH}`}
+          preserveAspectRatio="xMidYMid slice"
+          className="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
+        >
+          <defs>
+            {/* ----- shared shading ----- */}
+            <radialGradient id="oj-limb" cx="35%" cy="30%" r="80%">
+              <stop offset="55%" stopColor="rgba(0,0,0,0)" />
+              <stop offset="88%" stopColor="rgba(5,3,14,0.55)" />
+              <stop offset="100%" stopColor="rgba(3,2,10,0.9)" />
+            </radialGradient>
+            <linearGradient id="oj-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="rgba(255,255,255,0.55)" />
+              <stop offset="45%" stopColor="rgba(255,255,255,0.06)" />
+              <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+            </linearGradient>
+            <linearGradient id="oj-rim-ice" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="rgba(210,245,255,0.7)" />
+              <stop offset="50%" stopColor="rgba(210,245,255,0.08)" />
+              <stop offset="100%" stopColor="rgba(210,245,255,0)" />
+            </linearGradient>
+
+            {/* ----- planet bodies ----- */}
+            <radialGradient id="oj-body-gas" cx="33%" cy="28%" r="85%">
+              <stop offset="0%" stopColor="#f3ddc4" />
+              <stop offset="38%" stopColor="#c99878" />
+              <stop offset="72%" stopColor="#6b4460" />
+              <stop offset="100%" stopColor="#241531" />
+            </radialGradient>
+            <radialGradient id="oj-body-rock" cx="33%" cy="28%" r="85%">
+              <stop offset="0%" stopColor="#d8cdf2" />
+              <stop offset="42%" stopColor="#8a76b8" />
+              <stop offset="75%" stopColor="#453563" />
+              <stop offset="100%" stopColor="#171028" />
+            </radialGradient>
+            <radialGradient id="oj-body-ice" cx="33%" cy="28%" r="85%">
+              <stop offset="0%" stopColor="#e9fbff" />
+              <stop offset="40%" stopColor="#93c8e2" />
+              <stop offset="74%" stopColor="#41628f" />
+              <stop offset="100%" stopColor="#131c38" />
+            </radialGradient>
+            <radialGradient id="oj-body-moon" cx="35%" cy="30%" r="80%">
+              <stop offset="0%" stopColor="#e8e4f4" />
+              <stop offset="60%" stopColor="#9a8fb8" />
+              <stop offset="100%" stopColor="#3a3252" />
+            </radialGradient>
+
+            {/* ----- halos ----- */}
+            <radialGradient id="oj-halo-warm">
+              <stop offset="0%" stopColor="rgba(244,196,148,0.16)" />
+              <stop offset="55%" stopColor="rgba(196,120,110,0.06)" />
+              <stop offset="100%" stopColor="rgba(196,120,110,0)" />
+            </radialGradient>
+            <radialGradient id="oj-halo-violet">
+              <stop offset="0%" stopColor="rgba(146,116,255,0.17)" />
+              <stop offset="55%" stopColor="rgba(124,92,255,0.06)" />
+              <stop offset="100%" stopColor="rgba(124,92,255,0)" />
+            </radialGradient>
+            <radialGradient id="oj-halo-ice">
+              <stop offset="0%" stopColor="rgba(150,220,255,0.15)" />
+              <stop offset="55%" stopColor="rgba(120,180,255,0.05)" />
+              <stop offset="100%" stopColor="rgba(120,180,255,0)" />
+            </radialGradient>
+
+            {/* ----- rings ----- */}
+            <linearGradient id="oj-ring-warm" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="rgba(244,206,166,0.05)" />
+              <stop offset="30%" stopColor="rgba(238,190,150,0.5)" />
+              <stop offset="70%" stopColor="rgba(180,120,120,0.35)" />
+              <stop offset="100%" stopColor="rgba(244,206,166,0.05)" />
+            </linearGradient>
+            <linearGradient id="oj-ring-ice" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="rgba(180,230,255,0.04)" />
+              <stop offset="35%" stopColor="rgba(190,235,255,0.5)" />
+              <stop offset="70%" stopColor="rgba(150,160,255,0.32)" />
+              <stop offset="100%" stopColor="rgba(180,230,255,0.04)" />
+            </linearGradient>
+
+            {/* ----- clips: sphere bodies + ring front/back halves ----- */}
+            <clipPath id="oj-clip-p1"><circle r={85} /></clipPath>
+            <clipPath id="oj-clip-p2"><circle r={70} /></clipPath>
+            <clipPath id="oj-clip-p3"><circle r={95} /></clipPath>
+            <clipPath id="oj-clip-top"><rect x={-260} y={-260} width={520} height={260} /></clipPath>
+            <clipPath id="oj-clip-bottom"><rect x={-260} y={0} width={520} height={260} /></clipPath>
+
+            <filter id="oj-blur" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="4" />
+            </filter>
+          </defs>
+
+          {/* The planned route: a dashed survey line, like the star charts */}
+          <path
+            ref={pathRef}
+            d={PATH_D}
+            fill="none"
+            stroke="rgba(200,190,255,0.22)"
+            strokeWidth={1.5}
+            strokeDasharray="3 10"
+            strokeLinecap="round"
+          />
+          {/* The flown route: solid violet, revealed behind the rocket */}
+          <path
+            ref={flownRef}
+            d={PATH_D}
+            fill="none"
+            stroke="rgba(124,92,255,0.5)"
+            strokeWidth={1.5}
+            strokeLinecap="round"
+            strokeDasharray="0 99999"
+          />
+
+          {/* Planets (clickable — the rocket flies to them) */}
+          {PLANETS.map((pl, i) => {
+            const PlanetBody = PLANET_RENDER[i];
+            const isActive = activeCard === i;
+            return (
+              <g
+                key={i}
+                ref={(el) => {
+                  haloRefs.current[i] = el;
+                }}
+                transform={`translate(${pl.cx} ${pl.cy})`}
+                className="pointer-events-auto cursor-pointer"
+                onMouseEnter={() => setHovered(i)}
+                onMouseLeave={() => setHovered(null)}
+                onClick={() => flyTo(i)}
+              >
+                <PlanetBody hovered={hovered === i || isActive} />
+                <text
+                  x={pl.label.x - pl.cx}
+                  y={pl.label.y - pl.cy}
+                  textAnchor={pl.label.anchor}
+                  className="select-none"
+                  fill={isActive || hovered === i ? "#b7a4ff" : "rgba(230,230,242,0.5)"}
+                  fontSize={13}
+                  letterSpacing={4}
+                  style={{ textTransform: "uppercase", transition: "fill 0.4s" }}
+                >
+                  {`0${i + 1} · ${offers[i].name}`}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Comet trail behind the rocket */}
+          <polyline
+            ref={trailRef}
+            fill="none"
+            stroke="rgba(167,140,255,0.3)"
+            strokeWidth={1.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* Exhaust spark pool */}
+          {Array.from({ length: 30 }, (_, i) => (
+            <circle
+              key={i}
+              ref={(el) => {
+                sparkRefs.current[i] = el;
+              }}
+              r={1.5}
+              opacity={0}
+              fill={i % 3 === 0 ? "rgba(255,255,255,0.9)" : "rgba(159,130,255,0.9)"}
+            />
+          ))}
+
+          {/* The kid riding the rocket — paper-cut silhouette, violet rim glow */}
+          <g ref={rocketRef} className="kid-silhouette">
+            {/* soft aura so the dark silhouette reads against open space */}
+            <circle r={44} fill="url(#oj-halo-violet)" opacity={0.9} />
+            {/* flame */}
+            <g ref={flameRef} className="rocket-flame">
+              <path d="M -31 0 Q -47 -7 -60 0 Q -47 7 -31 0 Z" fill="rgba(124,92,255,0.75)" />
+              <path d="M -31 0 Q -42 -3.5 -51 0 Q -42 3.5 -31 0 Z" fill="rgba(255,255,255,0.85)" />
+            </g>
+            <g
+              fill="#0C0C13"
+              stroke="rgba(183,164,255,0.6)"
+              strokeWidth={1}
+              strokeLinejoin="round"
+            >
+              {/* fins */}
+              <path d="M -8 -10 L -20 -22 Q -24 -25 -24.5 -21 L -23 -10 Z" />
+              <path d="M -8 10 L -20 22 Q -24 25 -24.5 21 L -23 10 Z" />
+              {/* nozzle */}
+              <path d="M -24 -5 L -31 -4 Q -33 0 -31 4 L -24 5 Z" />
+              {/* hull */}
+              <path d="M 36 0 C 30 -8 16 -11 2 -11 L -18 -10 Q -24 -10 -24 -6 L -24 6 Q -24 10 -18 10 L 2 11 C 16 11 30 8 36 0 Z" />
+              {/* kid astride: scarf, head, torso, arm gripping, leg over hull */}
+              <path d="M -4 -20 Q -12 -23 -17 -20 Q -12 -18 -5 -17.5 Z" fill="rgba(124,92,255,0.55)" />
+              <circle cx={0} cy={-19} r={5.6} />
+              <path d="M -9 -10 Q -10 -17 -3 -17.5 Q 4 -17.5 3.5 -11 Z" />
+              <path d="M 1 -15 Q 8 -13 12 -8 L 10 -6 Q 5 -10 -1 -12 Z" />
+              <path d="M -7 -11 Q -7 -4 -2 0 L -5 1.5 Q -10 -3 -10 -10 Z" />
+            </g>
+            {/* porthole */}
+            <circle cx={12} cy={0} r={4.6} fill="rgba(124,92,255,0.9)" />
+            <circle cx={13.2} cy={-1} r={1.6} fill="rgba(255,255,255,0.85)" />
+          </g>
+
+          {/* Mission cards, anchored in scene coordinates */}
+          {PLANETS.map((pl, i) => (
+            <foreignObject
+              key={i}
+              x={pl.card.x}
+              y={pl.card.y}
+              width={360}
+              height={560}
+              className="pointer-events-none overflow-visible"
+            >
+              <div className="pointer-events-auto">
+                <AnimatePresence>
+                  {activeCard === i && <MissionCard index={i} />}
+                </AnimatePresence>
+              </div>
+            </foreignObject>
+          ))}
+        </svg>
+
+        {/* Journey's end: the bridge to Contact */}
+        <AnimatePresence>
+          {endVisible && (
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.5, ease: EASE }}
+              className="absolute bottom-16 right-6 z-30 hidden max-w-xs text-right md:block lg:right-12"
+            >
+              <p className="text-sm leading-relaxed text-muted">
+                Your project isn&apos;t on this map yet.
+              </p>
+              <a
+                href="#contact"
+                className="mt-3 inline-block rounded-lg border border-accent/40 bg-surface/70 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-accent backdrop-blur-sm transition-all duration-300 hover:bg-accent hover:text-background hover:shadow-[0_0_28px_rgba(124,92,255,0.45)]"
+              >
+                Chart it with me →
+              </a>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Progress */}
+        <div className="absolute bottom-6 right-6 z-10 hidden font-[family-name:var(--font-display)] text-sm text-faint md:block">
+          <span className="text-accent">
+            Mission {activeCard !== null ? `0${activeCard + 1}` : "——"}
+          </span>{" "}
+          / 03
+        </div>
+
+        {/* ---- Mobile fallback: stacked mission cards ---- */}
+        <div className="relative z-10 flex h-full flex-col justify-center gap-5 overflow-y-auto px-6 py-40 md:hidden">
+          {offers.map((offer, i) => (
+            <div
+              key={offer.name}
+              className="rounded-2xl border border-accent/25 bg-surface/85 p-5"
+            >
+              <p className="text-[10px] uppercase tracking-[0.3em] text-accent">
+                Mission 0{i + 1}
+              </p>
+              <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-lg font-bold">
+                {offer.name}
+              </h3>
+              <ul className="mt-3 space-y-1.5">
+                {offer.scope.map((s) => (
+                  <li key={s} className="flex gap-2 text-xs leading-relaxed text-muted">
+                    <span className="mt-px shrink-0 text-accent">✦</span>
+                    {s}
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="#contact"
+                className="mt-4 block rounded-lg bg-accent py-2.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-background"
+              >
+                Initiate launch →
+              </a>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
