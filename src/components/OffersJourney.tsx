@@ -151,19 +151,42 @@ function GasGiant({ hovered }: { hovered: boolean }) {
       <g transform="rotate(-16)">
         <ellipse rx={172} ry={46} fill="none" stroke="url(#oj-ring-warm)" strokeWidth={17} opacity={0.34} clipPath="url(#oj-clip-top)" />
         <ellipse rx={143} ry={37} fill="none" stroke="rgba(255,241,224,0.2)" strokeWidth={4} clipPath="url(#oj-clip-top)" />
-        <ellipse rx={158} ry={41} fill="none" stroke="rgba(255,230,200,0.22)" strokeWidth={2.5} strokeDasharray="3 16" className="ring-flow" clipPath="url(#oj-clip-top)" />
+        <ellipse rx={158} ry={41} fill="none" stroke="url(#oj-sheen-warm)" strokeWidth={19} opacity={0.5} clipPath="url(#oj-clip-top)" />
       </g>
       {/* body */}
       <g className={`planet-inner ${hovered ? "is-hovered" : ""}`}>
         <circle r={85} fill="url(#oj-body-gas)" />
-        {/* cloud bands, clipped to the sphere; the deck slowly sways */}
+        {/* static latitude bands + cloud texture streaming across the face */}
         <g clipPath="url(#oj-clip-p1)">
-          <g transform="rotate(-8)" className="surface-sway">
+          <g transform="rotate(-8)">
             <ellipse cx={0} cy={-38} rx={92} ry={11} fill="rgba(255,236,214,0.14)" />
             <ellipse cx={-6} cy={-14} rx={96} ry={9} fill="rgba(58,38,74,0.3)" />
             <ellipse cx={4} cy={10} rx={96} ry={12} fill="rgba(255,220,190,0.1)" />
             <ellipse cx={-2} cy={36} rx={94} ry={10} fill="rgba(48,30,66,0.34)" />
             <ellipse cx={8} cy={58} rx={90} ry={9} fill="rgba(255,228,200,0.07)" />
+            <g
+              className="surface-roll"
+              style={{ ["--roll" as string]: "-360px", ["--dur" as string]: "46s" }}
+            >
+              {[0, 360].map((dx) => (
+                <g key={dx} transform={`translate(${dx} 0)`}>
+                  <ellipse cx={-150} cy={-38} rx={34} ry={5} fill="rgba(255,244,226,0.16)" />
+                  <ellipse cx={-40} cy={-38} rx={22} ry={4} fill="rgba(60,40,78,0.28)" />
+                  <ellipse cx={90} cy={-40} rx={40} ry={4.5} fill="rgba(255,238,214,0.12)" />
+                  <ellipse cx={-110} cy={-14} rx={28} ry={4} fill="rgba(255,232,206,0.13)" />
+                  <ellipse cx={30} cy={-12} rx={46} ry={4.5} fill="rgba(52,34,70,0.3)" />
+                  <ellipse cx={150} cy={-16} rx={24} ry={3.5} fill="rgba(255,240,220,0.1)" />
+                  <ellipse cx={-70} cy={10} rx={38} ry={5.5} fill="rgba(255,226,196,0.13)" />
+                  <ellipse cx={60} cy={12} rx={26} ry={4.5} fill="rgba(56,36,74,0.26)" />
+                  <ellipse cx={160} cy={8} rx={30} ry={5} fill="rgba(255,232,204,0.1)" />
+                  <ellipse cx={-130} cy={36} rx={30} ry={4.5} fill="rgba(46,28,64,0.3)" />
+                  <ellipse cx={0} cy={38} rx={42} ry={5} fill="rgba(255,236,212,0.12)" />
+                  <ellipse cx={120} cy={34} rx={22} ry={4} fill="rgba(50,32,68,0.26)" />
+                  <ellipse cx={-30} cy={58} rx={30} ry={4} fill="rgba(255,238,216,0.09)" />
+                  <ellipse cx={110} cy={58} rx={26} ry={3.5} fill="rgba(255,230,202,0.08)" />
+                </g>
+              ))}
+            </g>
           </g>
         </g>
         {/* limb shade + rim light */}
@@ -174,7 +197,7 @@ function GasGiant({ hovered }: { hovered: boolean }) {
       <g transform="rotate(-16)">
         <ellipse rx={172} ry={46} fill="none" stroke="url(#oj-ring-warm)" strokeWidth={17} opacity={0.6} clipPath="url(#oj-clip-bottom)" />
         <ellipse rx={143} ry={37} fill="none" stroke="rgba(255,241,224,0.35)" strokeWidth={4} clipPath="url(#oj-clip-bottom)" />
-        <ellipse rx={158} ry={41} fill="none" stroke="rgba(255,230,200,0.35)" strokeWidth={2.5} strokeDasharray="3 16" className="ring-flow" clipPath="url(#oj-clip-bottom)" />
+        <ellipse rx={158} ry={41} fill="none" stroke="url(#oj-sheen-warm)" strokeWidth={19} opacity={0.85} clipPath="url(#oj-clip-bottom)" />
       </g>
     </g>
   );
@@ -188,23 +211,33 @@ function RockyPlanet({ hovered }: { hovered: boolean }) {
       <g transform="rotate(-58)">
         <ellipse rx={120} ry={21} fill="none" stroke="rgba(168,146,255,0.34)" strokeWidth={2.5} clipPath="url(#oj-clip-top)" />
         <ellipse rx={106} ry={17} fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth={1.2} clipPath="url(#oj-clip-top)" />
-        <ellipse rx={113} ry={19} fill="none" stroke="rgba(200,182,255,0.18)" strokeWidth={1.6} strokeDasharray="2 12" className="ring-flow" clipPath="url(#oj-clip-top)" />
+        <ellipse rx={113} ry={19} fill="none" stroke="url(#oj-sheen-violet)" strokeWidth={5} opacity={0.4} clipPath="url(#oj-clip-top)" />
       </g>
       <g className={`planet-inner ${hovered ? "is-hovered" : ""}`}>
         <circle r={70} fill="url(#oj-body-rock)" />
-        {/* craters — the surface slowly revolves under the fixed light */}
+        {/* crater field slides across the face and wraps — Earth-style spin */}
         <g clipPath="url(#oj-clip-p2)">
-          <g className="surface-spin">
-            {[
-              [-26, -18, 13],
-              [18, -30, 8],
-              [26, 14, 16],
-              [-12, 30, 9],
-              [-38, 16, 6],
-            ].map(([x, y, r], i) => (
-              <g key={i}>
-                <circle cx={x} cy={y} r={r} fill="rgba(18,10,36,0.5)" />
-                <circle cx={x - r * 0.18} cy={y - r * 0.18} r={r * 0.82} fill="rgba(190,172,235,0.1)" />
+          <g
+            className="surface-roll"
+            style={{ ["--roll" as string]: "-300px", ["--dur" as string]: "38s" }}
+          >
+            {[0, 300].map((dx) => (
+              <g key={dx} transform={`translate(${dx} 0)`}>
+                {[
+                  [-130, -18, 13],
+                  [-64, 25, 9],
+                  [-10, -32, 8],
+                  [42, 12, 16],
+                  [102, 32, 7],
+                  [138, -14, 5],
+                  [-102, 42, 6],
+                  [86, -38, 10],
+                ].map(([x, y, r], i) => (
+                  <g key={i}>
+                    <circle cx={x} cy={y} r={r} fill="rgba(18,10,36,0.5)" />
+                    <circle cx={x - r * 0.18} cy={y - r * 0.18} r={r * 0.82} fill="rgba(190,172,235,0.1)" />
+                  </g>
+                ))}
               </g>
             ))}
           </g>
@@ -216,7 +249,7 @@ function RockyPlanet({ hovered }: { hovered: boolean }) {
       <g transform="rotate(-58)">
         <ellipse rx={120} ry={21} fill="none" stroke="rgba(168,146,255,0.55)" strokeWidth={2.5} clipPath="url(#oj-clip-bottom)" />
         <ellipse rx={106} ry={17} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth={1.2} clipPath="url(#oj-clip-bottom)" />
-        <ellipse rx={113} ry={19} fill="none" stroke="rgba(200,182,255,0.3)" strokeWidth={1.6} strokeDasharray="2 12" className="ring-flow" clipPath="url(#oj-clip-bottom)" />
+        <ellipse rx={113} ry={19} fill="none" stroke="url(#oj-sheen-violet)" strokeWidth={5} opacity={0.7} clipPath="url(#oj-clip-bottom)" />
         <circle r={7.5} fill="url(#oj-body-moon)">
           <animateMotion
             dur="18s"
@@ -237,16 +270,29 @@ function IcePlanet({ hovered }: { hovered: boolean }) {
       <g transform="rotate(70)">
         <ellipse rx={152} ry={30} fill="none" stroke="url(#oj-ring-ice)" strokeWidth={9} opacity={0.4} clipPath="url(#oj-clip-top)" />
         <ellipse rx={130} ry={24} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth={2} clipPath="url(#oj-clip-top)" />
-        <ellipse rx={141} ry={27} fill="none" stroke="rgba(200,240,255,0.2)" strokeWidth={2} strokeDasharray="2.5 14" className="ring-flow" clipPath="url(#oj-clip-top)" />
+        <ellipse rx={141} ry={27} fill="none" stroke="url(#oj-sheen-ice)" strokeWidth={11} opacity={0.45} clipPath="url(#oj-clip-top)" />
       </g>
       <g className={`planet-inner ${hovered ? "is-hovered" : ""}`}>
         <circle r={95} fill="url(#oj-body-ice)" />
         <g clipPath="url(#oj-clip-p3)">
-          {/* polar cap + frost streaks (streaks drift slowly) */}
+          {/* polar cap stays; frost patches glide across the face and wrap */}
           <ellipse cx={0} cy={-72} rx={62} ry={26} fill="rgba(240,252,255,0.2)" />
-          <g className="surface-sway" style={{ animationDuration: "26s" }}>
-            <ellipse cx={-10} cy={-30} rx={100} ry={8} fill="rgba(210,240,255,0.08)" transform="rotate(-6)" />
-            <ellipse cx={12} cy={16} rx={100} ry={10} fill="rgba(190,230,255,0.06)" transform="rotate(-4)" />
+          <g
+            className="surface-roll"
+            style={{ ["--roll" as string]: "-400px", ["--dur" as string]: "58s" }}
+          >
+            {[0, 400].map((dx) => (
+              <g key={dx} transform={`translate(${dx} 0)`}>
+                <ellipse cx={-170} cy={-30} rx={52} ry={7} fill="rgba(210,240,255,0.1)" />
+                <ellipse cx={-40} cy={-26} rx={38} ry={6} fill="rgba(225,246,255,0.08)" />
+                <ellipse cx={80} cy={-34} rx={46} ry={5.5} fill="rgba(205,238,255,0.09)" />
+                <ellipse cx={-110} cy={14} rx={44} ry={8} fill="rgba(190,230,255,0.07)" />
+                <ellipse cx={30} cy={20} rx={56} ry={7} fill="rgba(215,242,255,0.08)" />
+                <ellipse cx={160} cy={12} rx={36} ry={6} fill="rgba(200,235,255,0.07)" />
+                <ellipse cx={-60} cy={54} rx={40} ry={6} fill="rgba(210,240,255,0.06)" />
+                <ellipse cx={110} cy={58} rx={44} ry={5} fill="rgba(225,246,255,0.05)" />
+              </g>
+            ))}
           </g>
           {/* aurora arcs near the pole */}
           <path
@@ -275,7 +321,7 @@ function IcePlanet({ hovered }: { hovered: boolean }) {
       <g transform="rotate(70)">
         <ellipse rx={152} ry={30} fill="none" stroke="url(#oj-ring-ice)" strokeWidth={9} opacity={0.75} clipPath="url(#oj-clip-bottom)" />
         <ellipse rx={130} ry={24} fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth={2} clipPath="url(#oj-clip-bottom)" />
-        <ellipse rx={141} ry={27} fill="none" stroke="rgba(200,240,255,0.32)" strokeWidth={2} strokeDasharray="2.5 14" className="ring-flow" clipPath="url(#oj-clip-bottom)" />
+        <ellipse rx={141} ry={27} fill="none" stroke="url(#oj-sheen-ice)" strokeWidth={11} opacity={0.8} clipPath="url(#oj-clip-bottom)" />
       </g>
       <g>
         <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="26s" repeatCount="indefinite" />
@@ -680,6 +726,53 @@ export default function OffersJourney() {
               <stop offset="35%" stopColor="rgba(190,235,255,0.5)" />
               <stop offset="70%" stopColor="rgba(150,160,255,0.32)" />
               <stop offset="100%" stopColor="rgba(180,230,255,0.04)" />
+            </linearGradient>
+
+            {/* ----- circulating ring sheens: a bright zone sweeps around ----- */}
+            <linearGradient id="oj-sheen-warm">
+              <stop offset="0%" stopColor="rgba(255,238,214,0)" />
+              <stop offset="42%" stopColor="rgba(255,238,214,0)" />
+              <stop offset="50%" stopColor="rgba(255,244,226,0.4)" />
+              <stop offset="58%" stopColor="rgba(255,238,214,0)" />
+              <stop offset="100%" stopColor="rgba(255,238,214,0)" />
+              <animateTransform
+                attributeName="gradientTransform"
+                type="rotate"
+                from="0 0.5 0.5"
+                to="360 0.5 0.5"
+                dur="14s"
+                repeatCount="indefinite"
+              />
+            </linearGradient>
+            <linearGradient id="oj-sheen-violet">
+              <stop offset="0%" stopColor="rgba(214,200,255,0)" />
+              <stop offset="42%" stopColor="rgba(214,200,255,0)" />
+              <stop offset="50%" stopColor="rgba(224,212,255,0.55)" />
+              <stop offset="58%" stopColor="rgba(214,200,255,0)" />
+              <stop offset="100%" stopColor="rgba(214,200,255,0)" />
+              <animateTransform
+                attributeName="gradientTransform"
+                type="rotate"
+                from="0 0.5 0.5"
+                to="360 0.5 0.5"
+                dur="10s"
+                repeatCount="indefinite"
+              />
+            </linearGradient>
+            <linearGradient id="oj-sheen-ice">
+              <stop offset="0%" stopColor="rgba(210,242,255,0)" />
+              <stop offset="42%" stopColor="rgba(210,242,255,0)" />
+              <stop offset="50%" stopColor="rgba(228,248,255,0.45)" />
+              <stop offset="58%" stopColor="rgba(210,242,255,0)" />
+              <stop offset="100%" stopColor="rgba(210,242,255,0)" />
+              <animateTransform
+                attributeName="gradientTransform"
+                type="rotate"
+                from="0 0.5 0.5"
+                to="360 0.5 0.5"
+                dur="18s"
+                repeatCount="indefinite"
+              />
             </linearGradient>
 
             {/* ----- clips: sphere bodies + ring front/back halves ----- */}
