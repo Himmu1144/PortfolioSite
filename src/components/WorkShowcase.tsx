@@ -215,30 +215,40 @@ function Constellation({
         }}
         transition={{ duration: 0.5, ease: EASE, delay: active ? 0.85 : 0 }}
       />
+      <defs>
+        {/* True light bloom: bright centre falling off to nothing */}
+        <radialGradient id={`glow-a-${cat.id}`}>
+          <stop offset="0%" stopColor="rgba(255,255,255,0.95)" />
+          <stop offset="25%" stopColor="rgba(167,140,255,0.55)" />
+          <stop offset="60%" stopColor="rgba(124,92,255,0.18)" />
+          <stop offset="100%" stopColor="rgba(124,92,255,0)" />
+        </radialGradient>
+        <radialGradient id={`glow-i-${cat.id}`}>
+          <stop offset="0%" stopColor="rgba(235,235,245,0.7)" />
+          <stop offset="45%" stopColor="rgba(235,235,245,0.15)" />
+          <stop offset="100%" stopColor="rgba(235,235,245,0)" />
+        </radialGradient>
+      </defs>
       {cat.constellation.points.map(([x, y], i) => (
         <g key={i}>
-          {/* Soft diffuse bloom — delicate, not blobby */}
+          {/* Light bloom (gradient, not a flat ball) */}
           <motion.circle
             cx={x}
             cy={y}
+            fill={active ? `url(#glow-a-${cat.id})` : `url(#glow-i-${cat.id})`}
             initial={false}
-            animate={{
-              r: active ? 6 : 2.6,
-              fill: active
-                ? "rgba(140,110,255,0.28)"
-                : "rgba(235,235,245,0.07)",
-            }}
+            animate={{ r: active ? 9 : 3.2, opacity: active ? 1 : 0.8 }}
             transition={{ duration: 0.4, delay: active ? 0.9 + 0.05 * i : 0 }}
           />
-          {/* Pinpoint core */}
+          {/* Hot pinpoint core */}
           <motion.circle
             cx={x}
             cy={y}
             initial={false}
             animate={{
-              r: active ? 2.1 : 1.15,
-              fill: active ? "#ffffff" : "rgba(235,235,245,0.9)",
-              opacity: active ? 1 : 0.7,
+              r: active ? 1.7 : 1.05,
+              fill: "#ffffff",
+              opacity: active ? 1 : 0.65,
             }}
             transition={{ duration: 0.35, delay: active ? 0.9 + 0.05 * i : 0 }}
           />
@@ -623,10 +633,20 @@ export default function WorkShowcase() {
                   {isActive && (
                     <motion.button
                       onClick={() => setOpenCat(i)}
-                      initial={{ opacity: 0, x: pos.card === "left" ? -16 : 16, scale: 0.96 }}
-                      animate={{ opacity: 1, x: 0, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.97 }}
-                      transition={{ duration: 0.45, ease: EASE, delay: 0.95 }}
+                      initial={{
+                        opacity: 0,
+                        x: pos.card === "left" ? -20 : 20,
+                        y: 10,
+                        scale: 0.95,
+                      }}
+                      animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                      exit={{
+                        opacity: 0,
+                        x: pos.card === "left" ? -12 : 12,
+                        scale: 0.96,
+                        transition: { duration: 0.25, ease: "easeIn" },
+                      }}
+                      transition={{ duration: 0.5, ease: EASE, delay: 0.8 }}
                       className={`group absolute top-[58%] z-30 flex cursor-pointer items-center text-left ${
                         pos.card === "left"
                           ? "right-full flex-row-reverse"
@@ -664,40 +684,33 @@ export default function WorkShowcase() {
                                 c.blurb
                               )}
                             </span>
-                            {c.metric ? (
-                              <span className="mt-2 block">
-                                <span className="font-[family-name:var(--font-display)] text-base font-bold leading-tight text-accent">
-                                  {c.metric.value}
-                                </span>{" "}
-                                <span className="text-[11px] text-muted">
-                                  {c.metric.label}
+                            <span className="mt-2 flex items-end justify-between gap-2">
+                              {c.metric ? (
+                                <span className="block">
+                                  <span className="font-[family-name:var(--font-display)] text-base font-bold leading-tight text-accent">
+                                    {c.metric.value}
+                                  </span>{" "}
+                                  <span className="text-[11px] text-muted">
+                                    {c.metric.label}
+                                  </span>
                                 </span>
+                              ) : (
+                                <span className="block text-[11px] tracking-wide text-faint">
+                                  {c.tag.startsWith("[") ? (
+                                    <span className="placeholder">{c.tag}</span>
+                                  ) : (
+                                    c.tag
+                                  )}
+                                </span>
+                              )}
+                              {/* Thin arrow in the corner, mockup-style */}
+                              <span className="text-xl leading-none text-accent transition-transform duration-300 group-hover:translate-x-1">
+                                →
                               </span>
-                            ) : (
-                              <span className="mt-2 block text-[11px] tracking-wide text-faint">
-                                {c.tag.startsWith("[") ? (
-                                  <span className="placeholder">{c.tag}</span>
-                                ) : (
-                                  c.tag
-                                )}
-                              </span>
-                            )}
+                            </span>
                           </span>
                         </span>
                       </span>
-
-                      {/* Notched arrow — the door into this category */}
-                      <svg
-                        viewBox="0 0 48 48"
-                        className={`h-9 w-9 shrink-0 fill-accent drop-shadow-[0_0_10px_rgba(124,92,255,0.45)] transition-transform duration-300 ${
-                          pos.card === "left"
-                            ? "rotate-180 group-hover:-translate-x-1.5"
-                            : "group-hover:translate-x-1.5"
-                        } group-hover:scale-110`}
-                        aria-hidden
-                      >
-                        <path d="M4 16 L20 16 L20 8 L44 24 L20 40 L20 32 L4 32 L12 24 Z" />
-                      </svg>
                     </motion.button>
                   )}
                 </AnimatePresence>
