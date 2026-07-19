@@ -34,7 +34,12 @@ export type WorkCategory = {
   blurb: string;
   metric?: { value: string; label: string };
   image: string; // placeholder until real screenshots/renders provided
-  constellation: { points: [number, number][]; path: string };
+  constellation: {
+    points: [number, number][];
+    path: string;
+    /** Relative brightness when this constellation is active. */
+    glow?: number;
+  };
 };
 
 export const workCategories: WorkCategory[] = [
@@ -45,22 +50,16 @@ export const workCategories: WorkCategory[] = [
     blurb:
       "A platform for creating and deploying AI voice agents on a LiveKit realtime pipeline. Call the demo line and talk to one.",
     image: "[IMG-VOICE]",
-    // A microphone drawn in stars: capsule head, stem, base
+    // Cancer — Y shape: ι at top, chain down to δ, branching to α and β
     constellation: {
       points: [
-        [38, 16],
-        [50, 10],
-        [62, 16],
-        [66, 32],
-        [62, 46],
-        [50, 52],
-        [38, 46],
-        [34, 32],
-        [50, 64],
-        [38, 74],
-        [62, 74],
+        [55, 5],   // ι Cnc — top
+        [50, 32],  // γ Cnc (Asellus Borealis)
+        [45, 52],  // δ Cnc (Asellus Australis) — junction
+        [70, 78],  // α Cnc (Acubens) — lower right
+        [15, 82],  // β Cnc (Tarf) — lower left
       ],
-      path: "M50 10 L62 16 L66 32 L62 46 L50 52 L38 46 L34 32 L38 16 Z M50 52 L50 64 M38 74 L50 64 L62 74",
+      path: "M55 5 L50 32 L45 52 M45 52 L70 78 M45 52 L15 82",
     },
   },
   {
@@ -70,18 +69,16 @@ export const workCategories: WorkCategory[] = [
     blurb:
       "Workflow automations wired into real operations — n8n / Make pipelines, WhatsApp Business API flows with Meta approvals handled, OpenAI / Gemini / Claude integrations.",
     image: "[IMG-AUTOMATIONS]",
-    // A workflow network: hub star with spokes to an outer ring of nodes
+    // Cassiopeia — W shape (5 stars zigzagging)
     constellation: {
       points: [
-        [50, 46],
-        [50, 14],
-        [78, 30],
-        [80, 62],
-        [50, 82],
-        [20, 62],
-        [22, 30],
+        [5, 60],   // β Caph
+        [25, 20],  // α Schedar
+        [48, 55],  // γ Navi
+        [70, 15],  // δ Ruchbah
+        [95, 50],  // ε Segin
       ],
-      path: "M50 46 L50 14 M50 46 L78 30 M50 46 L80 62 M50 46 L50 82 M50 46 L20 62 M50 46 L22 30 M50 14 L78 30 L80 62 L50 82 L20 62 L22 30 Z",
+      path: "M5 60 L25 20 L48 55 L70 15 L95 50",
     },
   },
   {
@@ -92,19 +89,20 @@ export const workCategories: WorkCategory[] = [
       "Custom CRMs used daily by real sales teams — OnlyBigCars with the full WhatsApp lifecycle automated, and LexTalk for event management.",
     metric: { value: "10,600+", label: "leads managed" },
     image: "[IMG-CRM]",
-    // A sales funnel: wide star row narrowing to a single spout star
+    // Leo — sickle (reversed question mark head) + triangle hindquarters
     constellation: {
       points: [
-        [20, 16],
-        [50, 12],
-        [80, 16],
-        [35, 38],
-        [65, 38],
-        [44, 58],
-        [56, 58],
-        [50, 78],
+        [30, 68],  // α Leo (Regulus) — brightest, base of sickle
+        [33, 50],  // η Leo
+        [40, 32],  // γ Leo (Algieba)
+        [32, 16],  // ζ Leo (Adhafera)
+        [20, 12],  // μ Leo (Rasalas)
+        [12, 26],  // ε Leo — sickle hook end
+        [68, 42],  // δ Leo (Zosma)
+        [90, 52],  // β Leo (Denebola) — tail
+        [62, 72],  // θ Leo (Chertan)
       ],
-      path: "M20 16 L50 12 L80 16 M20 16 L35 38 L44 58 L50 78 M80 16 L65 38 L56 58 L50 78 M35 38 L65 38",
+      path: "M30 68 L33 50 L40 32 L32 16 L20 12 L12 26 M33 50 L68 42 L90 52 L62 72 L68 42 M62 72 L30 68",
     },
   },
   {
@@ -113,21 +111,17 @@ export const workCategories: WorkCategory[] = [
     tag: "VahanOne · live",
     blurb: "[VAHANONE-DETAILS] — live SaaS products, built and shipped.",
     image: "[IMG-SAAS]",
-    // A browser window: star rectangle, top bar, two tab-dot stars
+    // Cygnus (Northern Cross) — long cross shape, wings spread
     constellation: {
       points: [
-        [18, 24],
-        [50, 20],
-        [82, 24],
-        [82, 48],
-        [82, 72],
-        [50, 76],
-        [18, 72],
-        [18, 48],
-        [27, 31],
-        [37, 31],
+        [50, 5],   // Deneb (α) — tail
+        [50, 38],  // γ Sadr — center cross
+        [18, 30],  // ε Gienah — left wing
+        [82, 30],  // δ — right wing
+        [50, 68],  // η — lower body
+        [50, 95],  // β Albireo — beak
       ],
-      path: "M18 24 L50 20 L82 24 L82 48 L82 72 L50 76 L18 72 L18 48 Z M18 38 L82 38",
+      path: "M50 5 L50 38 L50 68 L50 95 M18 30 L50 38 L82 30",
     },
   },
   {
@@ -136,18 +130,17 @@ export const workCategories: WorkCategory[] = [
     tag: "[INTERNAL-TOOLS-TAG]",
     blurb: "[INTERNAL-TOOLS-DETAILS] — details coming.",
     image: "[IMG-TOOLS]",
-    // A wrench: open C-shaped head, long diagonal handle
+    // Corona Borealis — open semicircle arc (crown)
     constellation: {
       points: [
-        [32, 16],
-        [20, 26],
-        [24, 40],
-        [38, 36],
-        [52, 52],
-        [66, 66],
-        [78, 80],
+        [5, 65],   // θ CrB
+        [18, 38],  // β Nusakan
+        [38, 18],  // α Alphecca (brightest)
+        [62, 20],  // γ CrB
+        [80, 40],  // δ CrB
+        [92, 65],  // ε CrB
       ],
-      path: "M32 16 L20 26 L24 40 L38 36 M38 36 L52 52 L66 66 L78 80 M32 16 L38 36",
+      path: "M5 65 L18 38 L38 18 L62 20 L80 40 L92 65",
     },
   },
   {
@@ -157,19 +150,19 @@ export const workCategories: WorkCategory[] = [
     blurb:
       "[PERSONAL-PROJECTS-DETAILS] — VibeSync, Mentos and other things built for the joy of it.",
     image: "[IMG-EXPERIMENTS]",
-    // A lab flask: narrow neck flaring into a triangular body
+    // Gemini — two parallel lines from Castor & Pollux down to shared feet
     constellation: {
       points: [
-        [44, 12],
-        [56, 12],
-        [44, 32],
-        [56, 32],
-        [28, 70],
-        [72, 70],
-        [38, 82],
-        [62, 82],
+        [32, 5],   // Castor (α)
+        [52, 10],  // Pollux (β)
+        [28, 32],  // τ Gem
+        [55, 36],  // κ Gem
+        [22, 58],  // ε Mebsuta
+        [60, 60],  // δ Wasat
+        [18, 85],  // μ Tejat
+        [55, 90],  // γ Alhena
       ],
-      path: "M44 12 L56 12 M44 12 L44 32 L28 70 L38 82 L62 82 L72 70 L56 32 L56 12",
+      path: "M32 5 L28 32 L22 58 L18 85 M52 10 L55 36 L60 60 L55 90 M32 5 L52 10 M28 32 L55 36",
     },
   },
 ];
