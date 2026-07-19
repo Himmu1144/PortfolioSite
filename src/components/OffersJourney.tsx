@@ -171,17 +171,12 @@ function GasGiant({ hovered }: { hovered: boolean }) {
               {[0, 360].map((dx) => (
                 <g key={dx} transform={`translate(${dx} 0)`}>
                   <ellipse cx={-150} cy={-38} rx={34} ry={5} fill="rgba(255,244,226,0.16)" />
-                  <ellipse cx={-40} cy={-38} rx={22} ry={4} fill="rgba(60,40,78,0.28)" />
                   <ellipse cx={90} cy={-40} rx={40} ry={4.5} fill="rgba(255,238,214,0.12)" />
                   <ellipse cx={-110} cy={-14} rx={28} ry={4} fill="rgba(255,232,206,0.13)" />
-                  <ellipse cx={30} cy={-12} rx={46} ry={4.5} fill="rgba(52,34,70,0.3)" />
                   <ellipse cx={150} cy={-16} rx={24} ry={3.5} fill="rgba(255,240,220,0.1)" />
                   <ellipse cx={-70} cy={10} rx={38} ry={5.5} fill="rgba(255,226,196,0.13)" />
-                  <ellipse cx={60} cy={12} rx={26} ry={4.5} fill="rgba(56,36,74,0.26)" />
                   <ellipse cx={160} cy={8} rx={30} ry={5} fill="rgba(255,232,204,0.1)" />
-                  <ellipse cx={-130} cy={36} rx={30} ry={4.5} fill="rgba(46,28,64,0.3)" />
                   <ellipse cx={0} cy={38} rx={42} ry={5} fill="rgba(255,236,212,0.12)" />
-                  <ellipse cx={120} cy={34} rx={22} ry={4} fill="rgba(50,32,68,0.26)" />
                   <ellipse cx={-30} cy={58} rx={30} ry={4} fill="rgba(255,238,216,0.09)" />
                   <ellipse cx={110} cy={58} rx={26} ry={3.5} fill="rgba(255,230,202,0.08)" />
                 </g>
@@ -197,7 +192,7 @@ function GasGiant({ hovered }: { hovered: boolean }) {
       <g transform="rotate(-16)">
         <ellipse rx={172} ry={46} fill="none" stroke="url(#oj-ring-warm)" strokeWidth={17} opacity={0.6} clipPath="url(#oj-clip-bottom)" />
         <ellipse rx={143} ry={37} fill="none" stroke="rgba(255,241,224,0.35)" strokeWidth={4} clipPath="url(#oj-clip-bottom)" />
-        <ellipse rx={158} ry={41} fill="none" stroke="url(#oj-sheen-warm)" strokeWidth={19} opacity={0.85} clipPath="url(#oj-clip-bottom)" />
+        <ellipse rx={158} ry={41} fill="none" stroke="url(#oj-sheen-warm)" strokeWidth={19} opacity={0.55} clipPath="url(#oj-clip-bottom)" />
       </g>
     </g>
   );
@@ -732,7 +727,7 @@ export default function OffersJourney() {
             <linearGradient id="oj-sheen-warm">
               <stop offset="0%" stopColor="rgba(255,238,214,0)" />
               <stop offset="42%" stopColor="rgba(255,238,214,0)" />
-              <stop offset="50%" stopColor="rgba(255,244,226,0.4)" />
+              <stop offset="50%" stopColor="rgba(255,244,226,0.22)" />
               <stop offset="58%" stopColor="rgba(255,238,214,0)" />
               <stop offset="100%" stopColor="rgba(255,238,214,0)" />
               <animateTransform
