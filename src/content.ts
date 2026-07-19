@@ -43,6 +43,11 @@ export type CaseStudy = {
   notes?: string[];
 };
 
+export type ProjectDetail = CaseStudy & {
+  title: string;
+  cover: string;
+};
+
 export type WorkCategory = {
   id: string;
   name: string;
@@ -54,6 +59,8 @@ export type WorkCategory = {
   cover?: string;
   /** Full case study rendered when the card is opened. */
   detail?: CaseStudy;
+  /** Multiple projects within this category (overrides detail when present). */
+  details?: ProjectDetail[];
   constellation: {
     points: [number, number][];
     path: string;
@@ -71,49 +78,53 @@ export const workCategories: WorkCategory[] = [
       "A full AI voice-agent SaaS — businesses build custom bots and run inbound & outbound calls on a realtime STT→LLM→TTS pipeline. Sold and running for a real client.",
     image: "[IMG-VOICE]",
     cover: "/work/voice/cover.jpg",
-    detail: {
-      summary:
-        "Built a complete AI voice-agent SaaS from scratch — businesses create custom voice bots (prompt, voice, LLM), run outbound calling campaigns from uploaded contact lists, and handle inbound calls, all through a real-time STT→LLM→TTS pipeline with very low latency. The dashboard shows live transcripts, recordings, and outcomes per call, with credit-based billing and completion webhooks built in. Sold and running for a real client.",
-      stack: [
-        "FastAPI",
-        "React",
-        "Supabase",
-        "Deepgram Voice Agent API",
-        "Twilio",
-      ],
-      gallery: [
-        {
-          src: "/work/voice/shot1.jpg",
-          caption: "Platform overview — live call activity, credits, and campaign stats",
+    details: [
+      {
+        title: "Zorrow Voice AI",
+        cover: "/work/voice/cover.jpg",
+        summary:
+          "Built a complete AI voice-agent SaaS from scratch — businesses create custom voice bots (prompt, voice, LLM), run outbound calling campaigns from uploaded contact lists, and handle inbound calls, all through a real-time STT→LLM→TTS pipeline with very low latency. The dashboard shows live transcripts, recordings, and outcomes per call, with credit-based billing and completion webhooks built in. Sold and running for a real client.",
+        stack: [
+          "FastAPI",
+          "React",
+          "Supabase",
+          "Deepgram Voice Agent API",
+          "Twilio",
+        ],
+        gallery: [
+          {
+            src: "/work/voice/shot1.jpg",
+            caption: "Platform overview — live call activity, credits, and campaign stats",
+          },
+          {
+            src: "/work/voice/shot2.jpg",
+            caption: "Build a voice agent — persona, goals, and initial message, configured in minutes",
+          },
+          {
+            src: "/work/voice/shot3.jpg",
+            caption: "Every call captured — recording, full transcript, and webhook delivery per contact",
+          },
+          {
+            src: "/work/voice/shot4.jpg",
+            caption: "Every call logged with duration, cost, and recording — inbound and outbound",
+          },
+          {
+            src: "/work/voice/shot5.jpg",
+            caption: "Bring your own Twilio number — connect it and assign an agent in one step",
+          },
+          {
+            src: "/work/voice/shot6.jpg",
+            caption: "Webhook & integrations — send every call's data to your own CRM or HubSpot",
+          },
+        ],
+        access: {
+          url: "app.zorrowlabs.com",
+          email: "fedility@gmail.com",
+          pass: "fedilitypass123",
+          note: "Add your own Twilio number in the dashboard to place and receive real calls with the agent.",
         },
-        {
-          src: "/work/voice/shot2.jpg",
-          caption: "Build a voice agent — persona, goals, and initial message, configured in minutes",
-        },
-        {
-          src: "/work/voice/shot3.jpg",
-          caption: "Every call captured — recording, full transcript, and webhook delivery per contact",
-        },
-        {
-          src: "/work/voice/shot4.jpg",
-          caption: "Every call logged with duration, cost, and recording — inbound and outbound",
-        },
-        {
-          src: "/work/voice/shot5.jpg",
-          caption: "Bring your own Twilio number — connect it and assign an agent in one step",
-        },
-        {
-          src: "/work/voice/shot6.jpg",
-          caption: "Webhook & integrations — send every call's data to your own CRM or HubSpot",
-        },
-      ],
-      access: {
-        url: "app.zorrowlabs.com",
-        email: "fedility@gmail.com",
-        pass: "fedilitypass123",
-        note: "Add your own Twilio number in the dashboard to place and receive real calls with the agent.",
       },
-    },
+    ],
     // Cancer — Y shape: ι at top, chain down to δ, branching to α and β
     constellation: {
       points: [
@@ -148,11 +159,86 @@ export const workCategories: WorkCategory[] = [
   {
     id: "crm-systems",
     name: "CRM Systems",
-    tag: "OnlyBigCars · LexTalk · in production",
+    tag: "OnlyBigCars · 10,600+ leads · in production",
     blurb:
-      "Custom CRMs used daily by real sales teams — OnlyBigCars with the full WhatsApp lifecycle automated, and LexTalk for event management.",
+      "Custom CRM for a car-servicing chain — lead management, job cards, PDF estimates, and analytics across multiple workshops.",
     metric: { value: "10,600+", label: "leads managed" },
     image: "[IMG-CRM]",
+    cover: "/work/crm/cover.jpg",
+    details: [
+      {
+        title: "OnlyBigCars",
+        cover: "/work/crm/cover.jpg",
+        summary:
+          "OnlyBigCars runs multiple car-service garages and needed a CRM to manage leads from calls, WhatsApp, and referrals — track them through servicing, generate job cards, and report revenue across locations. I built: lead management with advanced filters, service history and status timelines, job card generation with line-item pricing, auto-generated PDF estimates, and an analytics dashboard tracking GMV and volume over time. The system manages 10,600+ leads across multiple workshops.",
+        stack: [
+          "Next.js",
+          "PostgreSQL",
+          "WhatsApp Business API",
+          "CallerDesk",
+          "Website Form Integration",
+          "Admin Panel",
+          "PDF Generation",
+        ],
+        gallery: [
+          {
+            src: "/work/crm/shot1.jpg",
+            caption: "Lead management — 10,600+ leads with filters and status tracking",
+          },
+          {
+            src: "/work/crm/shot2.jpg",
+            caption: "Job card — service line items, pricing, and estimate generation",
+          },
+          {
+            src: "/work/crm/shot3.jpg",
+            caption: "Analytics — revenue and volume tracked over 16 months",
+          },
+          {
+            src: "/work/crm/shot4.jpg",
+            caption: "Auto-generated PDF estimate sent to customers",
+          },
+          {
+            src: "/work/crm/shot5.png",
+            caption: "Admin panel — manage workshops, users, and system settings",
+          },
+        ],
+      },
+      {
+        title: "LexTalk World",
+        cover: "/work/lextalk/cover.jpg",
+        summary:
+          "LexTalkWorld runs legal conferences across multiple cities and needed one system to manage speaker outreach, delegate registrations, sponsors, and automated follow-ups. I built a custom CRM with: Kanban pipelines per event, lead detail pages with full interaction history, rule-based email automation with merge tags, an analytics dashboard, role-based multi-user access, and bulk contact import. The team now manages thousands of contacts across multiple users without needing a developer for daily operations.",
+        stack: [
+          "Next.js",
+          "PostgreSQL",
+          "Email Automation",
+          "Role-based Access",
+          "Admin Panel",
+        ],
+        gallery: [
+          {
+            src: "/work/lextalk/shot1.jpg",
+            caption: "Lead pipeline — Kanban view with drag-and-drop stages",
+          },
+          {
+            src: "/work/lextalk/shot2.jpg",
+            caption: "Lead detail — contact info, status timeline, email thread",
+          },
+          {
+            src: "/work/lextalk/shot3.jpg",
+            caption: "Email automation — templates with merge tags and trigger rules",
+          },
+          {
+            src: "/work/lextalk/shot4.jpg",
+            caption: "Admin dashboard — KPIs, pipeline funnel, leads by event",
+          },
+          {
+            src: "/work/lextalk/shot5.jpg",
+            caption: "User management — roles, status, and access control",
+          },
+        ],
+      },
+    ],
     // Leo — sickle (reversed question mark head) + triangle hindquarters
     constellation: {
       points: [

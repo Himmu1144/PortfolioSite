@@ -712,6 +712,7 @@ export default function WorkShowcase() {
   // category after the visitor starts exploring the map.
   const [active, setActive] = useState(2);
   const [openCat, setOpenCat] = useState<number | null>(null);
+  const [openProject, setOpenProject] = useState(0);
   const [aimDeg, setAimDeg] = useState<number | null>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -741,6 +742,11 @@ export default function WorkShowcase() {
       Math.PI;
     setAimDeg(deg);
   }, [active]);
+
+  // Reset project index when opening a new category
+  useEffect(() => {
+    setOpenProject(0);
+  }, [openCat]);
 
   // Lock page scroll while the detail panel is open
   useEffect(() => {
@@ -1060,13 +1066,26 @@ export default function WorkShowcase() {
 
               {(() => {
                 const cat = workCategories[openCat];
-                const d = cat.detail;
+                const projects = cat.details;
+                const d: CaseStudy | undefined = projects ? projects[openProject] : cat.detail;
+                const projectTitle = projects ? projects[openProject]?.title : undefined;
+                const totalProjects = projects?.length ?? 0;
                 return (
                   <>
                     <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
-                      <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold uppercase md:text-6xl">
-                        {cat.name}
-                      </h2>
+                      <div>
+                        <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold uppercase md:text-6xl">
+                          {cat.name}
+                        </h2>
+                        {projectTitle && totalProjects > 1 && (
+                          <p className="mt-2 text-lg text-muted">
+                            {projectTitle}
+                            <span className="ml-3 text-sm text-faint">
+                              {openProject + 1} / {totalProjects}
+                            </span>
+                          </p>
+                        )}
+                      </div>
                       {!cat.tag.startsWith("[") && (
                         <p className="text-sm tracking-wide text-accent">
                           {cat.tag}
@@ -1075,7 +1094,7 @@ export default function WorkShowcase() {
                     </div>
 
                     {d ? (
-                      <div className="mt-8 grid flex-1 gap-10 lg:grid-cols-[1fr_320px]">
+                      <div className="relative mt-8 grid flex-1 gap-10 lg:grid-cols-[1fr_320px]">
                         {/* Left: card first, then summary below it */}
                         <div className="order-2 lg:order-1">
                           {d.gallery && (
@@ -1086,7 +1105,7 @@ export default function WorkShowcase() {
                           </p>
                         </div>
 
-                        {/* Right: stack + access rail (intact) */}
+                        {/* Right: stack + access rail */}
                         <aside className="order-1 space-y-6 lg:order-2">
                           {d.stack && (
                             <div>
@@ -1161,6 +1180,36 @@ export default function WorkShowcase() {
                             </p>
                           ))}
                         </aside>
+
+                        {/* Next/prev racing arrows — middle edge */}
+                        {totalProjects > 1 && (
+                          <>
+                            {openProject < totalProjects - 1 && (
+                              <button
+                                onClick={() => setOpenProject((v) => v + 1)}
+                                className="group/arrow fixed right-3 top-1/2 z-10 flex -translate-y-1/2 items-center transition-transform duration-300 hover:translate-x-1 md:right-6"
+                                aria-label="Next project"
+                              >
+                                <svg width="40" height="64" viewBox="0 0 40 64" fill="none" className="drop-shadow-[0_0_12px_rgba(124,92,255,0.3)]">
+                                  <path d="M26 32 L6 8 L0 8 L20 32 L0 56 L6 56 Z" fill="rgba(124,92,255,0.35)" />
+                                  <path d="M40 32 L20 8 L14 8 L34 32 L14 56 L20 56 Z" fill="var(--accent)" />
+                                </svg>
+                              </button>
+                            )}
+                            {openProject > 0 && (
+                              <button
+                                onClick={() => setOpenProject((v) => v - 1)}
+                                className="group/arrow fixed left-3 top-1/2 z-10 flex -translate-y-1/2 items-center transition-transform duration-300 hover:-translate-x-1 md:left-6"
+                                aria-label="Previous project"
+                              >
+                                <svg width="40" height="64" viewBox="0 0 40 64" fill="none" className="drop-shadow-[0_0_12px_rgba(124,92,255,0.3)]">
+                                  <path d="M14 32 L34 8 L40 8 L20 32 L40 56 L34 56 Z" fill="rgba(124,92,255,0.35)" />
+                                  <path d="M0 32 L20 8 L26 8 L6 32 L26 56 L20 56 Z" fill="var(--accent)" />
+                                </svg>
+                              </button>
+                            )}
+                          </>
+                        )}
                       </div>
                     ) : (
                       <div className="mt-10 flex flex-1 items-center justify-center rounded-2xl border border-dashed border-border">
