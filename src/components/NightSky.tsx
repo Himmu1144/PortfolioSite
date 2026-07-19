@@ -242,10 +242,10 @@ export default function NightSky() {
         {/* Hill */}
         <path
           d="M-10 150 L-10 128 Q60 108 130 124 Q200 138 270 132 L270 150 Z"
-          fill="#050506"
+          fill="#0C0C13"
         />
         {/* Kid group (idle sway) */}
-        <g className="kid-body" fill="#050506">
+        <g className="kid-body" fill="#0C0C13">
           {/* Legs */}
           <path d="M96 122 L94 100 L102 100 L101 122 Q101 124 98.5 124 Q96 124 96 122 Z" />
           <path d="M106 121 L104 100 L112 100 L111 121 Q111 123 108.5 123 Q106 123 106 121 Z" />

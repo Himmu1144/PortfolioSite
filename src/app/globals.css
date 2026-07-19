@@ -209,7 +209,8 @@ body {
 
 /* ---------- Night sky kid silhouette ---------- */
 .kid-silhouette {
-  filter: drop-shadow(0 0 10px rgba(124, 92, 255, 0.18));
+  filter: drop-shadow(0 0 5px rgba(124, 92, 255, 0.4))
+    drop-shadow(0 0 16px rgba(124, 92, 255, 0.22));
 }
 .kid-body {
   animation: kid-sway 6s ease-in-out infinite;

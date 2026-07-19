@@ -255,8 +255,8 @@ function Constellation({
         fill="none"
         initial={false}
         animate={{
-          stroke: active ? "#b7a4ff" : "rgba(235,235,245,0.28)",
-          strokeWidth: active ? 1.08 * glow : 0.7,
+          stroke: active ? "#b7a4ff" : "rgba(235,235,245,0.42)",
+          strokeWidth: active ? 1.08 * glow : 0.75,
         }}
         transition={{ duration: 0.5, ease: EASE, delay: active ? 0.85 : 0 }}
       />
@@ -269,8 +269,8 @@ function Constellation({
           <stop offset="100%" stopColor="rgba(124,92,255,0)" />
         </radialGradient>
         <radialGradient id={`glow-i-${cat.id}`}>
-          <stop offset="0%" stopColor="rgba(235,235,245,0.7)" />
-          <stop offset="45%" stopColor="rgba(235,235,245,0.15)" />
+          <stop offset="0%" stopColor="rgba(240,240,250,0.85)" />
+          <stop offset="45%" stopColor="rgba(235,235,245,0.2)" />
           <stop offset="100%" stopColor="rgba(235,235,245,0)" />
         </radialGradient>
       </defs>
@@ -291,9 +291,9 @@ function Constellation({
             cy={y}
             initial={false}
             animate={{
-              r: active ? 1.7 * Math.min(glow, 1.2) : 1.05,
+              r: active ? 1.7 * Math.min(glow, 1.2) : 1.15,
               fill: "#ffffff",
-              opacity: active ? 1 : 0.65,
+              opacity: active ? 1 : 0.85,
             }}
             transition={{ duration: 0.35, delay: active ? 0.9 + 0.05 * i : 0 }}
           />
@@ -583,8 +583,8 @@ function TelescopeKid({ aimDeg }: { aimDeg: number | null }) {
       className="kid-silhouette pointer-events-none absolute -bottom-1 left-0 z-10 hidden w-[290px] md:block lg:w-[330px]"
       aria-hidden
     >
-      <path d="M-10 120 L-10 102 Q70 84 140 100 Q190 110 230 106 L230 120 Z" fill="#050506" />
-      <g fill="#050506">
+      <path d="M-10 120 L-10 102 Q70 84 140 100 Q190 110 230 106 L230 120 Z" fill="#0C0C13" />
+      <g fill="#0C0C13">
         <circle cx="64" cy="52" r="7.4" />
         <path d="M58 58 Q55 70 57 84 Q57.5 88 61 88 L69 88 Q72 88 72 84 Q73 68 70 58 Z" />
         <path d="M59 88 L58 104 Q58 106 60.5 106 Q63 106 63 104 L63.5 88 Z" />
@@ -671,7 +671,7 @@ export default function WorkShowcase() {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 48% 42% at 51% 50%, rgba(104,80,220,0.055) 0%, rgba(72,54,156,0.018) 48%, transparent 72%)",
+              "radial-gradient(ellipse 48% 42% at 51% 50%, rgba(104,80,220,0.035) 0%, rgba(72,54,156,0.012) 48%, transparent 72%)",
           }}
           aria-hidden
         />
@@ -683,7 +683,7 @@ export default function WorkShowcase() {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 78% 73% at 50% 49%, transparent 42%, rgba(5,5,8,0.35) 72%, rgba(1,1,3,0.88) 100%)",
+              "radial-gradient(ellipse 78% 73% at 50% 49%, transparent 42%, rgba(3,3,6,0.45) 72%, rgba(0,0,2,0.92) 100%)",
           }}
           aria-hidden
         />
@@ -759,7 +759,7 @@ export default function WorkShowcase() {
                       : pos.label.align === "right"
                         ? "-translate-x-full text-right"
                         : ""
-                  } ${isActive ? "" : "opacity-55"}`}
+                  } ${isActive ? "" : "opacity-75"}`}
                   style={{ left: `${pos.label.x}%`, top: `${pos.label.y}%` }}
                 >
                   <AnimatePresence mode="wait" initial={false}>
@@ -781,9 +781,9 @@ export default function WorkShowcase() {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.3 }}
-                        className="text-[13px] font-medium uppercase tracking-[0.3em] text-muted"
+                        className="text-[13px] font-medium uppercase tracking-[0.3em] text-[rgba(230,230,242,0.85)]"
                       >
-                        <span className="mr-2 text-[10px] text-faint">
+                        <span className="mr-2 text-[10px] text-[rgba(230,230,242,0.5)]">
                           0{i + 1}
                         </span>
                         {c.name}
