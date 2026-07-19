@@ -94,14 +94,26 @@ function JourneyStars() {
     resize();
     window.addEventListener("resize", resize);
 
-    const stars = Array.from({ length: 170 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
+    const stars = Array.from({ length: 270 }, () => ({
+      hx: Math.random(),
+      hy: Math.random(),
+      ox: 0,
+      oy: 0,
       r: 0.25 + Math.random() * 0.9,
       phase: Math.random() * Math.PI * 2,
       speed: 0.12 + Math.random() * 0.4,
       violet: Math.random() < 0.22,
     }));
+
+    // Cursor repel — same behaviour as the hero / sky-map star fields
+    let mx = -9999;
+    let my = -9999;
+    const onMove = (e: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      mx = e.clientX - rect.left;
+      my = e.clientY - rect.top;
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
 
     let visible = true;
     const io = new IntersectionObserver(([e]) => {
@@ -116,9 +128,22 @@ function JourneyStars() {
       const t = now / 1000;
       ctx.clearRect(0, 0, w, h);
       for (const s of stars) {
+        const homeX = s.hx * w;
+        const homeY = s.hy * h;
+        const dx = homeX + s.ox - mx;
+        const dy = homeY + s.oy - my;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < 8100 && distSq > 0.01) {
+          const dist = Math.sqrt(distSq);
+          const f = ((90 - dist) / 90) * 2.4;
+          s.ox += (dx / dist) * f;
+          s.oy += (dy / dist) * f;
+        }
+        s.ox *= 0.92;
+        s.oy *= 0.92;
         const tw = reduced ? 0.6 : 0.5 + 0.35 * Math.sin(t * s.speed + s.phase);
         ctx.beginPath();
-        ctx.arc(s.x * w, s.y * h, s.r * (0.8 + 0.3 * tw), 0, Math.PI * 2);
+        ctx.arc(homeX + s.ox, homeY + s.oy, s.r * (0.8 + 0.3 * tw), 0, Math.PI * 2);
         ctx.fillStyle = s.violet
           ? `rgba(146,116,255,${0.1 + 0.3 * tw})`
           : `rgba(235,235,245,${0.08 + 0.26 * tw})`;
@@ -131,6 +156,7 @@ function JourneyStars() {
       cancelAnimationFrame(raf);
       io.disconnect();
       window.removeEventListener("resize", resize);
+      window.removeEventListener("mousemove", onMove);
     };
   }, []);
 
@@ -334,6 +360,73 @@ function IcePlanet({ hovered }: { hovered: boolean }) {
 
 const PLANET_RENDER = [GasGiant, RockyPlanet, IcePlanet];
 
+/* ================= meteor debris ================= */
+const ROCK_SHAPES = [
+  "M -10 -4 L -4 -10 L 5 -9 L 10 -2 L 8 6 L 0 10 L -8 6 Z",
+  "M -9 -6 L 2 -10 L 9 -4 L 10 3 L 3 9 L -6 8 L -11 1 Z",
+  "M -8 -8 L 3 -9 L 9 -1 L 6 8 L -3 10 L -10 3 Z",
+];
+
+/* Positions/drift are driven from the main rAF loop so the rocks can repel
+ * from the cursor (same feel as the hero stars); CSS only tumbles them. */
+const DEBRIS: {
+  x0: number;
+  y: number;
+  s: number;
+  shape: number;
+  spin: number;
+  speed: number; // drift left→right, viewBox units/s
+}[] = [
+  { x0: 300, y: 150, s: 1.2, shape: 0, spin: 90, speed: 22 },
+  { x0: 1240, y: 420, s: 0.7, shape: 1, spin: 60, speed: 15 },
+  { x0: 780, y: 640, s: 1.5, shape: 2, spin: 120, speed: 27 },
+  { x0: 1560, y: 840, s: 0.9, shape: 1, spin: 75, speed: 18 },
+  { x0: 60, y: 280, s: 0.55, shape: 2, spin: 55, speed: 12 },
+];
+
+function DebrisField({
+  rockRefs,
+}: {
+  rockRefs: React.RefObject<(SVGGElement | null)[]>;
+}) {
+  return (
+    <g aria-hidden>
+      {DEBRIS.map((d, i) => (
+        <g
+          key={i}
+          ref={(el) => {
+            rockRefs.current[i] = el;
+          }}
+          transform={`translate(${d.x0} ${d.y})`}
+        >
+          <g
+            className="debris-spin"
+            style={{ ["--spin" as string]: `${d.spin}s` }}
+            transform={`scale(${d.s})`}
+          >
+            <path
+              d={ROCK_SHAPES[d.shape]}
+              fill="#15121f"
+              stroke="rgba(168,148,230,0.3)"
+              strokeWidth={0.8}
+            />
+            {/* pit shadows give the rock some volume */}
+            <circle cx={-3} cy={-2} r={2} fill="rgba(8,6,16,0.7)" />
+            <circle cx={4} cy={3} r={1.4} fill="rgba(8,6,16,0.6)" />
+            <path
+              d={ROCK_SHAPES[d.shape]}
+              fill="none"
+              stroke="rgba(255,255,255,0.14)"
+              strokeWidth={0.8}
+              strokeDasharray="6 30"
+            />
+          </g>
+        </g>
+      ))}
+    </g>
+  );
+}
+
 /* ================= mission card ================= */
 function MissionCard({ index }: { index: number }) {
   const offer = offers[index];
@@ -403,6 +496,7 @@ export default function OffersJourney() {
   const trailRef = useRef<SVGPolylineElement>(null);
   const sparkRefs = useRef<(SVGCircleElement | null)[]>([]);
   const haloRefs = useRef<(SVGGElement | null)[]>([]);
+  const rockRefs = useRef<(SVGGElement | null)[]>([]);
   const startLenRef = useRef(0);
 
   const [activeCard, setActiveCard] = useState<number | null>(null);
@@ -449,14 +543,29 @@ export default function OffersJourney() {
       return best / total;
     });
 
-    // Cursor parallax targets
+    // Cursor parallax targets + cursor in scene (viewBox) coordinates
     let pmx = 0;
     let pmy = 0;
+    let sceneMx = -9999;
+    let sceneMy = -9999;
     const onMove = (e: MouseEvent) => {
       pmx = (e.clientX / window.innerWidth) * 2 - 1;
       pmy = (e.clientY / window.innerHeight) * 2 - 1;
+      // Invert the preserveAspectRatio="slice" mapping.
+      const sc = Math.max(window.innerWidth / VW, window.innerHeight / VH);
+      sceneMx = (e.clientX - (window.innerWidth - VW * sc) / 2) / sc;
+      sceneMy = (e.clientY - (window.innerHeight - VH * sc) / 2) / sc;
     };
     window.addEventListener("mousemove", onMove, { passive: true });
+
+    // Drifting debris state (position + cursor-repel offset per rock)
+    const rocks = DEBRIS.map((d) => ({
+      x: d.x0,
+      y: d.y,
+      speed: d.speed,
+      ox: 0,
+      oy: 0,
+    }));
 
     type SparkP = { x: number; y: number; vx: number; vy: number; age: number; life: number };
     const sparks: SparkP[] = [];
@@ -554,6 +663,33 @@ export default function OffersJourney() {
         el.setAttribute("cy", String(s.y));
         el.setAttribute("r", String(1.2 + a * 1.6));
         el.setAttribute("opacity", String(a * 0.85));
+      });
+
+      // --- debris: drift left→right, repel from the cursor (hero-star feel) ---
+      if (!reduced) rocks.forEach((rk, i) => {
+        const el = rockRefs.current[i];
+        if (!el) return;
+        rk.x += rk.speed * dt;
+        if (rk.x > VW + 150) {
+          rk.x = -150;
+          rk.ox = 0;
+          rk.oy = 0;
+        }
+        const dx = rk.x + rk.ox - sceneMx;
+        const dy = rk.y + rk.oy - sceneMy;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < 120 * 120 && distSq > 0.01) {
+          const dist = Math.sqrt(distSq);
+          const f = ((120 - dist) / 120) * 3.2;
+          rk.ox += (dx / dist) * f;
+          rk.oy += (dy / dist) * f;
+        }
+        rk.ox *= 0.92;
+        rk.oy *= 0.92;
+        el.setAttribute(
+          "transform",
+          `translate(${rk.x + rk.ox} ${rk.y + rk.oy})`,
+        );
       });
 
       // --- planet halos brighten on approach; parallax drift ---
@@ -815,6 +951,9 @@ export default function OffersJourney() {
             strokeLinecap="round"
             strokeDasharray="0 99999"
           />
+
+          {/* Meteor debris drifting across, behind the planets */}
+          <DebrisField rockRefs={rockRefs} />
 
           {/* Planets (clickable — the rocket flies to them) */}
           {PLANETS.map((pl, i) => {

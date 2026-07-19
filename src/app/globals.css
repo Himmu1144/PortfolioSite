@@ -272,6 +272,18 @@ body {
   }
 }
 
+/* Meteor debris: JS drives drift + cursor repel; CSS only tumbles them */
+.debris-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: debris-spin var(--spin, 80s) linear infinite;
+}
+@keyframes debris-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .planet-aurora {
   animation: aurora-pulse 3.4s ease-in-out infinite;
 }
@@ -291,7 +303,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .rocket-flame,
   .planet-aurora,
-  .surface-roll {
+  .surface-roll,
+  .debris-spin {
     animation: none;
   }
   .planet-inner {
