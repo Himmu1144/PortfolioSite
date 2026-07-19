@@ -45,15 +45,22 @@ export const workCategories: WorkCategory[] = [
     blurb:
       "A platform for creating and deploying AI voice agents on a LiveKit realtime pipeline. Call the demo line and talk to one.",
     image: "[IMG-VOICE]",
+    // A microphone drawn in stars: capsule head, stem, base
     constellation: {
       points: [
-        [10, 60],
-        [30, 40],
-        [50, 60],
-        [70, 35],
-        [90, 50],
+        [38, 16],
+        [50, 10],
+        [62, 16],
+        [66, 32],
+        [62, 46],
+        [50, 52],
+        [38, 46],
+        [34, 32],
+        [50, 64],
+        [38, 74],
+        [62, 74],
       ],
-      path: "M10 60 L30 40 L50 60 L70 35 L90 50",
+      path: "M50 10 L62 16 L66 32 L62 46 L50 52 L38 46 L34 32 L38 16 Z M50 52 L50 64 M38 74 L50 64 L62 74",
     },
   },
   {
@@ -63,16 +70,18 @@ export const workCategories: WorkCategory[] = [
     blurb:
       "Workflow automations wired into real operations — n8n / Make pipelines, WhatsApp Business API flows with Meta approvals handled, OpenAI / Gemini / Claude integrations.",
     image: "[IMG-AUTOMATIONS]",
+    // A workflow network: hub star with spokes to an outer ring of nodes
     constellation: {
       points: [
-        [50, 12],
-        [82, 32],
-        [76, 68],
-        [46, 84],
-        [16, 62],
-        [22, 28],
+        [50, 46],
+        [50, 14],
+        [78, 30],
+        [80, 62],
+        [50, 82],
+        [20, 62],
+        [22, 30],
       ],
-      path: "M50 12 L82 32 L76 68 L46 84 L16 62 L22 28 Z",
+      path: "M50 46 L50 14 M50 46 L78 30 M50 46 L80 62 M50 46 L50 82 M50 46 L20 62 M50 46 L22 30 M50 14 L78 30 L80 62 L50 82 L20 62 L22 30 Z",
     },
   },
   {
@@ -83,15 +92,19 @@ export const workCategories: WorkCategory[] = [
       "Custom CRMs used daily by real sales teams — OnlyBigCars with the full WhatsApp lifecycle automated, and LexTalk for event management.",
     metric: { value: "10,600+", label: "leads managed" },
     image: "[IMG-CRM]",
+    // A sales funnel: wide star row narrowing to a single spout star
     constellation: {
       points: [
-        [14, 18],
-        [86, 18],
-        [62, 52],
-        [52, 84],
-        [42, 52],
+        [20, 16],
+        [50, 12],
+        [80, 16],
+        [35, 38],
+        [65, 38],
+        [44, 58],
+        [56, 58],
+        [50, 78],
       ],
-      path: "M14 18 L86 18 L62 52 L52 84 L42 52 L14 18",
+      path: "M20 16 L50 12 L80 16 M20 16 L35 38 L44 58 L50 78 M80 16 L65 38 L56 58 L50 78 M35 38 L65 38",
     },
   },
   {
@@ -100,15 +113,21 @@ export const workCategories: WorkCategory[] = [
     tag: "VahanOne · live",
     blurb: "[VAHANONE-DETAILS] — live SaaS products, built and shipped.",
     image: "[IMG-SAAS]",
+    // A browser window: star rectangle, top bar, two tab-dot stars
     constellation: {
       points: [
-        [14, 80],
-        [40, 56],
-        [62, 46],
-        [86, 20],
-        [76, 62],
+        [18, 24],
+        [50, 20],
+        [82, 24],
+        [82, 48],
+        [82, 72],
+        [50, 76],
+        [18, 72],
+        [18, 48],
+        [27, 31],
+        [37, 31],
       ],
-      path: "M14 80 L40 56 L62 46 L86 20 M62 46 L76 62",
+      path: "M18 24 L50 20 L82 24 L82 48 L82 72 L50 76 L18 72 L18 48 Z M18 38 L82 38",
     },
   },
   {
@@ -117,15 +136,18 @@ export const workCategories: WorkCategory[] = [
     tag: "[INTERNAL-TOOLS-TAG]",
     blurb: "[INTERNAL-TOOLS-DETAILS] — details coming.",
     image: "[IMG-TOOLS]",
+    // A wrench: open C-shaped head, long diagonal handle
     constellation: {
       points: [
-        [18, 70],
-        [34, 28],
-        [54, 54],
-        [76, 24],
-        [86, 64],
+        [32, 16],
+        [20, 26],
+        [24, 40],
+        [38, 36],
+        [52, 52],
+        [66, 66],
+        [78, 80],
       ],
-      path: "M18 70 L34 28 L54 54 L76 24 L86 64",
+      path: "M32 16 L20 26 L24 40 L38 36 M38 36 L52 52 L66 66 L78 80 M32 16 L38 36",
     },
   },
   {
@@ -135,15 +157,19 @@ export const workCategories: WorkCategory[] = [
     blurb:
       "[PERSONAL-PROJECTS-DETAILS] — VibeSync, Mentos and other things built for the joy of it.",
     image: "[IMG-EXPERIMENTS]",
+    // A lab flask: narrow neck flaring into a triangular body
     constellation: {
       points: [
-        [10, 76],
-        [28, 28],
-        [50, 58],
-        [72, 26],
-        [90, 74],
+        [44, 12],
+        [56, 12],
+        [44, 32],
+        [56, 32],
+        [28, 70],
+        [72, 70],
+        [38, 82],
+        [62, 82],
       ],
-      path: "M10 76 L28 28 L50 58 L72 26 L90 74",
+      path: "M44 12 L56 12 M44 12 L44 32 L28 70 L38 82 L62 82 L72 70 L56 32 L56 12",
     },
   },
 ];

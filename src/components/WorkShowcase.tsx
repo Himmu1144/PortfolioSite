@@ -12,7 +12,18 @@ import { workCategories, type WorkCategory } from "@/content";
 const EASE = [0.22, 1, 0.36, 1] as const;
 const N = workCategories.length;
 
-/* ---------- sparse background stars (cursor repel, few) ---------- */
+/** Hand-placed sky positions (% of viewport) + which side the card opens on.
+ *  Focus order jumps around the sky so every rocket flight is different. */
+const SKY: { x: number; y: number; flip?: boolean }[] = [
+  { x: 30, y: 18 }, // 01 voice — top centre-left
+  { x: 64, y: 62, flip: true }, // 02 automations — lower right
+  { x: 43, y: 40 }, // 03 crm — centre
+  { x: 76, y: 20, flip: true }, // 04 web & saas — top right
+  { x: 15, y: 48 }, // 05 internal tools — mid left
+  { x: 38, y: 70 }, // 06 experiments — lower centre
+];
+
+/* ---------- sparse background stars (cursor repel) ---------- */
 function SparseStars() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -37,14 +48,14 @@ function SparseStars() {
     resize();
     window.addEventListener("resize", resize);
 
-    const stars = Array.from({ length: 70 }, () => ({
+    const stars = Array.from({ length: 80 }, () => ({
       hx: Math.random(),
       hy: Math.random(),
       ox: 0,
       oy: 0,
-      r: 0.5 + Math.random() * 1,
+      r: 0.5 + Math.random() * 0.9,
       phase: Math.random() * Math.PI * 2,
-      speed: 0.3 + Math.random() * 1,
+      speed: 0.2 + Math.random() * 0.7, // slow, soothing twinkle
       violet: Math.random() < 0.2,
     }));
 
@@ -87,8 +98,8 @@ function SparseStars() {
         ctx.beginPath();
         ctx.arc(homeX + s.ox, homeY + s.oy, s.r * (0.8 + 0.3 * tw), 0, Math.PI * 2);
         ctx.fillStyle = s.violet
-          ? `rgba(124, 92, 255, ${0.2 + 0.4 * tw})`
-          : `rgba(235, 235, 245, ${0.15 + 0.35 * tw})`;
+          ? `rgba(124, 92, 255, ${0.15 + 0.35 * tw})`
+          : `rgba(235, 235, 245, ${0.12 + 0.3 * tw})`;
         ctx.fill();
       }
     };
@@ -107,7 +118,57 @@ function SparseStars() {
   );
 }
 
-/* ---------- constellation glyph ---------- */
+/* ---------- faint celestial chart grid: dashed circles + degree marks ---------- */
+function ChartGrid() {
+  return (
+    <svg
+      className="absolute inset-0 h-full w-full"
+      viewBox="0 0 1600 900"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden
+    >
+      {[260, 430, 620].map((r) => (
+        <circle
+          key={r}
+          cx={760}
+          cy={470}
+          r={r}
+          fill="none"
+          stroke="rgba(235,235,245,0.05)"
+          strokeWidth={1}
+          strokeDasharray="2 8"
+        />
+      ))}
+      <line
+        x1={760}
+        y1={-100}
+        x2={760}
+        y2={1000}
+        stroke="rgba(235,235,245,0.03)"
+        strokeDasharray="2 10"
+      />
+      <line
+        x1={-100}
+        y1={470}
+        x2={1700}
+        y2={470}
+        stroke="rgba(235,235,245,0.03)"
+        strokeDasharray="2 10"
+      />
+      <text x={1240} y={200} fill="rgba(235,235,245,0.07)" fontSize={13}>
+        30°
+      </text>
+      <text x={330} y={760} fill="rgba(235,235,245,0.07)" fontSize={13}>
+        60°
+      </text>
+      <text x={180} y={300} fill="rgba(235,235,245,0.06)" fontSize={13}>
+        12h
+      </text>
+    </svg>
+  );
+}
+
+/* ---------- an icon constellation drawn in stars ---------- */
 function Constellation({
   cat,
   active,
@@ -118,23 +179,21 @@ function Constellation({
   return (
     <svg
       viewBox="0 0 100 100"
-      className="h-16 w-20 shrink-0 transition-[filter] duration-500"
+      className="h-full w-full overflow-visible transition-[filter] duration-700"
       style={{
         filter: active
-          ? "drop-shadow(0 0 6px rgba(124,92,255,0.8))"
-          : "none",
+          ? "drop-shadow(0 0 10px rgba(124,92,255,0.9))"
+          : "drop-shadow(0 0 2px rgba(235,235,245,0.15))",
       }}
     >
-      {/* Lines: always faintly drawn; ignite violet when the rocket arrives (~0.9s) */}
+      {/* Lines ignite violet when the rocket arrives */}
       <motion.path
         d={cat.constellation.path}
         fill="none"
         initial={false}
         animate={{
-          stroke: active ? "#a78fff" : "rgba(235,235,245,0.22)",
-          strokeWidth: active ? 1.4 : 1,
-          pathLength: 1,
-          opacity: 1,
+          stroke: active ? "#a78fff" : "rgba(235,235,245,0.18)",
+          strokeWidth: active ? 1.6 : 1,
         }}
         transition={{ duration: 0.5, ease: EASE, delay: active ? 0.85 : 0 }}
       />
@@ -145,11 +204,11 @@ function Constellation({
           cy={y}
           initial={false}
           animate={{
-            r: active ? 2.6 : 1.7,
-            fill: active ? "#ffffff" : "rgba(235,235,245,0.75)",
-            opacity: active ? 1 : 0.7,
+            r: active ? 3 : 1.9,
+            fill: active ? "#ffffff" : "rgba(235,235,245,0.7)",
+            opacity: active ? 1 : 0.65,
           }}
-          transition={{ duration: 0.3, delay: active ? 0.9 + 0.06 * i : 0 }}
+          transition={{ duration: 0.35, delay: active ? 0.9 + 0.05 * i : 0 }}
         />
       ))}
     </svg>
@@ -182,7 +241,7 @@ function RocketFx({
   targets,
 }: {
   active: number;
-  targets: React.RefObject<(HTMLSpanElement | null)[]>;
+  targets: React.RefObject<(HTMLDivElement | null)[]>;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fx = useRef<{ rockets: Rocket[]; sparks: Spark[]; raf: number; running: boolean }>({
@@ -195,7 +254,6 @@ function RocketFx({
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // Debounce: only launch once focus settles on a category
     const timer = setTimeout(() => {
       const canvas = canvasRef.current;
       const el = targets.current?.[active];
@@ -203,12 +261,11 @@ function RocketFx({
       const cRect = canvas.getBoundingClientRect();
       const r = el.getBoundingClientRect();
       const tx = r.left - cRect.left + r.width / 2;
-      const ty = r.top - cRect.top + r.height / 2;
-      const fxp = 150; // kid's telescope tip
+      const ty = r.top - cRect.top + r.height / 2 - 14; // aim at the glyph, not the label
+      const fxp = 150;
       const fyp = cRect.height - 72;
-      // Control point bends the flight path into a nice arc
-      const cx = (fxp + tx) / 2 - 120;
-      const cy = Math.min(fyp, ty) - 140;
+      const cx = (fxp + tx) / 2 - 100;
+      const cy = Math.min(fyp, ty) - 130;
 
       const state = fx.current;
       state.rockets = [{ fx: fxp, fy: fyp, cx, cy, tx, ty, t: 0, trail: [] }];
@@ -228,10 +285,9 @@ function RocketFx({
           last = now;
           ctx.clearRect(0, 0, cRect.width, cRect.height);
 
-          // Rockets
           for (const rk of state.rockets) {
             rk.t = Math.min(rk.t + dt / 0.65, 1);
-            const e = 1 - Math.pow(1 - rk.t, 2); // ease-out
+            const e = 1 - Math.pow(1 - rk.t, 2);
             const x =
               (1 - e) * (1 - e) * rk.fx + 2 * (1 - e) * e * rk.cx + e * e * rk.tx;
             const y =
@@ -254,7 +310,6 @@ function RocketFx({
             ctx.fillStyle = "rgba(255,255,255,0.95)";
             ctx.fill();
 
-            // Arrival → burst
             if (rk.t >= 1) {
               for (let i = 0; i < 26; i++) {
                 const ang = (Math.PI * 2 * i) / 26 + Math.random() * 0.4;
@@ -273,12 +328,11 @@ function RocketFx({
           }
           state.rockets = state.rockets.filter((r) => r.t < 1);
 
-          // Sparks
           for (const s of state.sparks) {
             s.age += dt;
             s.x += s.vx * dt;
             s.y += s.vy * dt;
-            s.vy += 70 * dt; // gravity
+            s.vy += 70 * dt;
             const a = Math.max(0, 1 - s.age / s.life);
             ctx.beginPath();
             ctx.arc(s.x, s.y, 1.6 * a + 0.4, 0, Math.PI * 2);
@@ -311,20 +365,21 @@ function RocketFx({
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+      className="pointer-events-none absolute inset-0 z-20 hidden h-full w-full md:block"
       aria-hidden
     />
   );
 }
 
 /* ---------- telescope kid placeholder (3D video-frame kid replaces this later) ---------- */
-function TelescopeKid({ aimIndex }: { aimIndex: number }) {
-  // Top category = steepest tilt, last = shallow
-  const rot = -12 - (N - 1 - aimIndex) * 8;
+function TelescopeKid({ aimDeg }: { aimDeg: number | null }) {
+  // Tube is drawn at ~-8°; rotate the difference, clamped to plausible angles
+  const rot =
+    aimDeg === null ? -30 : Math.max(-75, Math.min(12, aimDeg + 8));
   return (
     <svg
       viewBox="0 0 220 120"
-      className="kid-silhouette pointer-events-none absolute -bottom-1 left-0 hidden w-[240px] md:block lg:w-[280px]"
+      className="kid-silhouette pointer-events-none absolute -bottom-1 left-0 z-10 hidden w-[240px] md:block lg:w-[280px]"
       aria-hidden
     >
       <path d="M-10 120 L-10 102 Q70 84 140 100 Q190 110 230 106 L230 120 Z" fill="#050506" />
@@ -353,12 +408,14 @@ function TelescopeKid({ aimIndex }: { aimIndex: number }) {
   );
 }
 
-/* ---------- the scroll-locked showcase ---------- */
+/* ---------- the sky-map showcase ---------- */
 export default function WorkShowcase() {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const constellationRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const sectionRef = useRef<HTMLElement>(null);
+  const constellationRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [active, setActive] = useState(0);
   const [openCat, setOpenCat] = useState<number | null>(null);
+  const [aimDeg, setAimDeg] = useState<number | null>(null);
 
   const { scrollYProgress } = useScroll({
     target: wrapRef,
@@ -369,6 +426,21 @@ export default function WorkShowcase() {
     const idx = Math.min(N - 1, Math.max(0, Math.floor(v * N)));
     setActive(idx);
   });
+
+  // Telescope tracks the active constellation across the sky
+  useEffect(() => {
+    const el = constellationRefs.current[active];
+    const sec = sectionRef.current;
+    if (!el || !sec) return;
+    const s = sec.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const kx = s.left + 150;
+    const ky = s.bottom - 100;
+    const deg =
+      (Math.atan2(r.top + r.height / 2 - ky, r.left + r.width / 2 - kx) * 180) /
+      Math.PI;
+    setAimDeg(deg);
+  }, [active]);
 
   // Lock page scroll while the detail panel is open
   useEffect(() => {
@@ -385,11 +457,25 @@ export default function WorkShowcase() {
       className="relative"
       style={{ height: `${N * 100}vh` }}
     >
-      <section className="sticky top-0 flex h-svh flex-col overflow-hidden">
+      <section
+        ref={sectionRef}
+        className="sticky top-0 flex h-svh flex-col overflow-hidden"
+      >
         <SparseStars />
+        <ChartGrid />
 
-        {/* Header — dmind-style overline with rule */}
-        <div className="relative mx-auto w-full max-w-6xl px-6 pt-24 md:pt-28">
+        {/* Edge vignette for calm */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(10,10,11,0.55) 100%)",
+          }}
+          aria-hidden
+        />
+
+        {/* Header */}
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pt-24 md:pt-28">
           <div className="flex items-center gap-4">
             <span className="h-px w-12 bg-accent" />
             <p className="text-xs tracking-[0.3em] uppercase text-accent">
@@ -398,137 +484,186 @@ export default function WorkShowcase() {
           </div>
         </div>
 
-        {/* Body: catalog rows — number | name | constellation | tag,
-            with the compact card floating at the active row's height */}
-        <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 pb-16 md:pl-20 lg:pl-28">
+        {/* ---- Desktop sky map ---- */}
+        <div className="relative hidden flex-1 md:block">
           {workCategories.map((c, i) => {
             const isActive = active === i;
+            const pos = SKY[i];
             return (
               <div
                 key={c.id}
-                className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-4 py-3 md:grid-cols-[3rem_minmax(0,1fr)_auto] md:gap-5 md:py-4"
+                className="absolute"
+                style={{
+                  left: `${pos.x}%`,
+                  top: `${pos.y}%`,
+                }}
               >
-                <span
-                  className={`text-sm transition-all duration-500 ${
-                    isActive ? "text-foreground" : "text-faint opacity-40"
-                  }`}
+                {/* Glyph + halo */}
+                <div
+                  ref={(el) => {
+                    constellationRefs.current[i] = el;
+                  }}
+                  onClick={() => setOpenCat(i)}
+                  className="relative cursor-pointer"
+                  style={{
+                    width: isActive ? 148 : 112,
+                    height: isActive ? 148 : 112,
+                    transition: "width 0.6s, height 0.6s",
+                  }}
                 >
-                  0{i + 1}
-                </span>
-                {/* Name + constellation travel together: glyph sits a fixed beat after the text */}
-                <span className="flex min-w-0 items-center gap-10">
+                  {/* Soft halo behind the active constellation */}
+                  <div
+                    className="pointer-events-none absolute -inset-10 rounded-full transition-opacity duration-700"
+                    style={{
+                      background:
+                        "radial-gradient(circle, rgba(124,92,255,0.16) 0%, transparent 65%)",
+                      opacity: isActive ? 1 : 0,
+                    }}
+                    aria-hidden
+                  />
+                  <Constellation cat={c} active={isActive} />
+                </div>
+
+                {/* Label */}
+                <div
+                  className={`mt-2 flex items-baseline gap-2 whitespace-nowrap transition-all duration-500 ${
+                    isActive ? "" : "opacity-45"
+                  } ${pos.flip ? "justify-end" : ""}`}
+                >
                   <span
-                    className={`origin-left font-[family-name:var(--font-display)] text-[clamp(1.6rem,3.8vw,3rem)] font-bold uppercase leading-none tracking-tight transition-all duration-500 ${
+                    className={`text-[10px] ${
+                      isActive ? "text-accent" : "text-faint"
+                    }`}
+                  >
+                    0{i + 1}
+                  </span>
+                  <span
+                    className={`text-xs font-medium uppercase transition-all duration-500 ${
                       isActive
-                        ? "text-accent"
-                        : "text-foreground opacity-30"
+                        ? "tracking-[0.35em] text-accent [text-shadow:0_0_12px_rgba(124,92,255,0.6)]"
+                        : "tracking-[0.25em] text-muted"
                     }`}
                   >
                     {c.name}
                   </span>
-                  <span
-                    ref={(el) => {
-                      constellationRefs.current[i] = el;
-                    }}
-                    className="relative hidden md:flex"
-                    // Nudge the shorter top rows so their glyphs line up with row 04's
-                    style={{
-                      marginLeft: `calc(clamp(1.6rem, 3.8vw, 3rem) * ${
-                        [1.5, 1.5, 2.7, 0, 0, 0][i]
-                      })`,
-                    }}
-                  >
-                  <Constellation cat={c} active={isActive} />
+                </div>
 
-                  <AnimatePresence>
-                    {isActive && (
-                      <motion.button
-                        onClick={() => setOpenCat(i)}
-                        initial={{ opacity: 0, x: 24, y: "-50%", scale: 0.96 }}
-                        animate={{ opacity: 1, x: 0, y: "-50%", scale: 1 }}
-                        exit={{ opacity: 0, x: 12, y: "-50%", scale: 0.97 }}
-                        transition={{ duration: 0.4, ease: EASE }}
-                        className="group absolute left-full top-1/2 z-10 ml-5 flex cursor-pointer items-center gap-4 text-left"
-                      >
-                        {/* The rectangular card */}
-                        <span className="block w-[330px] rounded-xl border border-accent/40 bg-surface/95 p-3 shadow-[0_0_30px_rgba(124,92,255,0.12)] backdrop-blur-sm">
-                          <span className="flex items-center gap-3">
-                            {/* Thumbnail */}
-                            <span className="relative flex h-[76px] w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-2">
-                              <span className="absolute inset-0 flex items-center justify-center">
-                                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background/70">
-                                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 text-foreground">
-                                    <path d="M8 5v14l11-7z" />
-                                  </svg>
-                                </span>
-                              </span>
-                              <span className="placeholder absolute bottom-1 left-1 right-1 truncate text-center !text-[9px]">
-                                {c.image}
+                {/* Card beside the active constellation (flips near the right edge) */}
+                <AnimatePresence>
+                  {isActive && (
+                    <motion.button
+                      onClick={() => setOpenCat(i)}
+                      initial={{ opacity: 0, x: pos.flip ? -16 : 16, scale: 0.96 }}
+                      animate={{ opacity: 1, x: 0, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.97 }}
+                      transition={{ duration: 0.45, ease: EASE, delay: 0.95 }}
+                      className={`group absolute top-1/2 z-10 flex -translate-y-1/2 cursor-pointer items-center gap-4 text-left ${
+                        pos.flip
+                          ? "right-full mr-8 flex-row-reverse"
+                          : "left-full ml-8"
+                      }`}
+                    >
+                      <span className="block w-[320px] rounded-xl border border-accent/25 bg-surface/90 p-3 shadow-[0_0_36px_rgba(124,92,255,0.1)] backdrop-blur-md">
+                        <span className="flex items-center gap-3">
+                          <span className="relative flex h-[72px] w-27 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-2">
+                            <span className="absolute inset-0 flex items-center justify-center">
+                              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background/70">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 text-foreground">
+                                  <path d="M8 5v14l11-7z" />
+                                </svg>
                               </span>
                             </span>
-                            {/* Text */}
-                            <span className="block min-w-0 flex-1">
-                              {c.metric ? (
-                                <span className="block font-[family-name:var(--font-display)] text-base font-bold leading-tight text-accent">
-                                  {c.metric.value}{" "}
-                                  <span className="text-xs font-normal text-muted">
-                                    {c.metric.label}
-                                  </span>
+                            <span className="placeholder absolute bottom-1 left-1 right-1 truncate text-center !text-[9px]">
+                              {c.image}
+                            </span>
+                          </span>
+                          <span className="block min-w-0 flex-1">
+                            {c.metric ? (
+                              <span className="block font-[family-name:var(--font-display)] text-base font-bold leading-tight text-accent">
+                                {c.metric.value}{" "}
+                                <span className="text-xs font-normal text-muted">
+                                  {c.metric.label}
                                 </span>
-                              ) : (
-                                <span className="block font-[family-name:var(--font-display)] text-sm font-bold leading-tight text-foreground">
-                                  {c.name}
-                                </span>
-                              )}
-                              <span className="mt-1 line-clamp-3 block text-[11px] leading-snug text-muted">
-                                {c.blurb.startsWith("[") ? (
-                                  <span className="placeholder">{c.blurb}</span>
-                                ) : (
-                                  c.blurb
-                                )}
                               </span>
+                            ) : (
+                              <span className="block font-[family-name:var(--font-display)] text-sm font-bold leading-tight text-foreground">
+                                {c.name}
+                              </span>
+                            )}
+                            <span className="mt-1 line-clamp-3 block text-[11px] leading-snug text-muted">
+                              {c.blurb.startsWith("[") ? (
+                                <span className="placeholder">{c.blurb}</span>
+                              ) : (
+                                c.blurb
+                              )}
                             </span>
                           </span>
                         </span>
+                      </span>
 
-                        {/* Notched bold arrow OUTSIDE the card — the door to the category room */}
-                        <svg
-                          viewBox="0 0 48 48"
-                          className="h-10 w-10 shrink-0 fill-accent drop-shadow-[0_0_10px_rgba(124,92,255,0.45)] transition-transform duration-300 group-hover:translate-x-1.5 group-hover:scale-110"
-                          aria-hidden
-                        >
-                          <path d="M4 16 L20 16 L20 8 L44 24 L20 40 L20 32 L4 32 L12 24 Z" />
-                        </svg>
-                      </motion.button>
-                    )}
-                  </AnimatePresence>
-                  </span>
-                </span>
-
-                {/* Tag on the far right — fades out on the active row */}
-                <span
-                  className={`hidden whitespace-nowrap text-right text-xs tracking-wide text-muted transition-opacity duration-300 md:block ${
-                    isActive ? "opacity-0" : "opacity-50"
-                  }`}
-                >
-                  {c.tag.startsWith("[") ? (
-                    <span className="placeholder">{c.tag}</span>
-                  ) : (
-                    c.tag
+                      {/* Notched arrow — the door into this category */}
+                      <svg
+                        viewBox="0 0 48 48"
+                        className={`h-9 w-9 shrink-0 fill-accent drop-shadow-[0_0_10px_rgba(124,92,255,0.45)] transition-transform duration-300 ${
+                          pos.flip
+                            ? "rotate-180 group-hover:-translate-x-1.5"
+                            : "group-hover:translate-x-1.5"
+                        } group-hover:scale-110`}
+                        aria-hidden
+                      >
+                        <path d="M4 16 L20 16 L20 8 L44 24 L20 40 L20 32 L4 32 L12 24 Z" />
+                      </svg>
+                    </motion.button>
                   )}
-                </span>
+                </AnimatePresence>
               </div>
             );
           })}
         </div>
 
+        {/* ---- Mobile fallback: simple focused list ---- */}
+        <div className="relative flex flex-1 flex-col justify-center gap-1 px-6 md:hidden">
+          {workCategories.map((c, i) => {
+            const isActive = active === i;
+            return (
+              <div key={c.id}>
+                <button
+                  onClick={() => setOpenCat(i)}
+                  className="flex w-full items-baseline gap-3 py-2 text-left"
+                  style={{ opacity: isActive ? 1 : 0.3 }}
+                >
+                  <span className={`text-xs ${isActive ? "text-accent" : "text-faint"}`}>
+                    0{i + 1}
+                  </span>
+                  <span
+                    className={`font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-none ${
+                      isActive ? "text-accent" : "text-foreground"
+                    }`}
+                  >
+                    {c.name}
+                  </span>
+                </button>
+                {isActive && (
+                  <p className="mb-2 ml-8 text-xs text-muted">
+                    {c.blurb.startsWith("[") ? (
+                      <span className="placeholder">{c.blurb}</span>
+                    ) : (
+                      c.blurb
+                    )}{" "}
+                    <span className="text-accent">Tap to open →</span>
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
 
-        {/* Progress indicator */}
-        <div className="absolute bottom-6 right-6 hidden font-[family-name:var(--font-display)] text-sm text-faint md:block">
+        {/* Progress */}
+        <div className="absolute bottom-6 right-6 z-10 font-[family-name:var(--font-display)] text-sm text-faint">
           <span className="text-accent">0{active + 1}</span> / 0{N}
         </div>
 
-        <TelescopeKid aimIndex={active} />
+        <TelescopeKid aimDeg={aimDeg} />
         <RocketFx active={active} targets={constellationRefs} />
       </section>
 
@@ -563,7 +698,6 @@ export default function WorkShowcase() {
                 {workCategories[openCat].name}
               </h2>
 
-              {/* Placeholder — detailed project showcase to be designed */}
               <div className="mt-10 flex flex-1 items-center justify-center rounded-2xl border border-dashed border-border">
                 <p className="p-10 text-center text-sm text-muted">
                   Project showcase for this category coming here.{" "}
