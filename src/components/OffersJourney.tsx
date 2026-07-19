@@ -67,11 +67,10 @@ const WINDOW = 0.085;
 /** Hard cap on rocket travel per frame (viewBox units) — fast scrolling
  *  makes it cruise through the route instead of teleporting past planets. */
 const MAX_STEP = 8.5;
-/** Where the rocket hovers before the ride begins — above the section
- *  heading, nose tipped toward the route. */
-const PARK = { x: 300, y: 84, deg: 24 };
-/** Path-fraction over which the parked rocket merges onto the route. */
-const MERGE_FRAC = 0.08;
+/** The ride begins where the route passes this scene point (near the
+ *  "Productized offers" heading) — so the rocket is visible before any
+ *  scroll; the route's off-screen prefix is never traveled. */
+const START_AT = { x: 210, y: 150 };
 
 /* ================= background stars ================= */
 function JourneyStars() {
@@ -407,6 +406,7 @@ export default function OffersJourney() {
   const trailRef = useRef<SVGPolylineElement>(null);
   const sparkRefs = useRef<(SVGCircleElement | null)[]>([]);
   const haloRefs = useRef<(SVGGElement | null)[]>([]);
+  const startLenRef = useRef(0);
 
   const [activeCard, setActiveCard] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -419,6 +419,22 @@ export default function OffersJourney() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const total = path.getTotalLength();
+
+    // Arc-length where the visible ride begins (path point nearest START_AT).
+    let startLen = 0;
+    {
+      let bd = Infinity;
+      for (let i = 0; i <= 400; i++) {
+        const s = (i / 400) * total;
+        const q = path.getPointAtLength(s);
+        const d = (q.x - START_AT.x) ** 2 + (q.y - START_AT.y) ** 2;
+        if (d < bd) {
+          bd = d;
+          startLen = s;
+        }
+      }
+    }
+    startLenRef.current = startLen;
 
     // Find each planet's fraction along the path (closest-approach point).
     const fracs = PLANETS.map((pl) => {
@@ -449,7 +465,7 @@ export default function OffersJourney() {
     const sparks: SparkP[] = [];
     const trail: { x: number; y: number }[] = [];
 
-    let disp = 0; // displayed arc-length (lerped toward target)
+    let disp = startLen; // displayed arc-length (lerped toward target)
     let lastDeg = 0;
     let cmx = 0;
     let cmy = 0;
@@ -469,7 +485,7 @@ export default function OffersJourney() {
       const denom = r.height - window.innerHeight;
       const progress =
         denom > 0 ? Math.min(1, Math.max(0, -r.top / denom)) : 0;
-      const targetLen = progress * total;
+      const targetLen = startLen + progress * (total - startLen);
       if (reduced) {
         disp = targetLen;
       } else {
@@ -488,16 +504,10 @@ export default function OffersJourney() {
       if (ahead.x !== pt.x || ahead.y !== pt.y) {
         lastDeg = (Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180) / Math.PI;
       }
-      // Before the ride starts the rocket hovers parked above the heading;
-      // over the first MERGE_FRAC of the route it glides onto the path.
-      const mRaw = Math.min(1, disp / (MERGE_FRAC * total));
-      const m = mRaw * mRaw * (3 - 2 * mRaw); // smoothstep
-      const rx = PARK.x + (pt.x - PARK.x) * m;
-      const ry = PARK.y + (pt.y - PARK.y) * m;
-      const deg = PARK.deg + (lastDeg - PARK.deg) * m;
+      const deg = lastDeg;
       rocketRef.current?.setAttribute(
         "transform",
-        `translate(${rx} ${ry}) rotate(${deg})`,
+        `translate(${pt.x} ${pt.y}) rotate(${deg})`,
       );
       if (flameRef.current) {
         flameRef.current.style.opacity = String(
@@ -510,8 +520,8 @@ export default function OffersJourney() {
 
       // --- comet trail ---
       const lastT = trail[0];
-      if (!lastT || Math.hypot(rx - lastT.x, ry - lastT.y) > 4) {
-        trail.unshift({ x: rx, y: ry });
+      if (!lastT || Math.hypot(pt.x - lastT.x, pt.y - lastT.y) > 4) {
+        trail.unshift({ x: pt.x, y: pt.y });
         if (trail.length > 24) trail.pop();
         trailRef.current?.setAttribute(
           "points",
@@ -526,8 +536,8 @@ export default function OffersJourney() {
         const sind = Math.sin(rad);
         for (let i = 0; i < 2; i++) {
           sparks.push({
-            x: rx - cosd * 34,
-            y: ry - sind * 34,
+            x: pt.x - cosd * 34,
+            y: pt.y - sind * 34,
             vx: -cosd * (70 + Math.random() * 80) + (Math.random() - 0.5) * 46,
             vy: -sind * (70 + Math.random() * 80) + (Math.random() - 0.5) * 46,
             age: 0,
@@ -618,8 +628,10 @@ export default function OffersJourney() {
     const rect = wrap.getBoundingClientRect();
     const top = window.scrollY + rect.top;
     const scrollable = wrap.offsetHeight - window.innerHeight;
+    const sl = startLenRef.current;
+    const frac = Math.max(0, (best - sl) / (total - sl));
     window.scrollTo({
-      top: top + (best / total) * scrollable,
+      top: top + frac * scrollable,
       behavior: "smooth",
     });
   };
