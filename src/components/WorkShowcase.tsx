@@ -1034,6 +1034,7 @@ export default function WorkShowcase() {
             <AnimatePresence>
               {openCat !== null && (
                 <motion.div
+                  data-lenis-prevent
                   className="fixed inset-0 z-[90] overflow-y-auto bg-background"
                   initial={{ x: "100%" }}
                   animate={{ x: 0 }}
@@ -1183,6 +1184,7 @@ export default function WorkShowcase() {
             <AnimatePresence>
               {lightbox && (
                 <motion.div
+                  data-lenis-prevent
                   className="fixed inset-0 z-[95] overflow-y-auto overscroll-contain bg-background/90 backdrop-blur-sm"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
