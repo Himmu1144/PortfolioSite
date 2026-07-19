@@ -14,13 +14,17 @@ const N = workCategories.length;
 
 /** Hand-placed sky positions (% of viewport) + which side the card opens on.
  *  Focus order jumps around the sky so every rocket flight is different. */
-const SKY: { x: number; y: number; flip?: boolean }[] = [
-  { x: 30, y: 18 }, // 01 voice — top centre-left
-  { x: 64, y: 62, flip: true }, // 02 automations — lower right
-  { x: 43, y: 40 }, // 03 crm — centre
-  { x: 76, y: 20, flip: true }, // 04 web & saas — top right
-  { x: 15, y: 48 }, // 05 internal tools — mid left
-  { x: 38, y: 70 }, // 06 experiments — lower centre
+const SKY: {
+  x: number;
+  y: number;
+  flip?: boolean; // card/label open to the left
+}[] = [
+  { x: 37, y: 12 }, // 01 voice — top centre
+  { x: 57, y: 64 }, // 02 automations — lower right-centre
+  { x: 41, y: 35 }, // 03 crm — centre
+  { x: 71, y: 18, flip: true }, // 04 web & saas — top right
+  { x: 12, y: 38 }, // 05 internal tools — mid left
+  { x: 27, y: 64 }, // 06 experiments — lower left-centre
 ];
 
 /* ---------- sparse background stars (cursor repel) ---------- */
@@ -127,42 +131,54 @@ function ChartGrid() {
       preserveAspectRatio="xMidYMid slice"
       aria-hidden
     >
-      {[260, 430, 620].map((r) => (
+      {/* Large concentric chart circles, clearly visible like a star atlas */}
+      {[220, 380, 545, 720].map((r) => (
         <circle
           key={r}
-          cx={760}
-          cy={470}
+          cx={740}
+          cy={430}
           r={r}
           fill="none"
-          stroke="rgba(235,235,245,0.05)"
+          stroke="rgba(190,180,255,0.10)"
           strokeWidth={1}
-          strokeDasharray="2 8"
+          strokeDasharray="3 9"
         />
       ))}
+      {/* Cross axes */}
       <line
-        x1={760}
-        y1={-100}
-        x2={760}
-        y2={1000}
-        stroke="rgba(235,235,245,0.03)"
+        x1={740}
+        y1={-150}
+        x2={740}
+        y2={1050}
+        stroke="rgba(190,180,255,0.05)"
         strokeDasharray="2 10"
       />
       <line
-        x1={-100}
-        y1={470}
-        x2={1700}
-        y2={470}
-        stroke="rgba(235,235,245,0.03)"
+        x1={-150}
+        y1={430}
+        x2={1750}
+        y2={430}
+        stroke="rgba(190,180,255,0.05)"
         strokeDasharray="2 10"
       />
-      <text x={1240} y={200} fill="rgba(235,235,245,0.07)" fontSize={13}>
-        30°
-      </text>
-      <text x={330} y={760} fill="rgba(235,235,245,0.07)" fontSize={13}>
+      {/* Degree / hour markings around the chart */}
+      <text x={260} y={165} fill="rgba(235,235,245,0.12)" fontSize={14}>
         60°
       </text>
-      <text x={180} y={300} fill="rgba(235,235,245,0.06)" fontSize={13}>
+      <text x={1350} y={310} fill="rgba(235,235,245,0.12)" fontSize={14}>
+        30°
+      </text>
+      <text x={70} y={585} fill="rgba(235,235,245,0.10)" fontSize={14}>
         12h
+      </text>
+      <text x={1480} y={585} fill="rgba(235,235,245,0.10)" fontSize={14}>
+        18h
+      </text>
+      <text x={1395} y={710} fill="rgba(235,235,245,0.10)" fontSize={14}>
+        -30°
+      </text>
+      <text x={1150} y={870} fill="rgba(235,235,245,0.10)" fontSize={14}>
+        -60°
       </text>
     </svg>
   );
@@ -192,24 +208,39 @@ function Constellation({
         fill="none"
         initial={false}
         animate={{
-          stroke: active ? "#a78fff" : "rgba(235,235,245,0.18)",
-          strokeWidth: active ? 1.6 : 1,
+          stroke: active ? "#b7a4ff" : "rgba(235,235,245,0.25)",
+          strokeWidth: active ? 1.5 : 0.9,
         }}
         transition={{ duration: 0.5, ease: EASE, delay: active ? 0.85 : 0 }}
       />
       {cat.constellation.points.map(([x, y], i) => (
-        <motion.circle
-          key={i}
-          cx={x}
-          cy={y}
-          initial={false}
-          animate={{
-            r: active ? 3 : 1.9,
-            fill: active ? "#ffffff" : "rgba(235,235,245,0.7)",
-            opacity: active ? 1 : 0.65,
-          }}
-          transition={{ duration: 0.35, delay: active ? 0.9 + 0.05 * i : 0 }}
-        />
+        <g key={i}>
+          {/* Star bloom halo */}
+          <motion.circle
+            cx={x}
+            cy={y}
+            initial={false}
+            animate={{
+              r: active ? 7.5 : 4,
+              fill: active
+                ? "rgba(140,110,255,0.35)"
+                : "rgba(235,235,245,0.10)",
+            }}
+            transition={{ duration: 0.4, delay: active ? 0.9 + 0.05 * i : 0 }}
+          />
+          {/* Star core */}
+          <motion.circle
+            cx={x}
+            cy={y}
+            initial={false}
+            animate={{
+              r: active ? 2.8 : 1.6,
+              fill: active ? "#ffffff" : "rgba(235,235,245,0.85)",
+              opacity: active ? 1 : 0.75,
+            }}
+            transition={{ duration: 0.35, delay: active ? 0.9 + 0.05 * i : 0 }}
+          />
+        </g>
       ))}
     </svg>
   );
@@ -379,7 +410,7 @@ function TelescopeKid({ aimDeg }: { aimDeg: number | null }) {
   return (
     <svg
       viewBox="0 0 220 120"
-      className="kid-silhouette pointer-events-none absolute -bottom-1 left-0 z-10 hidden w-[240px] md:block lg:w-[280px]"
+      className="kid-silhouette pointer-events-none absolute -bottom-1 left-0 z-10 hidden w-[290px] md:block lg:w-[330px]"
       aria-hidden
     >
       <path d="M-10 120 L-10 102 Q70 84 140 100 Q190 110 230 106 L230 120 Z" fill="#050506" />
@@ -461,6 +492,15 @@ export default function WorkShowcase() {
         ref={sectionRef}
         className="sticky top-0 flex h-svh flex-col overflow-hidden"
       >
+        {/* Ambient violet nebula bathing the centre of the sky */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 55% 50% at 46% 44%, rgba(124,92,255,0.11) 0%, rgba(124,92,255,0.04) 45%, transparent 70%)",
+          }}
+          aria-hidden
+        />
         <SparseStars />
         <ChartGrid />
 
@@ -470,6 +510,18 @@ export default function WorkShowcase() {
           style={{
             background:
               "radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(10,10,11,0.55) 100%)",
+          }}
+          aria-hidden
+        />
+
+        {/* Glowing planet-horizon curve under the kid */}
+        <div
+          className="pointer-events-none absolute -bottom-[300px] -left-[180px] hidden h-[420px] w-[900px] rounded-[50%] md:block"
+          style={{
+            borderTop: "2px solid rgba(124,92,255,0.35)",
+            boxShadow:
+              "0 -18px 60px rgba(124,92,255,0.18), inset 0 24px 60px rgba(124,92,255,0.08)",
+            filter: "blur(1px)",
           }}
           aria-hidden
         />
@@ -506,46 +558,58 @@ export default function WorkShowcase() {
                   onClick={() => setOpenCat(i)}
                   className="relative cursor-pointer"
                   style={{
-                    width: isActive ? 148 : 112,
-                    height: isActive ? 148 : 112,
+                    width: isActive ? 200 : 160,
+                    height: isActive ? 200 : 160,
                     transition: "width 0.6s, height 0.6s",
                   }}
                 >
                   {/* Soft halo behind the active constellation */}
                   <div
-                    className="pointer-events-none absolute -inset-10 rounded-full transition-opacity duration-700"
+                    className="pointer-events-none absolute -inset-12 rounded-full transition-opacity duration-700"
                     style={{
                       background:
-                        "radial-gradient(circle, rgba(124,92,255,0.16) 0%, transparent 65%)",
+                        "radial-gradient(circle, rgba(124,92,255,0.18) 0%, transparent 65%)",
                       opacity: isActive ? 1 : 0,
                     }}
                     aria-hidden
                   />
                   <Constellation cat={c} active={isActive} />
-                </div>
 
-                {/* Label */}
-                <div
-                  className={`mt-2 flex items-baseline gap-2 whitespace-nowrap transition-all duration-500 ${
-                    isActive ? "" : "opacity-45"
-                  } ${pos.flip ? "justify-end" : ""}`}
-                >
-                  <span
-                    className={`text-[10px] ${
-                      isActive ? "text-accent" : "text-faint"
-                    }`}
+                  {/* Label — beside the glyph like a chart annotation */}
+                  <div
+                    className={`absolute top-1/2 -translate-y-1/2 whitespace-nowrap transition-all duration-500 ${
+                      pos.flip ? "right-full mr-5 text-right" : "left-full ml-5"
+                    } ${isActive ? "" : "opacity-55"}`}
                   >
-                    0{i + 1}
-                  </span>
-                  <span
-                    className={`text-xs font-medium uppercase transition-all duration-500 ${
-                      isActive
-                        ? "tracking-[0.35em] text-accent [text-shadow:0_0_12px_rgba(124,92,255,0.6)]"
-                        : "tracking-[0.25em] text-muted"
-                    }`}
-                  >
-                    {c.name}
-                  </span>
+                    <AnimatePresence mode="wait" initial={false}>
+                      {isActive ? (
+                        <motion.div
+                          key="big"
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.4, ease: EASE, delay: 0.9 }}
+                          className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase tracking-wide text-accent [text-shadow:0_0_20px_rgba(124,92,255,0.55)] lg:text-3xl"
+                        >
+                          {c.name}
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="small"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.3 }}
+                          className="text-[13px] font-medium uppercase tracking-[0.3em] text-muted"
+                        >
+                          <span className="mr-2 text-[10px] text-faint">
+                            0{i + 1}
+                          </span>
+                          {c.name}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
                 </div>
 
                 {/* Card beside the active constellation (flips near the right edge) */}
@@ -557,18 +621,27 @@ export default function WorkShowcase() {
                       animate={{ opacity: 1, x: 0, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.97 }}
                       transition={{ duration: 0.45, ease: EASE, delay: 0.95 }}
-                      className={`group absolute top-1/2 z-10 flex -translate-y-1/2 cursor-pointer items-center gap-4 text-left ${
+                      className={`group absolute top-[68%] z-10 flex cursor-pointer items-center text-left ${
                         pos.flip
-                          ? "right-full mr-8 flex-row-reverse"
-                          : "left-full ml-8"
+                          ? "right-full flex-row-reverse"
+                          : "left-full"
                       }`}
                     >
-                      <span className="block w-[320px] rounded-xl border border-accent/25 bg-surface/90 p-3 shadow-[0_0_36px_rgba(124,92,255,0.1)] backdrop-blur-md">
-                        <span className="flex items-center gap-3">
-                          <span className="relative flex h-[72px] w-27 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-2">
+                      {/* Connector line from the constellation to the card */}
+                      <span
+                        className={`block h-px w-10 shrink-0 ${
+                          pos.flip
+                            ? "bg-gradient-to-l from-accent/70 to-accent/15"
+                            : "bg-gradient-to-r from-accent/70 to-accent/15"
+                        }`}
+                        aria-hidden
+                      />
+                      <span className="mx-3 block w-[350px] rounded-2xl border border-accent/25 bg-surface/90 p-4 shadow-[0_0_36px_rgba(124,92,255,0.1)] backdrop-blur-md">
+                        <span className="flex items-center gap-4">
+                          <span className="relative flex h-24 w-36 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-2">
                             <span className="absolute inset-0 flex items-center justify-center">
-                              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background/70">
-                                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 text-foreground">
+                              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-background/70">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 text-foreground">
                                   <path d="M8 5v14l11-7z" />
                                 </svg>
                               </span>
@@ -578,25 +651,31 @@ export default function WorkShowcase() {
                             </span>
                           </span>
                           <span className="block min-w-0 flex-1">
-                            {c.metric ? (
-                              <span className="block font-[family-name:var(--font-display)] text-base font-bold leading-tight text-accent">
-                                {c.metric.value}{" "}
-                                <span className="text-xs font-normal text-muted">
-                                  {c.metric.label}
-                                </span>
-                              </span>
-                            ) : (
-                              <span className="block font-[family-name:var(--font-display)] text-sm font-bold leading-tight text-foreground">
-                                {c.name}
-                              </span>
-                            )}
-                            <span className="mt-1 line-clamp-3 block text-[11px] leading-snug text-muted">
+                            <span className="line-clamp-3 block text-xs leading-relaxed text-muted">
                               {c.blurb.startsWith("[") ? (
                                 <span className="placeholder">{c.blurb}</span>
                               ) : (
                                 c.blurb
                               )}
                             </span>
+                            {c.metric ? (
+                              <span className="mt-2 block">
+                                <span className="font-[family-name:var(--font-display)] text-base font-bold leading-tight text-accent">
+                                  {c.metric.value}
+                                </span>{" "}
+                                <span className="text-[11px] text-muted">
+                                  {c.metric.label}
+                                </span>
+                              </span>
+                            ) : (
+                              <span className="mt-2 block text-[11px] tracking-wide text-faint">
+                                {c.tag.startsWith("[") ? (
+                                  <span className="placeholder">{c.tag}</span>
+                                ) : (
+                                  c.tag
+                                )}
+                              </span>
+                            )}
                           </span>
                         </span>
                       </span>
