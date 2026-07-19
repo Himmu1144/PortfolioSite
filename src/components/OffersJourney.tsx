@@ -64,9 +64,6 @@ const PLANETS: PlanetDef[] = [
 
 /** How close (in path-fraction) the rocket must be for a card to show. */
 const WINDOW = 0.085;
-/** Hard cap on rocket travel per frame (viewBox units) — fast scrolling
- *  makes it cruise through the route instead of teleporting past planets. */
-const MAX_STEP = 8.5;
 /** The ride begins where the route passes this scene point (near the
  *  "Productized offers" heading) — so the rocket is visible before any
  *  scroll; the route's off-screen prefix is never traveled. */
@@ -486,15 +483,8 @@ export default function OffersJourney() {
       const progress =
         denom > 0 ? Math.min(1, Math.max(0, -r.top / denom)) : 0;
       const targetLen = startLen + progress * (total - startLen);
-      if (reduced) {
-        disp = targetLen;
-      } else {
-        // Ease toward the target, but never faster than MAX_STEP per frame —
-        // a fast scroll sends the rocket cruising along the route, not warping.
-        const step = (targetLen - disp) * 0.06;
-        disp += Math.max(-MAX_STEP, Math.min(MAX_STEP, step));
-        if (Math.abs(targetLen - disp) < 0.15) disp = targetLen;
-      }
+      disp = reduced ? targetLen : disp + (targetLen - disp) * 0.09;
+      if (Math.abs(targetLen - disp) < 0.15) disp = targetLen;
       const p = disp / total;
       const speed = Math.abs(targetLen - disp);
 
