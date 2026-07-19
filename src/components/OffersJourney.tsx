@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useScroll } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { offers } from "@/content";
 
@@ -151,17 +151,20 @@ function GasGiant({ hovered }: { hovered: boolean }) {
       <g transform="rotate(-16)">
         <ellipse rx={172} ry={46} fill="none" stroke="url(#oj-ring-warm)" strokeWidth={17} opacity={0.34} clipPath="url(#oj-clip-top)" />
         <ellipse rx={143} ry={37} fill="none" stroke="rgba(255,241,224,0.2)" strokeWidth={4} clipPath="url(#oj-clip-top)" />
+        <ellipse rx={158} ry={41} fill="none" stroke="rgba(255,230,200,0.22)" strokeWidth={2.5} strokeDasharray="3 16" className="ring-flow" clipPath="url(#oj-clip-top)" />
       </g>
       {/* body */}
       <g className={`planet-inner ${hovered ? "is-hovered" : ""}`}>
         <circle r={85} fill="url(#oj-body-gas)" />
-        {/* cloud bands, clipped to the sphere */}
-        <g clipPath="url(#oj-clip-p1)" transform="rotate(-8)">
-          <ellipse cx={0} cy={-38} rx={92} ry={11} fill="rgba(255,236,214,0.14)" />
-          <ellipse cx={-6} cy={-14} rx={96} ry={9} fill="rgba(58,38,74,0.3)" />
-          <ellipse cx={4} cy={10} rx={96} ry={12} fill="rgba(255,220,190,0.1)" />
-          <ellipse cx={-2} cy={36} rx={94} ry={10} fill="rgba(48,30,66,0.34)" />
-          <ellipse cx={8} cy={58} rx={90} ry={9} fill="rgba(255,228,200,0.07)" />
+        {/* cloud bands, clipped to the sphere; the deck slowly sways */}
+        <g clipPath="url(#oj-clip-p1)">
+          <g transform="rotate(-8)" className="surface-sway">
+            <ellipse cx={0} cy={-38} rx={92} ry={11} fill="rgba(255,236,214,0.14)" />
+            <ellipse cx={-6} cy={-14} rx={96} ry={9} fill="rgba(58,38,74,0.3)" />
+            <ellipse cx={4} cy={10} rx={96} ry={12} fill="rgba(255,220,190,0.1)" />
+            <ellipse cx={-2} cy={36} rx={94} ry={10} fill="rgba(48,30,66,0.34)" />
+            <ellipse cx={8} cy={58} rx={90} ry={9} fill="rgba(255,228,200,0.07)" />
+          </g>
         </g>
         {/* limb shade + rim light */}
         <circle r={85} fill="url(#oj-limb)" />
@@ -171,6 +174,7 @@ function GasGiant({ hovered }: { hovered: boolean }) {
       <g transform="rotate(-16)">
         <ellipse rx={172} ry={46} fill="none" stroke="url(#oj-ring-warm)" strokeWidth={17} opacity={0.6} clipPath="url(#oj-clip-bottom)" />
         <ellipse rx={143} ry={37} fill="none" stroke="rgba(255,241,224,0.35)" strokeWidth={4} clipPath="url(#oj-clip-bottom)" />
+        <ellipse rx={158} ry={41} fill="none" stroke="rgba(255,230,200,0.35)" strokeWidth={2.5} strokeDasharray="3 16" className="ring-flow" clipPath="url(#oj-clip-bottom)" />
       </g>
     </g>
   );
@@ -184,23 +188,26 @@ function RockyPlanet({ hovered }: { hovered: boolean }) {
       <g transform="rotate(-58)">
         <ellipse rx={120} ry={21} fill="none" stroke="rgba(168,146,255,0.34)" strokeWidth={2.5} clipPath="url(#oj-clip-top)" />
         <ellipse rx={106} ry={17} fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth={1.2} clipPath="url(#oj-clip-top)" />
+        <ellipse rx={113} ry={19} fill="none" stroke="rgba(200,182,255,0.18)" strokeWidth={1.6} strokeDasharray="2 12" className="ring-flow" clipPath="url(#oj-clip-top)" />
       </g>
       <g className={`planet-inner ${hovered ? "is-hovered" : ""}`}>
         <circle r={70} fill="url(#oj-body-rock)" />
-        {/* craters */}
+        {/* craters — the surface slowly revolves under the fixed light */}
         <g clipPath="url(#oj-clip-p2)">
-          {[
-            [-26, -18, 13],
-            [18, -30, 8],
-            [26, 14, 16],
-            [-12, 30, 9],
-            [-38, 16, 6],
-          ].map(([x, y, r], i) => (
-            <g key={i}>
-              <circle cx={x} cy={y} r={r} fill="rgba(18,10,36,0.5)" />
-              <circle cx={x - r * 0.18} cy={y - r * 0.18} r={r * 0.82} fill="rgba(190,172,235,0.1)" />
-            </g>
-          ))}
+          <g className="surface-spin">
+            {[
+              [-26, -18, 13],
+              [18, -30, 8],
+              [26, 14, 16],
+              [-12, 30, 9],
+              [-38, 16, 6],
+            ].map(([x, y, r], i) => (
+              <g key={i}>
+                <circle cx={x} cy={y} r={r} fill="rgba(18,10,36,0.5)" />
+                <circle cx={x - r * 0.18} cy={y - r * 0.18} r={r * 0.82} fill="rgba(190,172,235,0.1)" />
+              </g>
+            ))}
+          </g>
         </g>
         <circle r={70} fill="url(#oj-limb)" />
         <circle r={69} fill="none" stroke="url(#oj-rim)" strokeWidth={1.4} />
@@ -209,6 +216,7 @@ function RockyPlanet({ hovered }: { hovered: boolean }) {
       <g transform="rotate(-58)">
         <ellipse rx={120} ry={21} fill="none" stroke="rgba(168,146,255,0.55)" strokeWidth={2.5} clipPath="url(#oj-clip-bottom)" />
         <ellipse rx={106} ry={17} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth={1.2} clipPath="url(#oj-clip-bottom)" />
+        <ellipse rx={113} ry={19} fill="none" stroke="rgba(200,182,255,0.3)" strokeWidth={1.6} strokeDasharray="2 12" className="ring-flow" clipPath="url(#oj-clip-bottom)" />
         <circle r={7.5} fill="url(#oj-body-moon)">
           <animateMotion
             dur="18s"
@@ -229,14 +237,17 @@ function IcePlanet({ hovered }: { hovered: boolean }) {
       <g transform="rotate(70)">
         <ellipse rx={152} ry={30} fill="none" stroke="url(#oj-ring-ice)" strokeWidth={9} opacity={0.4} clipPath="url(#oj-clip-top)" />
         <ellipse rx={130} ry={24} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth={2} clipPath="url(#oj-clip-top)" />
+        <ellipse rx={141} ry={27} fill="none" stroke="rgba(200,240,255,0.2)" strokeWidth={2} strokeDasharray="2.5 14" className="ring-flow" clipPath="url(#oj-clip-top)" />
       </g>
       <g className={`planet-inner ${hovered ? "is-hovered" : ""}`}>
         <circle r={95} fill="url(#oj-body-ice)" />
         <g clipPath="url(#oj-clip-p3)">
-          {/* polar cap + frost streaks */}
+          {/* polar cap + frost streaks (streaks drift slowly) */}
           <ellipse cx={0} cy={-72} rx={62} ry={26} fill="rgba(240,252,255,0.2)" />
-          <ellipse cx={-10} cy={-30} rx={100} ry={8} fill="rgba(210,240,255,0.08)" transform="rotate(-6)" />
-          <ellipse cx={12} cy={16} rx={100} ry={10} fill="rgba(190,230,255,0.06)" transform="rotate(-4)" />
+          <g className="surface-sway" style={{ animationDuration: "26s" }}>
+            <ellipse cx={-10} cy={-30} rx={100} ry={8} fill="rgba(210,240,255,0.08)" transform="rotate(-6)" />
+            <ellipse cx={12} cy={16} rx={100} ry={10} fill="rgba(190,230,255,0.06)" transform="rotate(-4)" />
+          </g>
           {/* aurora arcs near the pole */}
           <path
             d="M -58 -66 Q 0 -102 58 -64"
@@ -264,6 +275,7 @@ function IcePlanet({ hovered }: { hovered: boolean }) {
       <g transform="rotate(70)">
         <ellipse rx={152} ry={30} fill="none" stroke="url(#oj-ring-ice)" strokeWidth={9} opacity={0.75} clipPath="url(#oj-clip-bottom)" />
         <ellipse rx={130} ry={24} fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth={2} clipPath="url(#oj-clip-bottom)" />
+        <ellipse rx={141} ry={27} fill="none" stroke="rgba(200,240,255,0.32)" strokeWidth={2} strokeDasharray="2.5 14" className="ring-flow" clipPath="url(#oj-clip-bottom)" />
       </g>
       <g>
         <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="26s" repeatCount="indefinite" />
@@ -353,14 +365,10 @@ export default function OffersJourney() {
   const [hovered, setHovered] = useState<number | null>(null);
   const [endVisible, setEndVisible] = useState(false);
 
-  const { scrollYProgress } = useScroll({
-    target: wrapRef,
-    offset: ["start start", "end end"],
-  });
-
   useEffect(() => {
     const path = pathRef.current;
-    if (!path) return;
+    const wrap = wrapRef.current;
+    if (!path || !wrap) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const total = path.getTotalLength();
@@ -408,7 +416,13 @@ export default function OffersJourney() {
       const dt = Math.min((now - lastNow) / 1000, 0.05);
       lastNow = now;
 
-      const targetLen = scrollYProgress.get() * total;
+      // Progress measured fresh each frame — immune to stale layout offsets
+      // from Lenis, HMR, or sections above changing height.
+      const r = wrap.getBoundingClientRect();
+      const denom = r.height - window.innerHeight;
+      const progress =
+        denom > 0 ? Math.min(1, Math.max(0, -r.top / denom)) : 0;
+      const targetLen = progress * total;
       disp = reduced ? targetLen : disp + (targetLen - disp) * 0.09;
       if (Math.abs(targetLen - disp) < 0.15) disp = targetLen;
       const p = disp / total;
@@ -530,7 +544,7 @@ export default function OffersJourney() {
       cancelAnimationFrame(raf);
       window.removeEventListener("mousemove", onMove);
     };
-  }, [scrollYProgress]);
+  }, []);
 
   /** Click a planet → fly the rocket there. */
   const flyTo = (i: number) => {
