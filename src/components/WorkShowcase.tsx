@@ -7,7 +7,8 @@ import {
   useScroll,
 } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { workCategories, type WorkCategory } from "@/content";
+import { createPortal } from "react-dom";
+import { workCategories, type WorkCategory, type CaseStudy } from "@/content";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const N = workCategories.length;
@@ -609,6 +610,97 @@ function TelescopeKid({ aimDeg }: { aimDeg: number | null }) {
   );
 }
 
+/* ---------- one large auto-advancing screenshot carousel ---------- */
+function Carousel({
+  gallery,
+  onZoom,
+}: {
+  gallery: NonNullable<CaseStudy["gallery"]>;
+  onZoom: (src: string) => void;
+}) {
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const n = gallery.length;
+
+  useEffect(() => {
+    if (paused || n <= 1) return;
+    const t = setInterval(() => setI((v) => (v + 1) % n), 4200);
+    return () => clearInterval(t);
+  }, [paused, n]);
+
+  const go = (idx: number) => setI(((idx % n) + n) % n);
+
+  return (
+    <div
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div className="group relative overflow-hidden rounded-2xl border border-border bg-surface">
+        {/* Sliding track */}
+        <div
+          className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ transform: `translateX(-${i * 100}%)` }}
+        >
+          {gallery.map((g) => (
+            <button
+              key={g.src}
+              onClick={() => onZoom(g.src)}
+              className="w-full shrink-0 cursor-zoom-in"
+              aria-label={g.caption}
+            >
+              <img
+                src={g.src}
+                alt={g.caption}
+                className="aspect-video w-full object-cover object-left-top"
+              />
+            </button>
+          ))}
+        </div>
+
+        {/* Prev / next */}
+        <button
+          onClick={() => go(i - 1)}
+          className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/70 text-lg backdrop-blur-sm opacity-0 transition-opacity duration-300 hover:border-accent group-hover:opacity-100"
+          aria-label="Previous screenshot"
+        >
+          ‹
+        </button>
+        <button
+          onClick={() => go(i + 1)}
+          className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/70 text-lg backdrop-blur-sm opacity-0 transition-opacity duration-300 hover:border-accent group-hover:opacity-100"
+          aria-label="Next screenshot"
+        >
+          ›
+        </button>
+
+        {/* Counter */}
+        <span className="absolute right-3 top-3 rounded-full bg-background/70 px-2.5 py-1 text-[11px] text-muted backdrop-blur-sm">
+          {i + 1} / {n}
+        </span>
+      </div>
+
+      {/* Caption */}
+      <p className="mt-3 min-h-[2.5em] text-sm leading-relaxed text-muted">
+        {gallery[i].caption}
+      </p>
+
+      {/* Progress dots */}
+      <div className="mt-2 flex flex-wrap gap-2">
+        {gallery.map((g, idx) => (
+          <button
+            key={g.src}
+            onClick={() => go(idx)}
+            aria-label={`Go to screenshot ${idx + 1}`}
+            className={`h-1.5 rounded-full transition-all duration-300 ${
+              idx === i ? "w-6 bg-accent" : "w-1.5 bg-border hover:bg-muted"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ---------- the sky-map showcase ---------- */
 export default function WorkShowcase() {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -622,6 +714,8 @@ export default function WorkShowcase() {
   const [openCat, setOpenCat] = useState<number | null>(null);
   const [aimDeg, setAimDeg] = useState<number | null>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const { scrollYProgress } = useScroll({
     target: wrapRef,
@@ -931,16 +1025,21 @@ export default function WorkShowcase() {
         <RocketFx active={active} targets={constellationRefs} />
       </section>
 
-      {/* Category detail panel — slides in from the right */}
-      <AnimatePresence>
-        {openCat !== null && (
-          <motion.div
-            className="fixed inset-0 z-50 overflow-y-auto bg-background"
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ duration: 0.55, ease: EASE }}
-          >
+      {/* Panel + lightbox are portaled to <body> so they escape the section's
+          z-10 / transformed stacking context and sit above the fixed Nav. */}
+      {mounted &&
+        createPortal(
+          <>
+            {/* Category detail panel — slides in from the right */}
+            <AnimatePresence>
+              {openCat !== null && (
+                <motion.div
+                  className="fixed inset-0 z-[90] overflow-y-auto bg-background"
+                  initial={{ x: "100%" }}
+                  animate={{ x: 0 }}
+                  exit={{ x: "100%" }}
+                  transition={{ duration: 0.55, ease: EASE }}
+                >
             <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col px-6 py-10">
               <div className="flex items-center justify-between">
                 <p className="text-xs tracking-[0.25em] uppercase text-faint">
@@ -983,25 +1082,8 @@ export default function WorkShowcase() {
                           </p>
 
                           {d.gallery && (
-                            <div className="mt-10 grid gap-6 sm:grid-cols-2">
-                              {d.gallery.map((g) => (
-                                <figure key={g.src} className="group">
-                                  <button
-                                    onClick={() => setLightbox(g.src)}
-                                    className="block w-full overflow-hidden rounded-xl border border-border bg-surface"
-                                  >
-                                    <img
-                                      src={g.src}
-                                      alt={g.caption}
-                                      loading="lazy"
-                                      className="aspect-video w-full object-cover object-left-top transition-transform duration-500 group-hover:scale-[1.03]"
-                                    />
-                                  </button>
-                                  <figcaption className="mt-2 text-xs leading-relaxed text-faint">
-                                    {g.caption}
-                                  </figcaption>
-                                </figure>
-                              ))}
+                            <div className="mt-10">
+                              <Carousel gallery={d.gallery} onZoom={setLightbox} />
                             </div>
                           )}
                         </div>
@@ -1100,35 +1182,38 @@ export default function WorkShowcase() {
         )}
       </AnimatePresence>
 
-      {/* Lightbox for gallery screenshots */}
-      <AnimatePresence>
-        {lightbox && (
-          <motion.div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-background/90 p-6 backdrop-blur-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLightbox(null)}
-          >
-            <motion.img
-              src={lightbox}
-              alt=""
-              initial={{ scale: 0.96, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.96, opacity: 0 }}
-              transition={{ duration: 0.25, ease: EASE }}
-              className="max-h-[90vh] max-w-[95vw] rounded-lg border border-border object-contain shadow-2xl"
-            />
-            <button
-              onClick={() => setLightbox(null)}
-              className="absolute right-6 top-6 text-2xl text-foreground hover:text-accent transition-colors"
-              aria-label="Close image"
-            >
-              ✕
-            </button>
-          </motion.div>
+            {/* Lightbox for gallery screenshots */}
+            <AnimatePresence>
+              {lightbox && (
+                <motion.div
+                  className="fixed inset-0 z-[95] flex items-center justify-center bg-background/90 p-6 backdrop-blur-sm"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setLightbox(null)}
+                >
+                  <motion.img
+                    src={lightbox}
+                    alt=""
+                    initial={{ scale: 0.96, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.96, opacity: 0 }}
+                    transition={{ duration: 0.25, ease: EASE }}
+                    className="max-h-[90vh] max-w-[95vw] rounded-lg border border-border object-contain shadow-2xl"
+                  />
+                  <button
+                    onClick={() => setLightbox(null)}
+                    className="absolute right-6 top-6 text-2xl text-foreground hover:text-accent transition-colors"
+                    aria-label="Close image"
+                  >
+                    ✕
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </>,
+          document.body,
         )}
-      </AnimatePresence>
     </div>
   );
 }
