@@ -70,7 +70,7 @@ const MAX_STEP = 8.5;
 /** The ride begins where the route passes this scene point (near the
  *  "Productized offers" heading) — so the rocket is visible before any
  *  scroll; the route's off-screen prefix is never traveled. */
-const START_AT = { x: 210, y: 150 };
+const START_AT = { x: 110, y: 72 };
 
 /* ================= background stars ================= */
 function JourneyStars() {
