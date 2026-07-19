@@ -621,6 +621,7 @@ export default function WorkShowcase() {
   const [active, setActive] = useState(2);
   const [openCat, setOpenCat] = useState<number | null>(null);
   const [aimDeg, setAimDeg] = useState<number | null>(null);
+  const [lightbox, setLightbox] = useState<string | null>(null);
 
   const { scrollYProgress } = useScroll({
     target: wrapRef,
@@ -820,16 +821,26 @@ export default function WorkShowcase() {
                       <span className="block w-[330px] rounded-xl border border-accent/25 bg-surface/90 p-3 shadow-[0_0_36px_rgba(124,92,255,0.1)] backdrop-blur-md">
                         <span className="flex items-center gap-3">
                           <span className="relative flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-2">
-                            <span className="absolute inset-0 flex items-center justify-center">
-                              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background/70">
-                                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 text-foreground">
-                                  <path d="M8 5v14l11-7z" />
-                                </svg>
-                              </span>
-                            </span>
-                            <span className="placeholder absolute bottom-1 left-1 right-1 truncate text-center !text-[9px]">
-                              {c.image}
-                            </span>
+                            {c.cover ? (
+                              <img
+                                src={c.cover}
+                                alt=""
+                                className="absolute inset-0 h-full w-full object-cover object-left-top"
+                              />
+                            ) : (
+                              <>
+                                <span className="absolute inset-0 flex items-center justify-center">
+                                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background/70">
+                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 text-foreground">
+                                      <path d="M8 5v14l11-7z" />
+                                    </svg>
+                                  </span>
+                                </span>
+                                <span className="placeholder absolute bottom-1 left-1 right-1 truncate text-center !text-[9px]">
+                                  {c.image}
+                                </span>
+                              </>
+                            )}
                           </span>
                           <span className="block min-w-0 flex-1">
                             <span className="line-clamp-3 block text-[11px] leading-relaxed text-muted">
@@ -947,19 +958,174 @@ export default function WorkShowcase() {
                 </button>
               </div>
 
-              <h2 className="mt-10 font-[family-name:var(--font-display)] text-4xl font-bold uppercase md:text-6xl">
-                {workCategories[openCat].name}
-              </h2>
+              {(() => {
+                const cat = workCategories[openCat];
+                const d = cat.detail;
+                return (
+                  <>
+                    <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
+                      <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold uppercase md:text-6xl">
+                        {cat.name}
+                      </h2>
+                      {!cat.tag.startsWith("[") && (
+                        <p className="text-sm tracking-wide text-accent">
+                          {cat.tag}
+                        </p>
+                      )}
+                    </div>
 
-              <div className="mt-10 flex flex-1 items-center justify-center rounded-2xl border border-dashed border-border">
-                <p className="p-10 text-center text-sm text-muted">
-                  Project showcase for this category coming here.{" "}
-                  <span className="placeholder">
-                    [{workCategories[openCat].id.toUpperCase()}-CONTENT]
-                  </span>
-                </p>
-              </div>
+                    {d ? (
+                      <div className="mt-8 grid flex-1 gap-10 lg:grid-cols-[1fr_320px]">
+                        {/* Left: summary + gallery */}
+                        <div className="order-2 lg:order-1">
+                          <p className="max-w-2xl text-base leading-relaxed text-muted md:text-lg">
+                            {d.summary}
+                          </p>
+
+                          {d.gallery && (
+                            <div className="mt-10 grid gap-6 sm:grid-cols-2">
+                              {d.gallery.map((g) => (
+                                <figure key={g.src} className="group">
+                                  <button
+                                    onClick={() => setLightbox(g.src)}
+                                    className="block w-full overflow-hidden rounded-xl border border-border bg-surface"
+                                  >
+                                    <img
+                                      src={g.src}
+                                      alt={g.caption}
+                                      loading="lazy"
+                                      className="aspect-video w-full object-cover object-left-top transition-transform duration-500 group-hover:scale-[1.03]"
+                                    />
+                                  </button>
+                                  <figcaption className="mt-2 text-xs leading-relaxed text-faint">
+                                    {g.caption}
+                                  </figcaption>
+                                </figure>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Right: stack + access rail */}
+                        <aside className="order-1 space-y-6 lg:order-2">
+                          {d.stack && (
+                            <div>
+                              <p className="text-xs uppercase tracking-[0.25em] text-faint">
+                                Built with
+                              </p>
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                {d.stack.map((s) => (
+                                  <span
+                                    key={s}
+                                    className="rounded-full border border-border bg-surface px-3 py-1 text-xs text-muted"
+                                  >
+                                    {s}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {d.access && (
+                            <div className="rounded-2xl border border-accent/25 bg-surface/60 p-5">
+                              <p className="text-xs uppercase tracking-[0.25em] text-accent">
+                                Try it live
+                              </p>
+                              <dl className="mt-3 space-y-2 text-sm">
+                                {d.access.url && (
+                                  <div className="flex items-center justify-between gap-3">
+                                    <dt className="text-faint">URL</dt>
+                                    <dd>
+                                      <a
+                                        href={`https://${d.access.url}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-foreground hover:text-accent transition-colors"
+                                      >
+                                        {d.access.url}
+                                      </a>
+                                    </dd>
+                                  </div>
+                                )}
+                                {d.access.email && (
+                                  <div className="flex items-center justify-between gap-3">
+                                    <dt className="text-faint">Email</dt>
+                                    <dd className="font-mono text-xs text-muted">
+                                      {d.access.email}
+                                    </dd>
+                                  </div>
+                                )}
+                                {d.access.pass && (
+                                  <div className="flex items-center justify-between gap-3">
+                                    <dt className="text-faint">Password</dt>
+                                    <dd className="font-mono text-xs text-muted">
+                                      {d.access.pass}
+                                    </dd>
+                                  </div>
+                                )}
+                              </dl>
+                              {d.access.note && (
+                                <p className="mt-4 border-t border-border pt-3 text-xs leading-relaxed text-faint">
+                                  {d.access.note}
+                                </p>
+                              )}
+                            </div>
+                          )}
+
+                          {d.notes?.map((n) => (
+                            <p
+                              key={n}
+                              className="text-xs leading-relaxed text-faint"
+                            >
+                              {n}
+                            </p>
+                          ))}
+                        </aside>
+                      </div>
+                    ) : (
+                      <div className="mt-10 flex flex-1 items-center justify-center rounded-2xl border border-dashed border-border">
+                        <p className="p-10 text-center text-sm text-muted">
+                          Project showcase for this category coming here.{" "}
+                          <span className="placeholder">
+                            [{cat.id.toUpperCase()}-CONTENT]
+                          </span>
+                        </p>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
             </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Lightbox for gallery screenshots */}
+      <AnimatePresence>
+        {lightbox && (
+          <motion.div
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-background/90 p-6 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightbox(null)}
+          >
+            <motion.img
+              src={lightbox}
+              alt=""
+              initial={{ scale: 0.96, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              transition={{ duration: 0.25, ease: EASE }}
+              className="max-h-[90vh] max-w-[95vw] rounded-lg border border-border object-contain shadow-2xl"
+            />
+            <button
+              onClick={() => setLightbox(null)}
+              className="absolute right-6 top-6 text-2xl text-foreground hover:text-accent transition-colors"
+              aria-label="Close image"
+            >
+              ✕
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

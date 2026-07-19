@@ -27,6 +27,22 @@ export const hero = {
   ctaSecondary: { label: "Call my AI agent", href: "#work", note: "[DEMO-NUMBER]" },
 };
 
+export type CaseStudy = {
+  /** Long-form summary shown at the top of the detail panel. */
+  summary: string;
+  stack?: string[];
+  gallery?: { src: string; caption: string }[];
+  /** Live demo / trial access shown as a credentials block. */
+  access?: {
+    url?: string;
+    email?: string;
+    pass?: string;
+    note?: string;
+  };
+  /** Extra call-outs (e.g. "bring your own Twilio number"). */
+  notes?: string[];
+};
+
 export type WorkCategory = {
   id: string;
   name: string;
@@ -34,6 +50,10 @@ export type WorkCategory = {
   blurb: string;
   metric?: { value: string; label: string };
   image: string; // placeholder until real screenshots/renders provided
+  /** Real thumbnail for the sky-map preview card (public path). */
+  cover?: string;
+  /** Full case study rendered when the card is opened. */
+  detail?: CaseStudy;
   constellation: {
     points: [number, number][];
     path: string;
@@ -46,10 +66,54 @@ export const workCategories: WorkCategory[] = [
   {
     id: "ai-voice-agents",
     name: "AI Voice Agents",
-    tag: "LiveKit · live demo",
+    tag: "FastAPI · Deepgram · Twilio · live",
     blurb:
-      "A platform for creating and deploying AI voice agents on a LiveKit realtime pipeline. Call the demo line and talk to one.",
+      "A full AI voice-agent SaaS — businesses build custom bots and run inbound & outbound calls on a realtime STT→LLM→TTS pipeline. Sold and running for a real client.",
     image: "[IMG-VOICE]",
+    cover: "/work/voice/cover.jpg",
+    detail: {
+      summary:
+        "Built a complete AI voice-agent SaaS from scratch — businesses create custom voice bots (prompt, voice, LLM), run outbound calling campaigns from uploaded contact lists, and handle inbound calls, all through a real-time STT→LLM→TTS pipeline with very low latency. The dashboard shows live transcripts, recordings, and outcomes per call, with credit-based billing and completion webhooks built in. Sold and running for a real client.",
+      stack: [
+        "FastAPI",
+        "React",
+        "Supabase",
+        "Deepgram Voice Agent API",
+        "Twilio",
+      ],
+      gallery: [
+        {
+          src: "/work/voice/shot1.jpg",
+          caption: "Platform overview — live call activity, credits, and campaign stats",
+        },
+        {
+          src: "/work/voice/shot2.jpg",
+          caption: "Build a voice agent — persona, goals, and initial message, configured in minutes",
+        },
+        {
+          src: "/work/voice/shot3.jpg",
+          caption: "Every call captured — recording, full transcript, and webhook delivery per contact",
+        },
+        {
+          src: "/work/voice/shot4.jpg",
+          caption: "Every call logged with duration, cost, and recording — inbound and outbound",
+        },
+        {
+          src: "/work/voice/shot5.jpg",
+          caption: "Bring your own Twilio number — connect it and assign an agent in one step",
+        },
+        {
+          src: "/work/voice/shot6.jpg",
+          caption: "Webhook & integrations — send every call's data to your own CRM or HubSpot",
+        },
+      ],
+      access: {
+        url: "app.zorrowlabs.com",
+        email: "fedility@gmail.com",
+        pass: "fedilitypass123",
+        note: "Add your own Twilio number in the dashboard to place and receive real calls with the agent.",
+      },
+    },
     // Cancer — Y shape: ι at top, chain down to δ, branching to α and β
     constellation: {
       points: [
