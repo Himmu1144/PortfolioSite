@@ -64,8 +64,14 @@ const PLANETS: PlanetDef[] = [
 
 /** How close (in path-fraction) the rocket must be for a card to show. */
 const WINDOW = 0.085;
-/** First slice of the path is the tumble-in entrance. */
-const ENTRY_FRAC = 0.055;
+/** Hard cap on rocket travel per frame (viewBox units) — fast scrolling
+ *  makes it cruise through the route instead of teleporting past planets. */
+const MAX_STEP = 8.5;
+/** Where the rocket hovers before the ride begins — above the section
+ *  heading, nose tipped toward the route. */
+const PARK = { x: 300, y: 84, deg: 24 };
+/** Path-fraction over which the parked rocket merges onto the route. */
+const MERGE_FRAC = 0.08;
 
 /* ================= background stars ================= */
 function JourneyStars() {
@@ -464,8 +470,15 @@ export default function OffersJourney() {
       const progress =
         denom > 0 ? Math.min(1, Math.max(0, -r.top / denom)) : 0;
       const targetLen = progress * total;
-      disp = reduced ? targetLen : disp + (targetLen - disp) * 0.09;
-      if (Math.abs(targetLen - disp) < 0.15) disp = targetLen;
+      if (reduced) {
+        disp = targetLen;
+      } else {
+        // Ease toward the target, but never faster than MAX_STEP per frame —
+        // a fast scroll sends the rocket cruising along the route, not warping.
+        const step = (targetLen - disp) * 0.06;
+        disp += Math.max(-MAX_STEP, Math.min(MAX_STEP, step));
+        if (Math.abs(targetLen - disp) < 0.15) disp = targetLen;
+      }
       const p = disp / total;
       const speed = Math.abs(targetLen - disp);
 
@@ -475,18 +488,16 @@ export default function OffersJourney() {
       if (ahead.x !== pt.x || ahead.y !== pt.y) {
         lastDeg = (Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180) / Math.PI;
       }
-      let deg = lastDeg;
-      let scale = 1;
-      const entryLen = ENTRY_FRAC * total;
-      if (!reduced && disp < entryLen) {
-        // tumble-in: the kid falls from off-screen, spinning, then settles
-        const t = 1 - disp / entryLen;
-        deg += t * 300;
-        scale = 1 - t * 0.16;
-      }
+      // Before the ride starts the rocket hovers parked above the heading;
+      // over the first MERGE_FRAC of the route it glides onto the path.
+      const mRaw = Math.min(1, disp / (MERGE_FRAC * total));
+      const m = mRaw * mRaw * (3 - 2 * mRaw); // smoothstep
+      const rx = PARK.x + (pt.x - PARK.x) * m;
+      const ry = PARK.y + (pt.y - PARK.y) * m;
+      const deg = PARK.deg + (lastDeg - PARK.deg) * m;
       rocketRef.current?.setAttribute(
         "transform",
-        `translate(${pt.x} ${pt.y}) rotate(${deg}) scale(${scale})`,
+        `translate(${rx} ${ry}) rotate(${deg})`,
       );
       if (flameRef.current) {
         flameRef.current.style.opacity = String(
@@ -499,8 +510,8 @@ export default function OffersJourney() {
 
       // --- comet trail ---
       const lastT = trail[0];
-      if (!lastT || Math.hypot(pt.x - lastT.x, pt.y - lastT.y) > 4) {
-        trail.unshift({ x: pt.x, y: pt.y });
+      if (!lastT || Math.hypot(rx - lastT.x, ry - lastT.y) > 4) {
+        trail.unshift({ x: rx, y: ry });
         if (trail.length > 24) trail.pop();
         trailRef.current?.setAttribute(
           "points",
@@ -510,13 +521,13 @@ export default function OffersJourney() {
 
       // --- exhaust sparks ---
       if (!reduced && speed > 1.2 && sparks.length < 30) {
-        const rad = (lastDeg * Math.PI) / 180;
+        const rad = (deg * Math.PI) / 180;
         const cosd = Math.cos(rad);
         const sind = Math.sin(rad);
         for (let i = 0; i < 2; i++) {
           sparks.push({
-            x: pt.x - cosd * 34,
-            y: pt.y - sind * 34,
+            x: rx - cosd * 34,
+            y: ry - sind * 34,
             vx: -cosd * (70 + Math.random() * 80) + (Math.random() - 0.5) * 46,
             vy: -sind * (70 + Math.random() * 80) + (Math.random() - 0.5) * 46,
             age: 0,
