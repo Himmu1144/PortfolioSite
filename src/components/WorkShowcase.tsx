@@ -14,17 +14,19 @@ const N = workCategories.length;
 
 /** Hand-placed sky positions (% of viewport) + which side the card opens on.
  *  Focus order jumps around the sky so every rocket flight is different. */
+type LabelSide = "right" | "left" | "below";
 const SKY: {
   x: number;
   y: number;
-  flip?: boolean; // card/label open to the left
+  label: LabelSide;
+  card: "right" | "left";
 }[] = [
-  { x: 37, y: 12 }, // 01 voice — top centre
-  { x: 57, y: 64 }, // 02 automations — lower right-centre
-  { x: 41, y: 35 }, // 03 crm — centre
-  { x: 71, y: 18, flip: true }, // 04 web & saas — top right
-  { x: 12, y: 38 }, // 05 internal tools — mid left
-  { x: 27, y: 64 }, // 06 experiments — lower left-centre
+  { x: 36, y: 10, label: "right", card: "right" }, // 01 voice — top centre
+  { x: 60, y: 64, label: "right", card: "left" }, // 02 automations — lower right
+  { x: 40, y: 32, label: "right", card: "right" }, // 03 crm — centre
+  { x: 75, y: 13, label: "below", card: "left" }, // 04 web & saas — top right
+  { x: 11, y: 40, label: "right", card: "right" }, // 05 internal tools — mid left
+  { x: 24, y: 66, label: "left", card: "right" }, // 06 experiments — lower left
 ];
 
 /* ---------- sparse background stars (cursor repel) ---------- */
@@ -198,8 +200,8 @@ function Constellation({
       className="h-full w-full overflow-visible transition-[filter] duration-700"
       style={{
         filter: active
-          ? "drop-shadow(0 0 10px rgba(124,92,255,0.9))"
-          : "drop-shadow(0 0 2px rgba(235,235,245,0.15))",
+          ? "drop-shadow(0 0 6px rgba(124,92,255,0.6))"
+          : "none",
       }}
     >
       {/* Lines ignite violet when the rocket arrives */}
@@ -208,35 +210,35 @@ function Constellation({
         fill="none"
         initial={false}
         animate={{
-          stroke: active ? "#b7a4ff" : "rgba(235,235,245,0.25)",
-          strokeWidth: active ? 1.5 : 0.9,
+          stroke: active ? "#b7a4ff" : "rgba(235,235,245,0.28)",
+          strokeWidth: active ? 1.2 : 0.7,
         }}
         transition={{ duration: 0.5, ease: EASE, delay: active ? 0.85 : 0 }}
       />
       {cat.constellation.points.map(([x, y], i) => (
         <g key={i}>
-          {/* Star bloom halo */}
+          {/* Soft diffuse bloom — delicate, not blobby */}
           <motion.circle
             cx={x}
             cy={y}
             initial={false}
             animate={{
-              r: active ? 7.5 : 4,
+              r: active ? 6 : 2.6,
               fill: active
-                ? "rgba(140,110,255,0.35)"
-                : "rgba(235,235,245,0.10)",
+                ? "rgba(140,110,255,0.28)"
+                : "rgba(235,235,245,0.07)",
             }}
             transition={{ duration: 0.4, delay: active ? 0.9 + 0.05 * i : 0 }}
           />
-          {/* Star core */}
+          {/* Pinpoint core */}
           <motion.circle
             cx={x}
             cy={y}
             initial={false}
             animate={{
-              r: active ? 2.8 : 1.6,
-              fill: active ? "#ffffff" : "rgba(235,235,245,0.85)",
-              opacity: active ? 1 : 0.75,
+              r: active ? 2.1 : 1.15,
+              fill: active ? "#ffffff" : "rgba(235,235,245,0.9)",
+              opacity: active ? 1 : 0.7,
             }}
             transition={{ duration: 0.35, delay: active ? 0.9 + 0.05 * i : 0 }}
           />
@@ -558,8 +560,8 @@ export default function WorkShowcase() {
                   onClick={() => setOpenCat(i)}
                   className="relative cursor-pointer"
                   style={{
-                    width: isActive ? 200 : 160,
-                    height: isActive ? 200 : 160,
+                    width: isActive ? 180 : 150,
+                    height: isActive ? 180 : 150,
                     transition: "width 0.6s, height 0.6s",
                   }}
                 >
@@ -575,10 +577,14 @@ export default function WorkShowcase() {
                   />
                   <Constellation cat={c} active={isActive} />
 
-                  {/* Label — beside the glyph like a chart annotation */}
+                  {/* Label — beside/below the glyph like a chart annotation */}
                   <div
-                    className={`absolute top-1/2 -translate-y-1/2 whitespace-nowrap transition-all duration-500 ${
-                      pos.flip ? "right-full mr-5 text-right" : "left-full ml-5"
+                    className={`absolute whitespace-nowrap transition-all duration-500 ${
+                      pos.label === "right"
+                        ? "left-full top-1/2 ml-5 -translate-y-1/2"
+                        : pos.label === "left"
+                          ? "right-full top-1/2 mr-5 -translate-y-1/2 text-right"
+                          : "left-1/2 top-full mt-3 -translate-x-1/2 text-center"
                     } ${isActive ? "" : "opacity-55"}`}
                   >
                     <AnimatePresence mode="wait" initial={false}>
@@ -617,12 +623,12 @@ export default function WorkShowcase() {
                   {isActive && (
                     <motion.button
                       onClick={() => setOpenCat(i)}
-                      initial={{ opacity: 0, x: pos.flip ? -16 : 16, scale: 0.96 }}
+                      initial={{ opacity: 0, x: pos.card === "left" ? -16 : 16, scale: 0.96 }}
                       animate={{ opacity: 1, x: 0, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.97 }}
                       transition={{ duration: 0.45, ease: EASE, delay: 0.95 }}
-                      className={`group absolute top-[68%] z-10 flex cursor-pointer items-center text-left ${
-                        pos.flip
+                      className={`group absolute top-[58%] z-30 flex cursor-pointer items-center text-left ${
+                        pos.card === "left"
                           ? "right-full flex-row-reverse"
                           : "left-full"
                       }`}
@@ -630,7 +636,7 @@ export default function WorkShowcase() {
                       {/* Connector line from the constellation to the card */}
                       <span
                         className={`block h-px w-10 shrink-0 ${
-                          pos.flip
+                          pos.card === "left"
                             ? "bg-gradient-to-l from-accent/70 to-accent/15"
                             : "bg-gradient-to-r from-accent/70 to-accent/15"
                         }`}
@@ -684,7 +690,7 @@ export default function WorkShowcase() {
                       <svg
                         viewBox="0 0 48 48"
                         className={`h-9 w-9 shrink-0 fill-accent drop-shadow-[0_0_10px_rgba(124,92,255,0.45)] transition-transform duration-300 ${
-                          pos.flip
+                          pos.card === "left"
                             ? "rotate-180 group-hover:-translate-x-1.5"
                             : "group-hover:translate-x-1.5"
                         } group-hover:scale-110`}
