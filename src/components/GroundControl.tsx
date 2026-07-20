@@ -498,7 +498,16 @@ export default function GroundControl() {
             data-frame={walker.frame}
             style={{ left: kid.x, top: kid.y, transform: `translate(-50%, -91%) rotate(${kid.rotation * 0.45}deg) scaleX(${walker.facing})` }}
           >
-            {idleAttention && <span className="gc-kid-cue" aria-hidden>→</span>}
+            {idleAttention && (
+              <>
+                <span className="gc-kid-ring" aria-hidden />
+                <span className="gc-kid-hint" aria-hidden>
+                  <span className="gc-kid-hint-label">Press</span>
+                  <span className="gc-kid-hint-key">→</span>
+                  <span className="gc-kid-hint-label">to move</span>
+                </span>
+              </>
+            )}
             <MoonwalkerKid frame={walker.frame} className="h-full w-full" label="Astronaut kid walking on the moon" />
           </div>
         </div>
