@@ -110,18 +110,33 @@ const NODES: OrbitNode[] = [
   },
 ];
 
-function pointOnOrbit(radius: number, degrees: number) {
+function pointOnOrbit(
+  radius: number,
+  degrees: number,
+  squash: number = BASE_SQUASH,
+  tilt: number = BASE_TILT,
+) {
   const a = (degrees * Math.PI) / 180;
   const x = radius * Math.cos(a);
-  const y = radius * BASE_SQUASH * Math.sin(a);
-  const tilt = (BASE_TILT * Math.PI) / 180;
+  const y = radius * squash * Math.sin(a);
+  const t = (tilt * Math.PI) / 180;
 
   return {
-    x: CX + x * Math.cos(tilt) - y * Math.sin(tilt),
-    y: CY + x * Math.sin(tilt) + y * Math.cos(tilt),
+    x: CX + x * Math.cos(t) - y * Math.sin(t),
+    y: CY + x * Math.sin(t) + y * Math.cos(t),
     far: Math.sin(a) < 0,
   };
 }
+
+// Camera limits (drag-to-tilt + zoom).
+const TILT_MIN = -34;
+const TILT_MAX = -2;
+const SQUASH_MIN = 0.22;
+const SQUASH_MAX = 0.62;
+const ZOOM_MIN = 0.7;
+const ZOOM_MAX = 1.9;
+const clampNum = (v: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, v));
 
 function OrbitStars() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -375,37 +390,85 @@ function ClientCard({ index, point }: { index: number; point: { x: number; y: nu
 }
 
 export default function ClientOrbit() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const sceneRef = useRef<SVGGElement>(null);
+  const ringsRef = useRef<SVGGElement>(null);
   const nodeRefs = useRef<(SVGGElement | null)[]>([]);
   const pointsRef = useRef(NODES.map((node) => pointOnOrbit(node.radius, node.start)));
   const hoverRef = useRef<number | null>(null);
   const [activeCard, setActiveCard] = useState<ActiveCard | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  // Live camera: current values ease toward the *_t targets each frame.
+  const camRef = useRef({
+    tilt: BASE_TILT,
+    squash: BASE_SQUASH,
+    zoom: 1,
+    tiltT: BASE_TILT,
+    squashT: BASE_SQUASH,
+    zoomT: 1,
+  });
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const dragRef = useRef<{ x: number; y: number; tilt: number; squash: number } | null>(null);
+  const pinchRef = useRef<{ dist: number; zoom: number } | null>(null);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const motionState = NODES.map((node) => ({ angle: node.start, velocity: 1 }));
     let previous = performance.now();
     let frame = 0;
+    let visible = true;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+      },
+      { threshold: 0.01 },
+    );
+    if (sectionRef.current) io.observe(sectionRef.current);
+
     const render = (now: number) => {
+      frame = requestAnimationFrame(render);
       const delta = Math.min((now - previous) / 1000, 0.05);
       previous = now;
+      if (!visible) return;
+
+      // Ease the camera toward its targets, then push transforms to the DOM.
+      const cam = camRef.current;
+      cam.tilt += (cam.tiltT - cam.tilt) * 0.12;
+      cam.squash += (cam.squashT - cam.squash) * 0.12;
+      cam.zoom += (cam.zoomT - cam.zoom) * 0.12;
+      sceneRef.current?.setAttribute(
+        "transform",
+        `translate(${CX} ${CY}) scale(${cam.zoom.toFixed(4)}) translate(${-CX} ${-CY})`,
+      );
+      ringsRef.current?.setAttribute(
+        "transform",
+        `translate(${CX} ${CY}) rotate(${cam.tilt.toFixed(3)}) scale(1 ${cam.squash.toFixed(4)})`,
+      );
+
       for (let i = 0; i < NODES.length; i++) {
         const node = NODES[i];
         const state = motionState[i];
         const targetVelocity = hoverRef.current === i ? 0 : 1;
         state.velocity += (targetVelocity - state.velocity) * Math.min(1, delta / 0.4);
         if (!reduced) state.angle += (delta / node.period) * 360 * state.velocity;
-        const point = pointOnOrbit(node.radius, state.angle);
+        const point = pointOnOrbit(node.radius, state.angle, cam.squash, cam.tilt);
         pointsRef.current[i] = point;
         const scale = point.far ? 0.92 : 1;
         const element = nodeRefs.current[i];
         if (!element) continue;
-        element.setAttribute("transform", `translate(${point.x} ${point.y}) scale(${scale})`);
+        element.setAttribute(
+          "transform",
+          `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)}) scale(${scale})`,
+        );
         element.style.opacity = point.far ? "0.85" : "1";
       }
-      if (!reduced) frame = requestAnimationFrame(render);
     };
-    render(performance.now());
-    return () => cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(render);
+    return () => {
+      cancelAnimationFrame(frame);
+      io.disconnect();
+    };
   }, []);
 
   const showClient = (index: number) => {
@@ -419,8 +482,71 @@ export default function ClientOrbit() {
     setActiveCard(null);
   };
 
+  const adjustZoom = (delta: number) => {
+    const cam = camRef.current;
+    cam.zoomT = clampNum(cam.zoomT + delta, ZOOM_MIN, ZOOM_MAX);
+  };
+
+  const resetCamera = () => {
+    const cam = camRef.current;
+    cam.tiltT = BASE_TILT;
+    cam.squashT = BASE_SQUASH;
+    cam.zoomT = 1;
+  };
+
+  const onPointerDown = (e: React.PointerEvent<SVGRectElement>) => {
+    const pts = pointersRef.current;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const cam = camRef.current;
+    if (pts.size === 1) {
+      dragRef.current = { x: e.clientX, y: e.clientY, tilt: cam.tiltT, squash: cam.squashT };
+      pinchRef.current = null;
+      setDragging(true);
+    } else if (pts.size === 2) {
+      const [p1, p2] = [...pts.values()];
+      pinchRef.current = { dist: Math.hypot(p1.x - p2.x, p1.y - p2.y), zoom: cam.zoomT };
+      dragRef.current = null;
+    }
+  };
+
+  const onPointerMove = (e: React.PointerEvent<SVGRectElement>) => {
+    const pts = pointersRef.current;
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const cam = camRef.current;
+    if (pinchRef.current && pts.size >= 2) {
+      const [p1, p2] = [...pts.values()];
+      const d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+      cam.zoomT = clampNum(
+        pinchRef.current.zoom * (d / pinchRef.current.dist),
+        ZOOM_MIN,
+        ZOOM_MAX,
+      );
+    } else if (dragRef.current) {
+      const dx = e.clientX - dragRef.current.x;
+      const dy = e.clientY - dragRef.current.y;
+      cam.tiltT = clampNum(dragRef.current.tilt + dx * 0.05, TILT_MIN, TILT_MAX);
+      cam.squashT = clampNum(dragRef.current.squash - dy * 0.0009, SQUASH_MIN, SQUASH_MAX);
+    }
+  };
+
+  const onPointerUp = (e: React.PointerEvent<SVGRectElement>) => {
+    const pts = pointersRef.current;
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinchRef.current = null;
+    if (pts.size === 0) {
+      dragRef.current = null;
+      setDragging(false);
+    } else {
+      const [p] = [...pts.values()];
+      const cam = camRef.current;
+      dragRef.current = { x: p.x, y: p.y, tilt: cam.tiltT, squash: cam.squashT };
+    }
+  };
+
   return (
-    <section id="clients" className="relative isolate min-h-svh overflow-hidden border-t border-border bg-background" aria-labelledby="clients-title">
+    <section ref={sectionRef} id="clients" className="relative isolate min-h-svh overflow-hidden border-t border-border bg-background" aria-labelledby="clients-title">
       <OrbitStars />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_72%_64%_at_54%_52%,transparent_42%,rgba(2,2,5,0.86)_100%)]" aria-hidden />
 
@@ -470,56 +596,112 @@ export default function ClientOrbit() {
           ))}
         </defs>
 
-        <g transform={`translate(${CX} ${CY}) rotate(${BASE_TILT})`} aria-hidden>
-          {[120, 210, 300, 390, 500, 580, 660, 740].map((radius, index) => (
-            <ellipse key={radius} rx={radius} ry={radius * BASE_SQUASH} fill="none" stroke="rgba(135,99,255,0.46)" strokeWidth="1.4" strokeDasharray="5 7" opacity={0.9 - index * 0.07} />
-          ))}
-        </g>
+        {/* Drag / pinch surface — sits behind the scene; planets receive their
+            own pointer events above it. */}
+        <rect
+          x="0"
+          y="0"
+          width={VW}
+          height={VH}
+          fill="transparent"
+          style={{ touchAction: "none", cursor: dragging ? "grabbing" : "grab" }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onDoubleClick={resetCamera}
+        />
 
-        <OrbitSun />
-        {NODES.map((node, index) => {
-          const point = pointOnOrbit(node.radius, node.start);
-          const canExplore = node.clientIndex !== undefined;
-          return (
-            <g
-              key={node.label}
-              ref={(element) => { nodeRefs.current[index] = element; }}
-              transform={`translate(${point.x} ${point.y})`}
-              role={canExplore ? "button" : undefined}
-              tabIndex={canExplore ? 0 : undefined}
-              className={canExplore ? "cursor-pointer" : undefined}
-              onClick={(event) => {
-                if (!canExplore) return;
-                event.stopPropagation();
-                if (activeCard?.index === index) hideClient();
-                else showClient(index);
-              }}
-              onPointerEnter={() => {
-                if (canExplore) showClient(index);
-              }}
-              onPointerLeave={() => {
-                if (canExplore) hideClient();
-              }}
-              onFocus={() => {
-                if (canExplore) showClient(index);
-              }}
-              onBlur={hideClient}
-              onKeyDown={(event) => {
-                if (canExplore && (event.key === "Enter" || event.key === " ")) {
-                  event.preventDefault();
+        {/* The whole system — zoom is applied here, tilt/squash on the rings
+            and (mathematically) on every planet position. */}
+        <g ref={sceneRef}>
+          <g ref={ringsRef} aria-hidden>
+            {[120, 210, 300, 390, 500, 580, 660, 740].map((radius, index) => (
+              <ellipse key={radius} rx={radius} ry={radius} fill="none" stroke="rgba(135,99,255,0.46)" strokeWidth="1.4" strokeDasharray="5 7" opacity={0.9 - index * 0.07} />
+            ))}
+          </g>
+
+          <OrbitSun />
+          {NODES.map((node, index) => {
+            const point = pointOnOrbit(node.radius, node.start);
+            const canExplore = node.clientIndex !== undefined;
+            return (
+              <g
+                key={node.label}
+                ref={(element) => { nodeRefs.current[index] = element; }}
+                transform={`translate(${point.x} ${point.y})`}
+                role={canExplore ? "button" : undefined}
+                tabIndex={canExplore ? 0 : undefined}
+                className={canExplore ? "cursor-pointer" : undefined}
+                onClick={(event) => {
+                  if (!canExplore) return;
+                  event.stopPropagation();
                   if (activeCard?.index === index) hideClient();
                   else showClient(index);
-                }
-              }}
-            >
-              <Planet node={node} index={index} active={activeCard?.index === index} />
-            </g>
-          );
-        })}
-        <AnimatePresence>
-          {activeCard && <ClientCard index={activeCard.index} point={activeCard.point} />}
-        </AnimatePresence>
+                }}
+                onPointerEnter={() => {
+                  if (canExplore) showClient(index);
+                }}
+                onPointerLeave={() => {
+                  if (canExplore) hideClient();
+                }}
+                onFocus={() => {
+                  if (canExplore) showClient(index);
+                }}
+                onBlur={hideClient}
+                onKeyDown={(event) => {
+                  if (canExplore && (event.key === "Enter" || event.key === " ")) {
+                    event.preventDefault();
+                    if (activeCard?.index === index) hideClient();
+                    else showClient(index);
+                  }
+                }}
+              >
+                <Planet node={node} index={index} active={activeCard?.index === index} />
+              </g>
+            );
+          })}
+          <AnimatePresence>
+            {activeCard && <ClientCard index={activeCard.index} point={activeCard.point} />}
+          </AnimatePresence>
+        </g>
       </svg>
+
+      {/* Camera controls — zoom buttons + drag-to-tilt hint (per mockup) */}
+      <div className="absolute bottom-8 left-6 z-20 hidden select-none md:block lg:left-12">
+        <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-accent/80">
+          Camera controls
+        </p>
+        <div className="mt-3 flex items-center gap-4">
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => adjustZoom(0.25)}
+              aria-label="Zoom in"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface/70 text-lg text-muted backdrop-blur-sm transition-colors hover:border-accent hover:text-accent"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              onClick={() => adjustZoom(-0.25)}
+              aria-label="Zoom out"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface/70 text-lg text-muted backdrop-blur-sm transition-colors hover:border-accent hover:text-accent"
+            >
+              −
+            </button>
+          </div>
+          <span className="h-14 w-px bg-border" />
+          <div className="flex flex-col items-center gap-1.5 text-faint">
+            <svg width="26" height="34" viewBox="0 0 26 34" fill="none" aria-hidden>
+              <rect x="6" y="7" width="14" height="20" rx="7" stroke="currentColor" strokeWidth="1.4" />
+              <line x1="13" y1="11" x2="13" y2="15" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+              <path d="M13 1.5 11 4h4l-2-2.5ZM13 32.5 11 30h4l-2 2.5ZM1.5 17 4 15v4l-2.5-2ZM24.5 17 22 15v4l2.5-2Z" fill="currentColor" />
+            </svg>
+            <span className="text-[9px] tracking-[0.2em]">DRAG TO TILT</span>
+          </div>
+        </div>
+      </div>
 
       <p className="pointer-events-none absolute bottom-10 right-8 hidden items-center gap-2 text-sm text-muted md:flex"><span className="text-lg text-accent">✦</span> Hover a planet to explore</p>
     </section>
