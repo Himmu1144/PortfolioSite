@@ -472,6 +472,16 @@ export default function GroundControl() {
       <div className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_90%_74%_at_50%_48%,transparent_28%,rgba(2,1,8,0.36)_78%,rgba(0,0,3,0.85)_100%)]" aria-hidden />
       <GroundCelebration active={arrived} />
 
+      {arrived && (
+        <div className="gc-win-toast" role="status" aria-live="polite">
+          <span className="gc-win-toast-badge" aria-hidden>🏆</span>
+          <span className="gc-win-toast-text">
+            <b>Congrats !!!</b>
+            <em>You Have Saved The World 🌍</em>
+          </span>
+        </div>
+      )}
+
       <div ref={viewportRef} className="absolute inset-0 z-[2] overflow-hidden max-md:h-[100svh] max-md:bottom-auto">
         <div className="gc-stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
           <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox={`0 0 ${SCENE_WIDTH} ${SCENE_HEIGHT}`} aria-hidden>
