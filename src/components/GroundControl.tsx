@@ -331,6 +331,9 @@ export default function GroundControl() {
   const [scale, setScale] = useState(0.8);
   const [reduced, setReduced] = useState(false);
   const [walker, setWalker] = useState<Walker>({ progress: 0, trailProgress: 0, facing: 1, frame: "idle" });
+  const [toastMounted, setToastMounted] = useState(false);
+  const [toastIn, setToastIn] = useState(false);
+  const toastShownRef = useRef(false);
   const kid = pointOnRoute(walker.progress);
   const signalsFound = posts.filter((post) => walker.trailProgress >= post.progress - 0.018).length;
   const arrived = walker.trailProgress > 0.93;
@@ -349,6 +352,21 @@ export default function GroundControl() {
     measure();
     return () => observer.disconnect();
   }, []);
+
+  // Win toast: appear after the fireworks, hold ~3s, then slide back out.
+  useEffect(() => {
+    if (!arrived || toastShownRef.current) return;
+    toastShownRef.current = true;
+    const timers = [
+      window.setTimeout(() => {
+        setToastMounted(true);
+        window.setTimeout(() => setToastIn(true), 40);
+      }, 500),
+      window.setTimeout(() => setToastIn(false), 6540),
+      window.setTimeout(() => setToastMounted(false), 7120),
+    ];
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [arrived]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -472,9 +490,8 @@ export default function GroundControl() {
       <div className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_90%_74%_at_50%_48%,transparent_28%,rgba(2,1,8,0.36)_78%,rgba(0,0,3,0.85)_100%)]" aria-hidden />
       <GroundCelebration active={arrived} />
 
-      {arrived && (
-        <div className="gc-win-toast" role="status" aria-live="polite">
-          <span className="gc-win-toast-badge" aria-hidden>🏆</span>
+      {toastMounted && (
+        <div className={`gc-win-toast ${toastIn ? "is-in" : ""}`} role="status" aria-live="polite">
           <span className="gc-win-toast-text">
             <b>Congrats !!!</b>
             <em>You Have Saved The World 🌍</em>
