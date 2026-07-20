@@ -81,7 +81,7 @@ const NODES: OrbitNode[] = [
   },
   {
     clientIndex: 5,
-    radius: 510,
+    radius: 575,
     start: 42,
     period: 63,
     size: 54,
@@ -100,7 +100,7 @@ const NODES: OrbitNode[] = [
     label: "[CLIENT-7]",
   },
   {
-    radius: 690,
+    radius: 730,
     start: 341,
     period: 76,
     size: 23,
@@ -719,8 +719,9 @@ export default function ClientOrbit() {
             and (mathematically) on every planet position. */}
         <g ref={sceneRef}>
           <g ref={ringsRef} aria-hidden>
-            {[120, 210, 300, 390, 500, 580, 660, 740].map((radius, index) => (
-              <ellipse key={radius} rx={radius} ry={radius} fill="none" stroke="rgba(135,99,255,0.46)" strokeWidth="1.4" strokeDasharray="5 7" opacity={0.9 - index * 0.07} />
+            {/* One ring per planet radius, so each planet rides its own ring. */}
+            {[300, 335, 380, 455, 500, 575, 650, 730].map((radius, index) => (
+              <ellipse key={radius} rx={radius} ry={radius} fill="none" stroke="rgba(135,99,255,0.42)" strokeWidth="1.3" strokeDasharray="5 7" opacity={0.82 - index * 0.055} />
             ))}
           </g>
 
