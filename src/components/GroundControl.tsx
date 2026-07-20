@@ -40,7 +40,7 @@ const routeD = `M ${routeSegments[0].from.x} ${routeSegments[0].from.y} ${routeS
 const posts = [
   { anchor: { x: 304, y: 671 }, progress: 0.12, card: { x: 87, y: 389, width: 260, tail: "bottom-right" } },
   { anchor: { x: 548, y: 694 }, progress: 0.30, card: { x: 424, y: 737, width: 284, tail: "top" } },
-  { anchor: { x: 760, y: 482 }, progress: 0.52, card: { x: 788, y: 252, width: 276, tail: "bottom-left" } },
+  { anchor: { x: 760, y: 505 }, progress: 0.52, card: { x: 788, y: 252, width: 276, tail: "bottom-left" } },
   { anchor: { x: 1042, y: 590 }, progress: 0.73, card: { x: 872, y: 660, width: 298, tail: "top-right" } },
 ] as const;
 
