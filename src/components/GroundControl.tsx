@@ -1,92 +1,131 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import MoonwalkerKid, { type MoonwalkerFrame } from "@/components/MoonwalkerKid";
 import { howIWork, identity } from "@/content";
 
-const MIN_WORLD_WIDTH = 900;
-const WORLD_SCALE = 1.1;
-const START_FRACTION = 0.12;
-const END_FRACTION = 0.88;
-const MAX_SPEED = 278;
-const MOVE_RESPONSE = 9.5;
-const STOP_RESPONSE = 13;
+const SCENE_WIDTH = 1600;
+const SCENE_HEIGHT = 900;
+const MAX_VELOCITY = 0.235;
+const ACCELERATION = 7.4;
+const BRAKING = 10.5;
 
-type SceneSize = { width: number; height: number };
-type Motion = { distance: number; velocity: number; facing: -1 | 1 };
+type Direction = -1 | 1;
+type Walker = { progress: number; facing: Direction; frame: MoonwalkerFrame };
+type Point = { x: number; y: number };
+type Segment = { from: Point; c1: Point; c2: Point; to: Point; weight: number };
 
-const postLayout = [
-  { x: 0.27, card: "upper-right" },
-  { x: 0.43, card: "lower-left" },
-  { x: 0.59, card: "upper-left" },
-  { x: 0.74, card: "lower-left" },
+const routeSegments: Segment[] = [
+  {
+    from: { x: 150, y: 742 }, c1: { x: 204, y: 738 }, c2: { x: 245, y: 650 }, to: { x: 304, y: 671 }, weight: 0.12,
+  },
+  {
+    from: { x: 304, y: 671 }, c1: { x: 378, y: 702 }, c2: { x: 466, y: 725 }, to: { x: 548, y: 694 }, weight: 0.18,
+  },
+  {
+    from: { x: 548, y: 694 }, c1: { x: 633, y: 672 }, c2: { x: 677, y: 484 }, to: { x: 760, y: 482 }, weight: 0.22,
+  },
+  {
+    from: { x: 760, y: 482 }, c1: { x: 838, y: 484 }, c2: { x: 947, y: 640 }, to: { x: 1042, y: 590 }, weight: 0.21,
+  },
+  {
+    from: { x: 1042, y: 590 }, c1: { x: 1145, y: 543 }, c2: { x: 1333, y: 468 }, to: { x: 1452, y: 431 }, weight: 0.27,
+  },
+];
+
+const routeD = `M ${routeSegments[0].from.x} ${routeSegments[0].from.y} ${routeSegments
+  .map((segment) => `C ${segment.c1.x} ${segment.c1.y}, ${segment.c2.x} ${segment.c2.y}, ${segment.to.x} ${segment.to.y}`)
+  .join(" ")}`;
+
+const posts = [
+  { anchor: { x: 304, y: 671 }, progress: 0.12, card: { x: 87, y: 389, width: 260, tail: "bottom-right" } },
+  { anchor: { x: 548, y: 694 }, progress: 0.30, card: { x: 424, y: 737, width: 284, tail: "top" } },
+  { anchor: { x: 760, y: 482 }, progress: 0.52, card: { x: 788, y: 252, width: 276, tail: "bottom-left" } },
+  { anchor: { x: 1042, y: 590 }, progress: 0.73, card: { x: 872, y: 660, width: 298, tail: "top-right" } },
 ] as const;
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-function worldWidthFor(viewportWidth: number) {
-  if (viewportWidth < 768) return Math.max(420, viewportWidth * 1.08);
-  return Math.max(MIN_WORLD_WIDTH, viewportWidth * WORLD_SCALE);
+function cubicPoint(segment: Segment, t: number): Point {
+  const inverse = 1 - t;
+  return {
+    x:
+      inverse ** 3 * segment.from.x +
+      3 * inverse ** 2 * t * segment.c1.x +
+      3 * inverse * t ** 2 * segment.c2.x +
+      t ** 3 * segment.to.x,
+    y:
+      inverse ** 3 * segment.from.y +
+      3 * inverse ** 2 * t * segment.c1.y +
+      3 * inverse * t ** 2 * segment.c2.y +
+      t ** 3 * segment.to.y,
+  };
 }
 
-/** The upper limb of the moon, in section pixels. */
-function terrainYAt(worldX: number, width: number, height: number) {
-  const t = clamp(worldX / width, 0, 1);
-  const broadArc = -height * 0.125 * Math.sin(Math.PI * t);
-  const softUndulation = height * 0.021 * Math.sin(t * Math.PI * 5.1 + 0.45);
-  const detail = height * 0.009 * Math.sin(t * Math.PI * 12.5);
-  return height * 0.68 + broadArc + softUndulation + detail;
+function cubicTangent(segment: Segment, t: number): Point {
+  const inverse = 1 - t;
+  return {
+    x:
+      3 * inverse ** 2 * (segment.c1.x - segment.from.x) +
+      6 * inverse * t * (segment.c2.x - segment.c1.x) +
+      3 * t ** 2 * (segment.to.x - segment.c2.x),
+    y:
+      3 * inverse ** 2 * (segment.c1.y - segment.from.y) +
+      6 * inverse * t * (segment.c2.y - segment.c1.y) +
+      3 * t ** 2 * (segment.to.y - segment.c2.y),
+  };
 }
 
-function terrainSlopeAt(worldX: number, width: number, height: number) {
-  const sample = 2;
-  return (
-    (terrainYAt(worldX + sample, width, height) -
-      terrainYAt(worldX - sample, width, height)) /
-    (sample * 2)
-  );
+function pointOnRoute(progress: number) {
+  let cursor = 0;
+  const safeProgress = clamp(progress, 0, 1);
+  for (const segment of routeSegments) {
+    if (safeProgress <= cursor + segment.weight) {
+      const t = (safeProgress - cursor) / segment.weight;
+      const point = cubicPoint(segment, t);
+      const tangent = cubicTangent(segment, t);
+      return { ...point, rotation: Math.atan2(tangent.y, tangent.x) * (180 / Math.PI) };
+    }
+    cursor += segment.weight;
+  }
+  const finalSegment = routeSegments[routeSegments.length - 1];
+  const point = cubicPoint(finalSegment, 1);
+  const tangent = cubicTangent(finalSegment, 1);
+  return { ...point, rotation: Math.atan2(tangent.y, tangent.x) * (180 / Math.PI) };
 }
 
-function terrainPath(width: number, height: number) {
-  const points = Array.from({ length: 61 }, (_, index) => {
-    const x = (index / 60) * width;
-    return `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${terrainYAt(x, width, height).toFixed(1)}`;
-  });
-  return `${points.join(" ")} L${width} ${height + 90} L0 ${height + 90} Z`;
+function routeTrail(progress: number) {
+  const points = Array.from({ length: 32 }, (_, index) => pointOnRoute((progress * index) / 31));
+  return points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ");
 }
 
-function terrainRimPath(width: number, height: number) {
-  return Array.from({ length: 61 }, (_, index) => {
-    const x = (index / 60) * width;
-    return `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${terrainYAt(x, width, height).toFixed(1)}`;
-  }).join(" ");
-}
-
-function walkingPath(start: number, end: number, width: number, height: number, travelled = end) {
-  const finalX = clamp(travelled, start, end);
-  const points = Array.from({ length: 25 }, (_, index) => {
-    const progress = index / 24;
-    const x = start + (finalX - start) * progress;
-    const drift = Math.sin(progress * Math.PI * 6.1 + 0.3) * 20 + Math.sin(progress * Math.PI * 3.1) * 11;
-    const y = terrainYAt(x, width, height) + 18 + drift;
-    return `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
-  });
-  return points.join(" ");
-}
-
-/** Reuses the site's star-field behaviour: cursor repel radius 90, force 2.4, decay .92. */
+/** Same cursor-repel star behaviour used by the other space scenes. */
 function GroundStars() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let width = 0;
     let height = 0;
+    const stars = Array.from({ length: 150 }, () => ({
+      x: Math.random(),
+      y: Math.random() * 0.76,
+      radius: 0.3 + Math.random() * 1.05,
+      phase: Math.random() * Math.PI * 2,
+      driftX: 0,
+      driftY: 0,
+      violet: Math.random() < 0.3,
+    }));
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let visible = true;
+    let frameId = 0;
+    let lastShot = 0;
+
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -94,348 +133,150 @@ function GroundStars() {
       height = rect.height;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    resize();
-    window.addEventListener("resize", resize);
-
-    const stars = Array.from({ length: 148 }, () => ({
-      x: Math.random(),
-      y: Math.random() * 0.72,
-      offsetX: 0,
-      offsetY: 0,
-      radius: 0.35 + Math.random() * 0.95,
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.18 + Math.random() * 0.55,
-      violet: Math.random() < 0.29,
-    }));
-
-    let mouseX = -9999;
-    let mouseY = -9999;
-    const onMove = (event: MouseEvent) => {
+    const move = (event: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
-      mouseX = event.clientX - rect.left;
-      mouseY = event.clientY - rect.top;
+      pointerX = event.clientX - rect.left;
+      pointerY = event.clientY - rect.top;
     };
-    window.addEventListener("mousemove", onMove, { passive: true });
-
-    let visible = true;
-    let rafId = 0;
-    type Shot = { x: number; y: number; vx: number; vy: number; age: number; life: number };
-    let shots: Shot[] = [];
-    let nextShot = performance.now() + 2800 + Math.random() * 3800;
-    let previous = performance.now();
     const draw = (now: number) => {
       if (!visible) {
-        rafId = 0;
+        frameId = 0;
         return;
       }
-      rafId = requestAnimationFrame(draw);
-      ctx.clearRect(0, 0, width, height);
-      const time = now / 1000;
-      const delta = Math.min((now - previous) / 1000, 0.05);
-      previous = now;
-
+      frameId = requestAnimationFrame(draw);
+      context.clearRect(0, 0, width, height);
       for (const star of stars) {
         const x = star.x * width;
         const y = star.y * height;
-        const dx = x + star.offsetX - mouseX;
-        const dy = y + star.offsetY - mouseY;
-        const distanceSq = dx * dx + dy * dy;
-        if (distanceSq < 90 * 90 && distanceSq > 0.01) {
-          const distance = Math.sqrt(distanceSq);
+        const dx = x + star.driftX - pointerX;
+        const dy = y + star.driftY - pointerY;
+        const distance = Math.hypot(dx, dy);
+        if (distance < 90 && distance > 0.01) {
           const force = ((90 - distance) / 90) * 2.4;
-          star.offsetX += (dx / distance) * force;
-          star.offsetY += (dy / distance) * force;
+          star.driftX += (dx / distance) * force;
+          star.driftY += (dy / distance) * force;
         }
-        star.offsetX *= 0.92;
-        star.offsetY *= 0.92;
-        const twinkle = reduced
-          ? 0.66
-          : 0.5 + 0.34 * Math.sin(time * star.speed + star.phase);
-        ctx.beginPath();
-        ctx.arc(
-          x + star.offsetX,
-          y + star.offsetY,
-          star.radius * (0.8 + twinkle * 0.26),
-          0,
-          Math.PI * 2,
-        );
-        ctx.fillStyle = star.violet
-          ? `rgba(162,130,255,${0.13 + twinkle * 0.34})`
-          : `rgba(246,244,255,${0.12 + twinkle * 0.32})`;
-        ctx.fill();
+        star.driftX *= 0.92;
+        star.driftY *= 0.92;
+        const twinkle = reduced ? 0.62 : 0.52 + Math.sin(now / 1100 + star.phase) * 0.28;
+        context.beginPath();
+        context.arc(x + star.driftX, y + star.driftY, star.radius * (0.75 + twinkle * 0.25), 0, Math.PI * 2);
+        context.fillStyle = star.violet
+          ? `rgba(170,135,255,${0.14 + twinkle * 0.35})`
+          : `rgba(249,247,255,${0.13 + twinkle * 0.34})`;
+        context.fill();
       }
-
-      if (!reduced) {
-        if (now > nextShot && shots.length === 0) {
-          const fromLeft = Math.random() < 0.5;
-          shots.push({
-            x: fromLeft ? width * 0.09 : width * 0.91,
-            y: height * (0.06 + Math.random() * 0.2),
-            vx: (fromLeft ? 1 : -1) * (330 + Math.random() * 130),
-            vy: 125 + Math.random() * 75,
-            age: 0,
-            life: 1.08,
-          });
-          nextShot = now + 6500 + Math.random() * 6200;
-        }
-        for (const shot of shots) {
-          shot.age += delta;
-          shot.x += shot.vx * delta;
-          shot.y += shot.vy * delta;
-          const fade = Math.max(0, 1 - shot.age / shot.life);
-          const tailX = shot.x - shot.vx * 0.055;
-          const tailY = shot.y - shot.vy * 0.055;
-          const gradient = ctx.createLinearGradient(shot.x, shot.y, tailX, tailY);
-          gradient.addColorStop(0, `rgba(250,248,255,${0.92 * fade})`);
-          gradient.addColorStop(1, "rgba(151,112,255,0)");
-          ctx.strokeStyle = gradient;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(shot.x, shot.y);
-          ctx.lineTo(tailX, tailY);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(shot.x, shot.y, 1.8 * fade + 0.35, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255,255,255,${fade})`;
-          ctx.fill();
-        }
-        shots = shots.filter((shot) => shot.age < shot.life);
+      if (!reduced && now - lastShot > 9000) {
+        lastShot = now;
+      }
+      if (!reduced && now - lastShot < 650) {
+        const age = (now - lastShot) / 650;
+        const x = width * (0.78 + age * 0.11);
+        const y = height * (0.13 + age * 0.13);
+        const gradient = context.createLinearGradient(x, y, x - 78, y - 38);
+        gradient.addColorStop(0, `rgba(250,248,255,${1 - age})`);
+        gradient.addColorStop(1, "rgba(151,112,255,0)");
+        context.strokeStyle = gradient;
+        context.lineWidth = 2;
+        context.beginPath();
+        context.moveTo(x, y);
+        context.lineTo(x - 78, y - 38);
+        context.stroke();
       }
     };
-
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible && !rafId) rafId = requestAnimationFrame(draw);
+      if (visible && !frameId) frameId = requestAnimationFrame(draw);
     });
-    observer.observe(canvas);
-    rafId = requestAnimationFrame(draw);
 
+    resize();
+    observer.observe(canvas);
+    frameId = requestAnimationFrame(draw);
+    window.addEventListener("resize", resize);
+    window.addEventListener("mousemove", move, { passive: true });
     return () => {
-      cancelAnimationFrame(rafId);
+      cancelAnimationFrame(frameId);
       observer.disconnect();
       window.removeEventListener("resize", resize);
-      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mousemove", move);
     };
   }, []);
 
   return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />;
 }
 
-const MoonTerrain = memo(function MoonTerrain({ size }: { size: SceneSize }) {
-  const width = worldWidthFor(size.width);
-  const surface = terrainPath(width, size.height);
-  const rim = terrainRimPath(width, size.height);
-
-  const craters = [
-    [0.06, 0.75, 30, 9],
-    [0.16, 0.83, 53, 16],
-    [0.25, 0.59, 20, 6],
-    [0.36, 0.78, 34, 10],
-    [0.47, 0.65, 26, 8],
-    [0.58, 0.78, 56, 16],
-    [0.69, 0.59, 19, 6],
-    [0.78, 0.71, 40, 13],
-    [0.9, 0.82, 28, 9],
-  ] as const;
-
-  return (
-    <svg
-      className="h-full overflow-visible"
-      width={width}
-      height={size.height}
-      viewBox={`0 0 ${width} ${size.height}`}
-      aria-hidden
-    >
-      <defs>
-        <radialGradient id="gc-moon-body" cx="37%" cy="23%" r="88%">
-          <stop offset="0%" stopColor="#a77dff" />
-          <stop offset="31%" stopColor="#6841ca" />
-          <stop offset="68%" stopColor="#26115d" />
-          <stop offset="100%" stopColor="#0d0822" />
-        </radialGradient>
-        <radialGradient id="gc-moon-limb" cx="35%" cy="26%" r="83%">
-          <stop offset="55%" stopColor="rgba(0,0,0,0)" />
-          <stop offset="82%" stopColor="rgba(8,3,27,0.35)" />
-          <stop offset="100%" stopColor="rgba(2,1,11,0.88)" />
-        </radialGradient>
-        <linearGradient id="gc-moon-rim" x1="5%" y1="0%" x2="90%" y2="100%">
-          <stop offset="0%" stopColor="rgba(210,190,255,0.88)" />
-          <stop offset="34%" stopColor="rgba(154,109,255,0.72)" />
-          <stop offset="80%" stopColor="rgba(83,39,190,0.14)" />
-          <stop offset="100%" stopColor="rgba(14,7,43,0)" />
-        </linearGradient>
-        <filter id="gc-rim-glow" x="-10%" y="-40%" width="120%" height="180%">
-          <feGaussianBlur stdDeviation="5" result="blur" />
-          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-        </filter>
-        <clipPath id="gc-moon-clip"><path d={surface} /></clipPath>
-      </defs>
-
-      <path d={surface} fill="url(#gc-moon-body)" />
-      <g clipPath="url(#gc-moon-clip)">
-        <ellipse cx={width * 0.2} cy={size.height * 0.9} rx={width * 0.35} ry={size.height * 0.32} fill="rgba(164,122,255,0.15)" />
-        <ellipse cx={width * 0.74} cy={size.height * 0.76} rx={width * 0.43} ry={size.height * 0.4} fill="rgba(25,8,68,0.35)" />
-        {craters.map(([x, y, rx, ry], index) => (
-          <g key={index} transform={`translate(${width * x} ${size.height * y})`}>
-            <ellipse rx={rx} ry={ry} fill="rgba(10,4,34,0.52)" />
-            <ellipse cx={-rx * 0.1} cy={-ry * 0.24} rx={rx * 0.76} ry={ry * 0.62} fill="rgba(28,12,77,0.58)" />
-            <path d={`M${-rx * 0.8} ${-ry * 0.1} Q0 ${-ry * 0.72} ${rx * 0.72} ${-ry * 0.22}`} fill="none" stroke="rgba(179,143,255,0.17)" strokeWidth="1.2" />
-          </g>
-        ))}
-        {[0.18, 0.42, 0.67, 0.84].map((x, index) => (
-          <g key={x} transform={`translate(${width * x} ${size.height * (0.74 - (index % 2) * 0.08)})`}>
-            <path d="M-13 8 L-8 -8 L-2 2 L3 -13 L9 7" fill="#11072d" stroke="rgba(131,91,229,0.46)" strokeWidth="1.1" strokeLinejoin="round" />
-          </g>
-        ))}
-      </g>
-      <path d={surface} fill="url(#gc-moon-limb)" />
-      <path d={rim} fill="none" stroke="url(#gc-moon-rim)" strokeWidth="2" filter="url(#gc-rim-glow)" />
-      <path d={rim} fill="none" stroke="rgba(220,204,255,0.23)" strokeWidth="0.7" />
-    </svg>
-  );
-});
-
-function ProcessPost({
-  index,
-  x,
-  terrainY,
-  cardSide,
-  active,
-}: {
-  index: number;
-  x: number;
-  terrainY: number;
-  cardSide: (typeof postLayout)[number]["card"];
-  active: boolean;
-}) {
-  const point = howIWork[index];
-  const cardStyle =
-    cardSide === "upper-right"
-      ? { left: x + 86, top: terrainY - 188 }
-      : cardSide === "upper-left"
-        ? { left: x - 238, top: terrainY - 184 }
-        : { left: x - (index === 3 ? 302 : 160), top: terrainY + 42 };
-
+function ProcessPost({ index, active }: { index: number; active: boolean }) {
+  const stop = posts[index];
+  const content = howIWork[index];
   return (
     <>
-      <div
-        className={`gc-post pointer-events-none absolute z-20 ${active ? "is-active" : ""}`}
-        style={{ left: x - 20, top: terrainY - 78 }}
-        aria-hidden
-      >
+      <div className={`gc-post ${active ? "is-near" : ""}`} style={{ left: stop.anchor.x, top: stop.anchor.y }} aria-hidden>
+        <span className="gc-post-glow" />
         <span className="gc-post-orb" />
         <span className="gc-post-number">{String(index + 1).padStart(2, "0")}</span>
         <span className="gc-post-pole" />
         <span className="gc-post-base" />
       </div>
       <article
-        className={`gc-info-card pointer-events-auto absolute z-30 w-[218px] ${active ? "is-active" : ""}`}
-        style={cardStyle}
+        className={`gc-note ${active ? "is-near" : ""}`}
+        style={{ left: stop.card.x, top: stop.card.y, width: stop.card.width }}
       >
-        <span className="gc-card-tail" aria-hidden />
-        <p className="text-sm font-semibold text-foreground">
-          <span className="mr-1.5 text-accent">{String(index + 1).padStart(2, "0")} ·</span>
-          {point.title}
-        </p>
-        <p className="mt-2 text-sm leading-5 text-muted">{point.detail}</p>
+        <span className={`gc-note-tail is-${stop.card.tail}`} aria-hidden />
+        <p className="gc-note-title"><span>{String(index + 1).padStart(2, "0")} ·</span>{content.title}</p>
+        <p className="gc-note-copy">{content.detail}</p>
       </article>
     </>
   );
 }
 
-function ContactFinish({
-  x,
-  terrainY,
-  arrived,
-}: {
-  x: number;
-  terrainY: number;
-  arrived: boolean;
-}) {
+function ContactFinish({ arrived }: { arrived: boolean }) {
   return (
-    <div className="absolute z-30" style={{ left: x - 244, top: terrainY - 160 }}>
-      <div className={`gc-contact-flag pointer-events-none absolute left-[110px] top-0 ${arrived ? "is-arrived" : ""}`} aria-hidden>
-        <span className="gc-flag-glow" />
-        <span className="gc-flag-orb" />
-        <span className="gc-flag-pole" />
-        <span className="gc-flag-cloth">CONTACT</span>
-        <span className="gc-flag-base" />
+    <>
+      <div className={`gc-finish ${arrived ? "is-arrived" : ""}`} aria-hidden>
+        <span className="gc-finish-glow" />
+        <span className="gc-finish-orb" />
+        <span className="gc-finish-pole" />
+        <span className="gc-finish-cloth">CONTACT</span>
+        <span className="gc-finish-base" />
       </div>
-      <aside className={`gc-contact-card pointer-events-auto absolute left-0 top-[130px] w-[238px] ${arrived ? "is-arrived" : ""}`} aria-label="Contact details">
-        <span className="gc-card-tail right-5 top-[-10px]" aria-hidden />
-        <h3 className="text-base font-semibold text-foreground">Let&apos;s build something great.</h3>
-        <a href={`mailto:${identity.email}`} className="gc-contact-link mt-4">
-          <span aria-hidden>✉</span>
-          {identity.email}
-        </a>
-        <a href="#contact" className="gc-contact-link">
-          <span aria-hidden>in</span>
-          {identity.linkedin}
-        </a>
-        <a href="#contact" className="gc-contact-link">
-          <span aria-hidden>◖</span>
-          {identity.github}
-        </a>
-        <a href="#contact" className="gc-contact-link">
-          <span aria-hidden>□</span>
-          {identity.calendar}
-        </a>
+      <aside className={`gc-contact-note ${arrived ? "is-arrived" : ""}`} aria-label="Contact details">
+        <span className="gc-note-tail is-top-right" aria-hidden />
+        <p className="gc-contact-eyebrow">MISSION COMPLETE</p>
+        <h3>Let&apos;s build something great.</h3>
+        <a href={`mailto:${identity.email}`} className="gc-contact-link"><span aria-hidden>✦</span>{identity.email}</a>
+        <a href="#contact" className="gc-contact-link"><span aria-hidden>in</span><span className="placeholder">{identity.linkedin}</span></a>
+        <a href="#contact" className="gc-contact-link"><span aria-hidden>◒</span><span className="placeholder">{identity.github}</span></a>
+        <a href="#contact" className="gc-contact-link"><span aria-hidden>□</span><span className="placeholder">{identity.calendar}</span></a>
       </aside>
-    </div>
+    </>
   );
 }
 
-/**
- * Section 4 — Ground Control. This pass builds the scene and walking physics;
- * the trust posts and finish flag are deliberately added after movement approval.
- */
 export default function GroundControl() {
   const sectionRef = useRef<HTMLElement>(null);
-  const motionRef = useRef<Motion>({ distance: 0, velocity: 0, facing: 1 });
-  const inputRef = useRef(new Set<-1 | 1>());
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef(new Set<Direction>());
   const reducedRef = useRef(false);
-  const frameRef = useRef<MoonwalkerFrame>("idle");
-  const renderedMotionRef = useRef({ distance: 0, facing: 1 as -1 | 1 });
-  // A server-safe canvas keeps the moon visible before the browser measures it.
-  const metricsRef = useRef<SceneSize>({ width: 1280, height: 720 });
-  const [size, setSize] = useState<SceneSize>({ width: 1280, height: 720 });
-  const [frame, setFrame] = useState<MoonwalkerFrame>("idle");
+  const motionRef = useRef({ progress: 0, velocity: 0, facing: 1 as Direction });
+  const [scale, setScale] = useState(0.8);
   const [reduced, setReduced] = useState(false);
-  const [renderMotion, setRenderMotion] = useState({ distance: 0, facing: 1 as -1 | 1 });
-
-  metricsRef.current = size;
-
-  const renderWorldWidth = worldWidthFor(size.width);
-  const renderPosition = renderWorldWidth * START_FRACTION + renderMotion.distance;
-  const renderCameraX = clamp(size.width * 0.18 - renderPosition, size.width - renderWorldWidth, 0);
-  const renderFootY = terrainYAt(renderPosition, renderWorldWidth, size.height);
-  const renderTangent = Math.atan(terrainSlopeAt(renderPosition, renderWorldWidth, size.height)) * (180 / Math.PI);
-  const kidHeight = size.width >= 640 ? 204 : 178;
-  const maxDistance = renderWorldWidth * (END_FRACTION - START_FRACTION);
-  const routeStart = renderWorldWidth * START_FRACTION;
-  const routeEnd = renderWorldWidth * END_FRACTION;
-  const activePost = postLayout.findIndex(({ x }) =>
-    Math.abs(renderPosition - renderWorldWidth * x) < renderWorldWidth * 0.075,
-  );
-  const arrived = renderMotion.distance >= maxDistance - renderWorldWidth * 0.035;
-  const worldTransform = `translate3d(${renderCameraX.toFixed(2)}px, 0, 0)`;
-  const kidTransform = `translate3d(${(renderPosition + renderCameraX - 76).toFixed(2)}px, ${(renderFootY - kidHeight * 0.94).toFixed(2)}px, 0) rotate(${(renderTangent * 0.58).toFixed(2)}deg) scaleX(${renderMotion.facing})`;
+  const [walker, setWalker] = useState<Walker>({ progress: 0, facing: 1, frame: "idle" });
+  const kid = pointOnRoute(walker.progress);
+  const arrived = walker.progress > 0.93;
 
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
+    const viewport = viewportRef.current;
+    if (!viewport) return;
     const measure = () => {
-      const rect = section.getBoundingClientRect();
-      const next = { width: Math.round(rect.width), height: Math.round(rect.height) };
-      setSize((current) =>
-        current.width === next.width && current.height === next.height ? current : next,
-      );
+      const rect = viewport.getBoundingClientRect();
+      setScale(Math.min(rect.width / SCENE_WIDTH, rect.height / SCENE_HEIGHT));
     };
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
     measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -452,282 +293,185 @@ export default function GroundControl() {
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
-
+    let frameId = 0;
     let visible = true;
-    let rafId = 0;
-    let lastTime = performance.now();
+    let previous = performance.now();
 
     const paint = () => {
-      const { width, height } = metricsRef.current;
-      if (!width || !height) return;
       const motion = motionRef.current;
-      const rendered = renderedMotionRef.current;
-      if (Math.abs(rendered.distance - motion.distance) >= 0.25 || rendered.facing !== motion.facing) {
-        const next = { distance: motion.distance, facing: motion.facing };
-        renderedMotionRef.current = next;
-        setRenderMotion(next);
-      }
-
       const speed = Math.abs(motion.velocity);
-      const nextFrame: MoonwalkerFrame =
-        speed < 8
-          ? "idle"
-          : (["step-left", "passing", "step-right", "passing"] as MoonwalkerFrame[])[
-              Math.floor(motion.distance / 17) % 4
-            ];
-      if (nextFrame !== frameRef.current) {
-        frameRef.current = nextFrame;
-        setFrame(nextFrame);
-      }
+      const frame: MoonwalkerFrame = speed < 0.008
+        ? "idle"
+        : (["step-left", "passing", "step-right", "passing"] as MoonwalkerFrame[])[Math.floor(motion.progress / 0.028) % 4];
+      setWalker({ progress: motion.progress, facing: motion.facing, frame });
     };
-
     const tick = (now: number) => {
       if (!visible) {
-        rafId = 0;
+        frameId = 0;
         return;
       }
-      rafId = requestAnimationFrame(tick);
-      const delta = Math.min((now - lastTime) / 1000, 0.045);
-      lastTime = now;
-      if (reducedRef.current) {
-        motionRef.current.velocity = 0;
-        paint();
-        return;
-      }
-
+      frameId = requestAnimationFrame(tick);
+      const delta = Math.min((now - previous) / 1000, 0.045);
+      previous = now;
       const input = Array.from(inputRef.current).reduce((sum, direction) => sum + direction, 0);
-      const targetVelocity = clamp(input, -1, 1) * MAX_SPEED;
-      const response = input === 0 ? STOP_RESPONSE : MOVE_RESPONSE;
+      const target = reducedRef.current ? 0 : clamp(input, -1, 1) * MAX_VELOCITY;
+      const response = input === 0 ? BRAKING : ACCELERATION;
       const motion = motionRef.current;
-      motion.velocity += (targetVelocity - motion.velocity) * Math.min(1, response * delta);
-      if (Math.abs(motion.velocity) < 0.75 && input === 0) motion.velocity = 0;
-
-      const { width } = metricsRef.current;
-      const worldWidth = worldWidthFor(width);
-      const maxDistance = worldWidth * (END_FRACTION - START_FRACTION);
-      motion.distance = clamp(motion.distance + motion.velocity * delta, 0, maxDistance);
-      if ((motion.distance === 0 && motion.velocity < 0) || (motion.distance === maxDistance && motion.velocity > 0)) {
-        motion.velocity = 0;
-      }
-      if (Math.abs(motion.velocity) > 1) motion.facing = motion.velocity < 0 ? -1 : 1;
+      motion.velocity += (target - motion.velocity) * Math.min(1, response * delta);
+      if (Math.abs(motion.velocity) < 0.001 && input === 0) motion.velocity = 0;
+      motion.progress = clamp(motion.progress + motion.velocity * delta, 0, 1);
+      if ((motion.progress === 0 && motion.velocity < 0) || (motion.progress === 1 && motion.velocity > 0)) motion.velocity = 0;
+      if (Math.abs(motion.velocity) > 0.004) motion.facing = motion.velocity < 0 ? -1 : 1;
       paint();
     };
-
-    const startLoop = () => {
-      if (!rafId) {
-        lastTime = performance.now();
-        rafId = requestAnimationFrame(tick);
+    const start = () => {
+      if (!frameId) {
+        previous = performance.now();
+        frameId = requestAnimationFrame(tick);
       }
     };
-    const stopLoop = () => {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-    };
-
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible) startLoop();
-      else stopLoop();
-    }, { threshold: 0.18 });
-    observer.observe(section);
-
-    const keyDirection = (key: string): -1 | 1 | null => {
+      if (visible) start();
+      else cancelAnimationFrame(frameId);
+    }, { threshold: 0.16 });
+    const directionFor = (key: string): Direction | null => {
       if (key === "ArrowLeft" || key.toLowerCase() === "a") return -1;
       if (key === "ArrowRight" || key.toLowerCase() === "d") return 1;
       return null;
     };
-    const onKeyDown = (event: KeyboardEvent) => {
-      const direction = keyDirection(event.key);
+    const keyDown = (event: KeyboardEvent) => {
+      const direction = directionFor(event.key);
       const rect = section.getBoundingClientRect();
-      const sectionIsVisible = rect.bottom > window.innerHeight * 0.18 && rect.top < window.innerHeight * 0.82;
-      if (direction === null || !sectionIsVisible || reducedRef.current) return;
+      const inView = rect.top < window.innerHeight * 0.82 && rect.bottom > window.innerHeight * 0.18;
+      const target = event.target as HTMLElement | null;
+      if (!direction || !inView || reducedRef.current || target?.matches("input, textarea, select")) return;
       event.preventDefault();
       inputRef.current.add(direction);
     };
-    const onKeyUp = (event: KeyboardEvent) => {
-      const direction = keyDirection(event.key);
-      if (direction === null) return;
-      inputRef.current.delete(direction);
+    const keyUp = (event: KeyboardEvent) => {
+      const direction = directionFor(event.key);
+      if (direction) inputRef.current.delete(direction);
     };
-    const clearInput = () => inputRef.current.clear();
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
-    window.addEventListener("blur", clearInput);
+    const clear = () => inputRef.current.clear();
+
+    observer.observe(section);
+    window.addEventListener("keydown", keyDown);
+    window.addEventListener("keyup", keyUp);
+    window.addEventListener("blur", clear);
     paint();
-    startLoop();
-
+    start();
     return () => {
-      stopLoop();
+      cancelAnimationFrame(frameId);
       observer.disconnect();
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
-      window.removeEventListener("blur", clearInput);
+      window.removeEventListener("keydown", keyDown);
+      window.removeEventListener("keyup", keyUp);
+      window.removeEventListener("blur", clear);
     };
-  }, [size]);
+  }, []);
 
-  const holdDirection = (direction: -1 | 1, pressed: boolean) => {
+  const press = useCallback((direction: Direction) => {
+    if (!reducedRef.current) inputRef.current.add(direction);
+  }, []);
+  const release = useCallback((direction: Direction) => inputRef.current.delete(direction), []);
+  const nudge = useCallback((direction: Direction) => {
     if (reducedRef.current) return;
-    if (pressed) inputRef.current.add(direction);
-    else inputRef.current.delete(direction);
-  };
-
-  const nudge = (direction: -1 | 1) => {
-    if (reducedRef.current) return;
-    const width = metricsRef.current.width;
-    const maxDistance = worldWidthFor(width) * (END_FRACTION - START_FRACTION);
     const motion = motionRef.current;
-    motion.distance = clamp(motion.distance + direction * 56, 0, maxDistance);
-    motion.velocity = direction * 112;
+    motion.progress = clamp(motion.progress + direction * 0.045, 0, 1);
+    motion.velocity = direction * 0.1;
     motion.facing = direction;
-    const next = { distance: motion.distance, facing: motion.facing };
-    renderedMotionRef.current = next;
-    setRenderMotion(next);
-  };
-
-  const buttonProps = (direction: -1 | 1) => ({
-    type: "button" as const,
-    disabled: reduced,
-    onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
-      event.currentTarget.setPointerCapture(event.pointerId);
-      holdDirection(direction, true);
-      nudge(direction);
-    },
-    onPointerUp: () => holdDirection(direction, false),
-    onPointerCancel: () => holdDirection(direction, false),
-    onPointerLeave: () => holdDirection(direction, false),
-    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
-      // Pointer presses already nudge on down; detail 0 is keyboard activation.
-      if (event.detail === 0) nudge(direction);
-    },
-  });
+    setWalker({ progress: motion.progress, facing: direction, frame: "passing" });
+  }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      id="process"
-      data-snap-start
-      tabIndex={0}
-      aria-labelledby="ground-control-title"
-      className="relative min-h-svh overflow-hidden border-t border-accent/15 bg-[#040309] outline-none max-md:min-h-[1240px]"
-    >
-      {/* Retains the existing nav target while contact is added at the finish flag. */}
-      <span id="contact" className="absolute top-0" aria-hidden="true" />
+    <section ref={sectionRef} id="process" data-snap-start tabIndex={0} aria-labelledby="ground-control-title" className="relative min-h-svh overflow-hidden border-t border-accent/15 bg-[#040309] outline-none max-md:min-h-[1240px]">
+      <span id="contact" className="absolute top-0" aria-hidden />
       <GroundStars />
-      <div className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_78%_60%_at_52%_48%,transparent_30%,rgba(2,1,8,0.42)_80%,rgba(0,0,3,0.82)_100%)]" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_90%_74%_at_50%_48%,transparent_28%,rgba(2,1,8,0.36)_78%,rgba(0,0,3,0.85)_100%)]" aria-hidden />
 
-      <div className="absolute inset-0 z-[2] overflow-hidden max-md:inset-x-0 max-md:bottom-auto max-md:top-0 max-md:h-[100svh]">
-        <div
-          className="gc-world absolute inset-y-0 left-0 will-change-transform"
-          style={{ transform: worldTransform, width: renderWorldWidth }}
-        >
-          <MoonTerrain size={size} />
-          <svg
-            className="pointer-events-none absolute inset-0 h-full overflow-visible"
-            width={renderWorldWidth}
-            height={size.height}
-            viewBox={`0 0 ${renderWorldWidth} ${size.height}`}
-            aria-hidden
-          >
-            <path
-              d={walkingPath(routeStart, routeEnd, renderWorldWidth, size.height)}
-              fill="none"
-              stroke="rgba(187, 154, 255, 0.74)"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-              strokeDasharray="8 17"
-            />
-            {renderMotion.distance > 8 && (
-              <path
-                d={walkingPath(routeStart, routeEnd, renderWorldWidth, size.height, renderPosition)}
-                fill="none"
-                stroke="rgba(228, 211, 255, 0.74)"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                strokeDasharray="3 17"
-              />
-            )}
+      <div ref={viewportRef} className="absolute inset-0 z-[2] overflow-hidden max-md:h-[100svh] max-md:bottom-auto">
+        <div className="gc-stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
+          <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox={`0 0 ${SCENE_WIDTH} ${SCENE_HEIGHT}`} aria-hidden>
+            <defs>
+              <linearGradient id="gc-moon-face" x1="8%" y1="14%" x2="76%" y2="100%">
+                <stop offset="0" stopColor="#9b73ff" />
+                <stop offset="0.3" stopColor="#5731af" />
+                <stop offset="0.72" stopColor="#241059" />
+                <stop offset="1" stopColor="#100727" />
+              </linearGradient>
+              <linearGradient id="gc-rim" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#d4c3ff" stopOpacity="0.9" />
+                <stop offset="0.36" stopColor="#a879ff" stopOpacity="0.76" />
+                <stop offset="1" stopColor="#5f34c6" stopOpacity="0.18" />
+              </linearGradient>
+              <radialGradient id="gc-planet" cx="32%" cy="26%" r="74%">
+                <stop offset="0" stopColor="#aa8aff" stopOpacity="0.48" />
+                <stop offset="0.52" stopColor="#32166f" stopOpacity="0.42" />
+                <stop offset="1" stopColor="#05030f" stopOpacity="0.92" />
+              </radialGradient>
+              <filter id="gc-soft-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" /></filter>
+              <clipPath id="gc-moon-clip"><path d="M -55 637 C 73 566, 204 564, 372 520 C 526 480, 657 533, 792 497 C 933 460, 1020 531, 1140 476 C 1272 416, 1381 458, 1655 486 L 1655 945 L -55 945 Z" /></clipPath>
+            </defs>
+            <circle cx="1288" cy="213" r="96" fill="url(#gc-planet)" opacity="0.88" />
+            <circle cx="1255" cy="188" r="67" fill="rgba(163,128,255,0.12)" filter="url(#gc-soft-glow)" />
+            <path d="M -50 610 C 115 542, 226 562, 376 493 C 508 433, 671 501, 802 438 C 922 381, 1014 488, 1160 420 C 1284 362, 1432 430, 1650 360 L 1650 650 L -50 650 Z" fill="#0a0620" opacity="0.88" />
+            <path d="M -50 630 C 112 565, 220 579, 377 515 C 526 455, 664 535, 796 486 C 925 437, 1019 532, 1146 468 C 1278 402, 1415 470, 1650 425 L 1650 674 L -50 674 Z" fill="#17103d" opacity="0.96" />
+            <path d="M -55 637 C 73 566, 204 564, 372 520 C 526 480, 657 533, 792 497 C 933 460, 1020 531, 1140 476 C 1272 416, 1381 458, 1655 486 L 1655 945 L -55 945 Z" fill="url(#gc-moon-face)" />
+            <g clipPath="url(#gc-moon-clip)">
+              <ellipse cx="235" cy="790" rx="242" ry="145" fill="rgba(192,159,255,0.12)" />
+              <ellipse cx="943" cy="782" rx="465" ry="224" fill="rgba(12,4,48,0.42)" />
+              <ellipse cx="1472" cy="638" rx="330" ry="215" fill="rgba(142,94,255,0.09)" />
+              {[[170,716,35,10],[365,607,23,8],[470,811,52,17],[684,607,27,9],[870,758,56,16],[1190,700,35,10],[1345,577,28,8],[1484,717,56,17]].map(([cx, cy, rx, ry]) => (
+                <g key={`${cx}-${cy}`}>
+                  <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="rgba(17,6,57,0.56)" />
+                  <ellipse cx={cx - rx * 0.1} cy={cy - ry * 0.27} rx={rx * 0.72} ry={ry * 0.58} fill="rgba(54,26,119,0.53)" />
+                </g>
+              ))}
+              <path d="M 110 790 L 126 759 L 139 782 L 156 745 L 173 794 M 1247 651 L 1263 622 L 1275 646 L 1295 610 L 1313 655" fill="none" stroke="rgba(23,8,67,0.9)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+            <path d="M -55 637 C 73 566, 204 564, 372 520 C 526 480, 657 533, 792 497 C 933 460, 1020 531, 1140 476 C 1272 416, 1381 458, 1655 486" fill="none" stroke="url(#gc-rim)" strokeWidth="4" />
+            <path d={routeD} fill="none" stroke="rgba(213,192,255,0.4)" strokeWidth="4" strokeLinecap="round" strokeDasharray="8 18" />
+            {walker.progress > 0.015 && <path d={routeTrail(walker.progress)} fill="none" stroke="rgba(250,244,255,0.82)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="2 17" />}
           </svg>
-          <div className="max-md:hidden">
-            {postLayout.map((post, index) => {
-            const x = renderWorldWidth * post.x;
-            return (
-              <ProcessPost
-                key={howIWork[index].title}
-                index={index}
-                x={x}
-                terrainY={terrainYAt(x, renderWorldWidth, size.height)}
-                cardSide={post.card}
-                active={activePost === index}
-              />
-            );
-            })}
-            <ContactFinish
-              x={routeEnd}
-              terrainY={terrainYAt(routeEnd, renderWorldWidth, size.height)}
-              arrived={arrived}
-            />
+
+          <div className="gc-desktop-info">
+            {posts.map((post, index) => <ProcessPost key={howIWork[index].title} index={index} active={Math.abs(walker.progress - post.progress) < 0.075} />)}
+            <ContactFinish arrived={arrived} />
+          </div>
+          <div
+            className="gc-kid"
+            data-progress={walker.progress.toFixed(3)}
+            data-frame={walker.frame}
+            style={{ left: kid.x, top: kid.y, transform: `translate(-50%, -91%) rotate(${kid.rotation * 0.45}deg) scaleX(${walker.facing})` }}
+          >
+            <MoonwalkerKid frame={walker.frame} className="h-full w-full" label="Astronaut kid walking on the moon" />
           </div>
         </div>
       </div>
 
-      <div className="gc-kid pointer-events-none absolute left-0 top-0 z-10 h-[178px] w-[152px] origin-center will-change-transform sm:h-[204px] sm:w-[172px]" style={{ transform: kidTransform }}>
-        <MoonwalkerKid frame={frame} className="h-full w-full" label="Astronaut kid walking on the moon" />
+      <div className="pointer-events-none absolute left-6 top-28 z-20 max-w-xl sm:left-10 sm:top-32 lg:left-14 lg:top-36">
+        <p className="mb-4 flex items-center gap-3 text-xs font-semibold tracking-[0.28em] text-accent sm:text-sm"><span className="h-px w-8 bg-accent" />GROUND CONTROL</p>
+        <h2 id="ground-control-title" className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-[-0.055em] text-foreground sm:text-5xl lg:text-6xl">Let&apos;s build yours.</h2>
+        <p className="mt-4 max-w-md text-base leading-7 text-muted sm:text-lg">From first step to launch — I&apos;m with you.</p>
       </div>
 
-      <div className="pointer-events-none absolute right-[18%] top-[15%] z-[3] h-28 w-28 rounded-full border border-accent/50 bg-[radial-gradient(circle_at_32%_28%,rgba(145,112,255,0.2),rgba(19,11,50,0.2)_57%,rgba(4,2,13,0.85)_72%)] shadow-[0_0_35px_rgba(110,78,255,0.2)] max-md:right-8 max-md:top-16 max-md:h-20 max-md:w-20" aria-hidden />
-
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 px-6 pt-28 sm:px-10 sm:pt-32 lg:px-14 lg:pt-36">
-        <div className="max-w-xl">
-          <p className="mb-4 flex items-center gap-3 text-xs font-semibold tracking-[0.28em] text-accent sm:text-sm">
-            <span className="h-px w-8 bg-accent" />
-            GROUND CONTROL
-          </p>
-          <h2 id="ground-control-title" className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-[-0.055em] text-foreground sm:text-5xl lg:text-6xl">
-            Let&apos;s build yours.
-          </h2>
-          <p className="mt-4 max-w-md text-base leading-7 text-muted sm:text-lg">
-            From first step to launch — I&apos;m with you.
-          </p>
-        </div>
-      </div>
-
-      <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 sm:bottom-8 max-md:bottom-auto max-md:top-[calc(100svh-4.75rem)]" aria-label="Moon walk controls">
-        <button {...buttonProps(-1)} className="gc-walk-button" aria-label="Walk left">
-          <span aria-hidden>‹</span>
-        </button>
-        <p className="select-none whitespace-nowrap text-xs font-medium tracking-wide text-muted sm:text-sm">
-          {reduced ? "motion reduced" : "← → to explore"}
-        </p>
-        <button {...buttonProps(1)} className="gc-walk-button" aria-label="Walk right">
-          <span aria-hidden>›</span>
-        </button>
+      <div className="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 sm:bottom-8 max-md:bottom-auto max-md:top-[calc(100svh-4.75rem)]" aria-label="Moon walk controls">
+        <button type="button" disabled={reduced} className="gc-walk-button" aria-label="Walk left" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); press(-1); }} onPointerUp={() => release(-1)} onPointerCancel={() => release(-1)} onPointerLeave={() => release(-1)} onClick={() => nudge(-1)}><span aria-hidden>‹</span></button>
+        <p className="select-none whitespace-nowrap text-xs font-medium tracking-wide text-muted sm:text-sm">{reduced ? "motion reduced" : "← → to explore"}</p>
+        <button type="button" disabled={reduced} className="gc-walk-button" aria-label="Walk right" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); press(1); }} onPointerUp={() => release(1)} onPointerCancel={() => release(1)} onPointerLeave={() => release(1)} onClick={() => nudge(1)}><span aria-hidden>›</span></button>
       </div>
 
       <div className="relative z-30 mx-5 hidden pt-[100svh] pb-12 max-md:block">
         <div className="rounded-2xl border border-accent/20 bg-background/75 p-5 backdrop-blur-md">
           <p className="text-xs font-semibold tracking-[0.24em] text-accent">HOW I WORK</p>
-          <div className="mt-4 space-y-3">
-            {howIWork.map((point, index) => (
-              <article key={point.title} className="rounded-xl border border-accent/20 bg-surface/85 p-4">
-                <p className="text-sm font-semibold text-foreground">
-                  <span className="mr-1.5 text-accent">{String(index + 1).padStart(2, "0")} ·</span>
-                  {point.title}
-                </p>
-                <p className="mt-1.5 text-sm leading-5 text-muted">{point.detail}</p>
-              </article>
-            ))}
-          </div>
+          <div className="mt-4 space-y-3">{howIWork.map((point, index) => <article key={point.title} className="rounded-xl border border-accent/20 bg-surface/85 p-4"><p className="text-sm font-semibold text-foreground"><span className="mr-1.5 text-accent">{String(index + 1).padStart(2, "0")} ·</span>{point.title}</p><p className="mt-1.5 text-sm leading-5 text-muted">{point.detail}</p></article>)}</div>
         </div>
-        <div id="contact-mobile" className="mt-4 rounded-2xl border border-accent/35 bg-surface/90 p-5 backdrop-blur-md">
-          <p className="text-xs font-semibold tracking-[0.24em] text-accent">CONTACT</p>
-          <h3 className="mt-2 text-lg font-semibold text-foreground">Let&apos;s build something great.</h3>
-          <a href={`mailto:${identity.email}`} className="gc-contact-link mt-3">
-            <span aria-hidden>✉</span>
-            {identity.email}
-          </a>
-          <a href="#contact" className="gc-contact-link"><span aria-hidden>in</span>{identity.linkedin}</a>
-          <a href="#contact" className="gc-contact-link"><span aria-hidden>◖</span>{identity.github}</a>
-          <a href="#contact" className="gc-contact-link"><span aria-hidden>□</span>{identity.calendar}</a>
+        <div className="mt-4 rounded-2xl border border-accent/35 bg-surface/90 p-5 backdrop-blur-md">
+          <p className="text-xs font-semibold tracking-[0.24em] text-accent">CONTACT</p><h3 className="mt-2 text-lg font-semibold text-foreground">Let&apos;s build something great.</h3>
+          <a href={`mailto:${identity.email}`} className="gc-contact-link mt-3"><span aria-hidden>✦</span>{identity.email}</a>
+          <a href="#contact" className="gc-contact-link"><span aria-hidden>in</span><span className="placeholder">{identity.linkedin}</span></a>
+          <a href="#contact" className="gc-contact-link"><span aria-hidden>◒</span><span className="placeholder">{identity.github}</span></a>
+          <a href="#contact" className="gc-contact-link"><span aria-hidden>□</span><span className="placeholder">{identity.calendar}</span></a>
         </div>
       </div>
     </section>
