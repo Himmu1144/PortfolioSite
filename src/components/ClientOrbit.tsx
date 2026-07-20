@@ -581,7 +581,7 @@ export default function ClientOrbit() {
       // so the view appears to focus in on it. Returns to 1 (identity) on leave.
       const hv = hoverRef.current;
       const focusing = hv !== null && NODES[hv]?.clientIndex !== undefined;
-      cam.focus += ((focusing ? 1.13 : 1) - cam.focus) * 0.1;
+      cam.focus += ((focusing ? 1.05 : 1) - cam.focus) * 0.1;
       if (focusing && pointsRef.current[hv]) {
         cam.fx += (pointsRef.current[hv].x - cam.fx) * 0.18;
         cam.fy += (pointsRef.current[hv].y - cam.fy) * 0.18;
