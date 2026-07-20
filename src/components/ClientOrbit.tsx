@@ -497,6 +497,15 @@ export default function ClientOrbit() {
   const hoverRef = useRef<number | null>(null);
   const [activeCard, setActiveCard] = useState<ActiveCard | null>(null);
   const [dragging, setDragging] = useState(false);
+  // Mobile shows the whole system (meet) instead of a cropped slice.
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   // Live camera: current values ease toward the *_t targets each frame.
   const camRef = useRef({
@@ -660,7 +669,7 @@ export default function ClientOrbit() {
         <p className="mt-3 text-base text-muted md:text-lg">Real businesses running on things I built.</p>
       </div>
 
-      <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Client systems orbiting a violet sun" onClick={hideClient}>
+      <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio={isMobile ? "xMidYMid meet" : "xMidYMid slice"} role="img" aria-label="Client systems orbiting a violet sun" onClick={hideClient}>
         <defs>
           <filter id="client-noise" x="-15%" y="-15%" width="130%" height="130%">
             <feTurbulence type="fractalNoise" baseFrequency="0.86" numOctaves="3" seed="23" />
