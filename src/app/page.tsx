@@ -4,6 +4,7 @@ import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import WorkShowcase from "@/components/WorkShowcase";
 import OffersJourney from "@/components/OffersJourney";
+import ClientOrbit from "@/components/ClientOrbit";
 
 /**
  * Step 0: section shells only — each becomes a real component in Steps 1–4.
@@ -46,8 +47,9 @@ export default function Home() {
 
       {/* Everything after the hero rides OVER it as it shrinks and blurs away */}
       <div className="relative z-10 bg-background">
-        <WorkShowcase />
+      <WorkShowcase />
       <OffersJourney />
+      <ClientOrbit />
       <Shell id="process" step="Step 4" title="How I work" />
       <Shell id="contact" step="Step 4" title="Contact" />
 

@@ -272,6 +272,72 @@ body {
   }
 }
 
+/* Client-orbit texture-study: barely perceptible mineral drift, reduced-motion safe. */
+.client-study-surface {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: client-study-surface 52s linear infinite;
+}
+@keyframes client-study-surface {
+  to {
+    transform: translateX(-18px);
+  }
+}
+
+/* ---------- Client orbit ---------- */
+.client-orbit-sun {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: client-orbit-sun-breathe 7s ease-in-out infinite;
+}
+@keyframes client-orbit-sun-breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 12px rgba(255, 128, 20, 0.46));
+    transform: scale(0.98);
+  }
+  50% {
+    filter: drop-shadow(0 0 28px rgba(255, 149, 31, 0.76));
+    transform: scale(1.045);
+  }
+}
+
+.client-orbit-flames {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: client-orbit-flames 4.8s ease-in-out infinite alternate;
+}
+@keyframes client-orbit-flames {
+  from {
+    opacity: 0.64;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.client-orbit-surface {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: client-orbit-surface 48s linear infinite;
+}
+@keyframes client-orbit-surface {
+  to {
+    transform: translateX(-22px);
+  }
+}
+
+.client-orbit-moon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: client-orbit-moon 18s linear infinite;
+}
+@keyframes client-orbit-moon {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Meteor debris: JS drives drift + cursor repel; CSS only tumbles them */
 .debris-spin {
   transform-box: fill-box;
@@ -304,6 +370,11 @@ body {
   .rocket-flame,
   .planet-aurora,
   .surface-roll,
+  .client-study-surface,
+  .client-orbit-sun,
+  .client-orbit-flames,
+  .client-orbit-surface,
+  .client-orbit-moon,
   .debris-spin {
     animation: none;
   }

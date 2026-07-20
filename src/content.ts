@@ -317,6 +317,55 @@ export const workCategories: WorkCategory[] = [
   },
 ];
 
+/** Placeholder-only client data for the systems-in-orbit section. Replace each
+ * bracketed value only after the corresponding client has approved its use. */
+export type OrbitClient = {
+  name: string;
+  logo?: string;
+  color: string;
+  built: string;
+  outcome?: string;
+  workId?: string;
+};
+
+export const orbitClients: OrbitClient[] = [
+  {
+    name: "[CLIENT-1]",
+    color: "#7C5CFF",
+    built: "[CLIENT-1-SYSTEM]",
+  },
+  {
+    name: "[CLIENT-2]",
+    color: "#7C5CFF",
+    built: "[CLIENT-2-SYSTEM]",
+  },
+  {
+    name: "[CLIENT-3]",
+    color: "#7C5CFF",
+    built: "[CLIENT-3-SYSTEM]",
+  },
+  {
+    name: "[CLIENT-4]",
+    color: "#7C5CFF",
+    built: "[CLIENT-4-SYSTEM]",
+  },
+  {
+    name: "[CLIENT-5]",
+    color: "#7C5CFF",
+    built: "[CLIENT-5-SYSTEM]",
+  },
+  {
+    name: "[CLIENT-6]",
+    color: "#7C5CFF",
+    built: "[CLIENT-6-SYSTEM]",
+  },
+  {
+    name: "[CLIENT-7]",
+    color: "#7C5CFF",
+    built: "[CLIENT-7-SYSTEM]",
+  },
+];
+
 export type WorkProject = {
   id: string;
   name: string;
