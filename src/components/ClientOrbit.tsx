@@ -312,20 +312,9 @@ function Planet({
 function OrbitSun() {
   return (
     <g className="client-orbit-sun" aria-label="Purple solar flare">
-      <circle cx={CX} cy={CY} r="196" fill="url(#client-sun-halo)" />
+      <circle cx={CX} cy={CY} r="150" fill="url(#client-sun-halo)" />
       <g transform={`translate(${CX} ${CY})`}>
-        {/* Short corona tongues read as solar fire, not flower petals. */}
-        <g className="client-orbit-flames" filter="url(#client-sun-fire)">
-          <path d="M-76 -82 Q-112 -116 -97 -153" fill="none" stroke="url(#client-sun-flame-outer)" strokeWidth="15" strokeLinecap="round" />
-          <path d="M-10 -108 Q-21 -148 9 -173" fill="none" stroke="url(#client-sun-flame-outer)" strokeWidth="17" strokeLinecap="round" />
-          <path d="M79 -77 Q118 -104 144 -80" fill="none" stroke="url(#client-sun-flame-outer)" strokeWidth="14" strokeLinecap="round" />
-          <path d="M111 13 Q150 30 159 67" fill="none" stroke="url(#client-sun-flame-outer)" strokeWidth="14" strokeLinecap="round" />
-          <path d="M72 88 Q93 126 63 150" fill="none" stroke="url(#client-sun-flame-outer)" strokeWidth="13" strokeLinecap="round" />
-          <path d="M-44 103 Q-71 142 -109 128" fill="none" stroke="url(#client-sun-flame-outer)" strokeWidth="16" strokeLinecap="round" />
-          <path d="M-108 25 Q-151 21 -159 -16" fill="none" stroke="url(#client-sun-flame-outer)" strokeWidth="14" strokeLinecap="round" />
-        </g>
-
-        <g className="client-orbit-sun-shell">
+        <g className="client-orbit-sun-shell" transform="scale(0.82)">
           <circle r="111" fill="url(#client-sun-base)" />
           <g clipPath="url(#client-sun-clip)">
             <rect x="-116" y="-116" width="232" height="232" filter="url(#client-sun-plasma)" opacity="0.48" />
@@ -453,12 +442,6 @@ export default function ClientOrbit() {
             <feColorMatrix type="matrix" values="0.7 0 0 0 0.2 0 0.32 0 0 0.07 0 0 0.55 0 0.13 0 0 0 0.45 0" />
           </filter>
           <filter id="client-sun-soft-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" /></filter>
-          <filter id="client-sun-fire" x="-38%" y="-38%" width="176%" height="176%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.014 0.032" numOctaves="3" seed="42" result="fire-noise">
-              <animate attributeName="baseFrequency" dur="5.6s" values="0.014 0.032;0.026 0.047;0.014 0.032" repeatCount="indefinite" />
-            </feTurbulence>
-            <feDisplacementMap in="SourceGraphic" in2="fire-noise" scale="15" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
           <filter id="client-sun-plasma" x="-12%" y="-12%" width="124%" height="124%">
             <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="4" seed="19" result="plasma-noise">
               <animate attributeName="baseFrequency" dur="8s" values="0.035;0.065;0.035" repeatCount="indefinite" />
@@ -478,7 +461,6 @@ export default function ClientOrbit() {
           <radialGradient id="client-sun-base" cx="30%" cy="27%" r="77%"><stop offset="0%" stopColor="#fff4a2" /><stop offset="22%" stopColor="#ffd24d" /><stop offset="57%" stopColor="#f57f1f" /><stop offset="100%" stopColor="#b6370e" /></radialGradient>
           <radialGradient id="client-sun-limb" cx="35%" cy="28%" r="75%"><stop offset="54%" stopColor="rgba(0,0,0,0)" /><stop offset="78%" stopColor="rgba(128,30,3,0.18)" /><stop offset="100%" stopColor="rgba(65,10,2,0.8)" /></radialGradient>
           <linearGradient id="client-sun-rim" x1="11%" y1="12%" x2="89%" y2="87%"><stop offset="0%" stopColor="rgba(255,255,198,0.96)" /><stop offset="34%" stopColor="rgba(255,204,67,0.8)" /><stop offset="70%" stopColor="rgba(255,112,19,0.28)" /><stop offset="100%" stopColor="rgba(156,39,4,0.96)" /></linearGradient>
-          <linearGradient id="client-sun-flame-outer" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="rgba(255,255,201,0.95)" /><stop offset="30%" stopColor="rgba(255,197,48,0.86)" /><stop offset="68%" stopColor="rgba(255,104,16,0.56)" /><stop offset="100%" stopColor="rgba(255,74,8,0.05)" /></linearGradient>
           {NODES.map((node, index) => (
             <g key={index}>
               <radialGradient id={`client-body-${index}`} cx="31%" cy="24%" r="78%"><stop offset="0%" stopColor={node.color.light} /><stop offset="43%" stopColor={node.color.mid} /><stop offset="100%" stopColor={node.color.dark} /></radialGradient>

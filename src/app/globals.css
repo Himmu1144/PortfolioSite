@@ -302,20 +302,6 @@ body {
   }
 }
 
-.client-orbit-flames {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: client-orbit-flames 4.8s ease-in-out infinite alternate;
-}
-@keyframes client-orbit-flames {
-  from {
-    opacity: 0.64;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 .client-orbit-surface {
   transform-box: fill-box;
   transform-origin: center;
@@ -372,7 +358,6 @@ body {
   .surface-roll,
   .client-study-surface,
   .client-orbit-sun,
-  .client-orbit-flames,
   .client-orbit-surface,
   .client-orbit-moon,
   .debris-spin {
