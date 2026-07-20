@@ -668,10 +668,10 @@ body {
 .gc-contact-note {
   position: absolute;
   z-index: 16;
-  border: 1px solid rgba(174, 141, 255, 0.42);
+  border: 1px solid rgba(180, 148, 255, 0.55);
   border-radius: 18px;
-  background: linear-gradient(145deg, rgba(22, 15, 47, 0.93), rgba(8, 5, 20, 0.91));
-  box-shadow: 0 17px 42px rgba(0, 0, 0, 0.29), inset 0 1px rgba(255, 255, 255, 0.055);
+  background: linear-gradient(145deg, rgba(24, 16, 52, 0.94), rgba(9, 5, 22, 0.92));
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.32), 0 0 34px rgba(124, 92, 255, 0.2), inset 0 1px rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(15px);
 }
 .gc-note {
@@ -802,11 +802,11 @@ body {
   box-shadow: 0 0 16px rgba(166, 114, 255, 0.88);
 }
 .gc-contact-note {
-  left: 1232px;
-  top: 496px;
-  width: 290px;
-  min-height: 251px;
-  padding: 22px 23px 19px;
+  left: 1264px;
+  top: 486px;
+  width: 316px;
+  min-height: 262px;
+  padding: 24px 24px 20px;
   transition: border-color 300ms ease, box-shadow 300ms ease;
 }
 .gc-contact-note.is-arrived {
@@ -815,16 +815,16 @@ body {
 }
 .gc-contact-eyebrow {
   margin: 0;
-  color: #b98fff;
-  font-size: 10px;
+  color: #c2a0ff;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.19em;
 }
 .gc-contact-note h3 {
-  margin: 7px 0 15px;
+  margin: 8px 0 16px;
   color: #faf8ff;
-  font-size: 19px;
-  line-height: 1.16;
+  font-size: 22px;
+  line-height: 1.18;
   letter-spacing: -0.03em;
 }
 .gc-arrival-message {
@@ -835,19 +835,32 @@ body {
 }
 .gc-contact-link {
   display: flex;
-  min-height: 29px;
+  min-height: 38px;
   align-items: center;
-  gap: 9px;
+  gap: 11px;
   border-top: 1px solid rgba(188, 164, 240, 0.16);
-  padding: 7px 0 0;
-  color: #c5a7ff;
-  font-size: 12px;
+  padding: 9px 0 0;
+  color: #cdb2ff;
+  font-size: 14.5px;
   transition: color 180ms ease;
 }
 .gc-contact-link:first-of-type { border-top: 0; }
 .gc-contact-link:hover,
 .gc-contact-link:focus-visible { color: #fff; outline: none; }
 .gc-contact-link .placeholder { color: inherit; border-color: rgba(190, 165, 244, 0.34); }
+.gc-contact-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(180, 148, 255, 0.4);
+  border-radius: 7px;
+  background: rgba(30, 18, 60, 0.7);
+  color: #d6c4ff;
+  font-size: 12px;
+  font-weight: 700;
+}
 .gc-celebration {
   position: absolute;
   z-index: 4;
