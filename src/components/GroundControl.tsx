@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import MoonwalkerKid, { type MoonwalkerFrame } from "@/components/MoonwalkerKid";
 import { howIWork, identity } from "@/content";
 
@@ -11,7 +11,7 @@ const ACCELERATION = 7.4;
 const BRAKING = 10.5;
 
 type Direction = -1 | 1;
-type Walker = { progress: number; facing: Direction; frame: MoonwalkerFrame };
+type Walker = { progress: number; trailProgress: number; facing: Direction; frame: MoonwalkerFrame };
 type Point = { x: number; y: number };
 type Segment = { from: Point; c1: Point; c2: Point; to: Point; weight: number };
 
@@ -43,6 +43,17 @@ const posts = [
   { anchor: { x: 760, y: 482 }, progress: 0.52, card: { x: 788, y: 252, width: 276, tail: "bottom-left" } },
   { anchor: { x: 1042, y: 590 }, progress: 0.73, card: { x: 872, y: 660, width: 298, tail: "top-right" } },
 ] as const;
+
+const fireworkBursts = [
+  { left: "58%", top: "19%", tone: "is-lilac" },
+  { left: "76%", top: "14%", tone: "is-violet" },
+  { left: "87%", top: "27%", tone: "is-ice" },
+] as const;
+const fireworkSparks = Array.from({ length: 16 }, (_, index) => ({
+  angle: `${index * 22.5}deg`,
+  distance: `${46 + (index % 4) * 11}px`,
+  delay: `${(index % 5) * 24}ms`,
+}));
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -207,12 +218,12 @@ function GroundStars() {
   return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />;
 }
 
-function ProcessPost({ index, active }: { index: number; active: boolean }) {
+function ProcessPost({ index, active, visited }: { index: number; active: boolean; visited: boolean }) {
   const stop = posts[index];
   const content = howIWork[index];
   return (
     <>
-      <div className={`gc-post ${active ? "is-near" : ""}`} style={{ left: stop.anchor.x, top: stop.anchor.y }} aria-hidden>
+      <div className={`gc-post ${active ? "is-near" : ""} ${visited ? "is-visited" : ""}`} style={{ left: stop.anchor.x, top: stop.anchor.y }} aria-hidden>
         <span className="gc-post-glow" />
         <span className="gc-post-orb" />
         <span className="gc-post-number">{String(index + 1).padStart(2, "0")}</span>
@@ -220,7 +231,7 @@ function ProcessPost({ index, active }: { index: number; active: boolean }) {
         <span className="gc-post-base" />
       </div>
       <article
-        className={`gc-note ${active ? "is-near" : ""}`}
+        className={`gc-note ${active ? "is-near" : ""} ${visited ? "is-visited" : ""}`}
         style={{ left: stop.card.x, top: stop.card.y, width: stop.card.width }}
       >
         <span className={`gc-note-tail is-${stop.card.tail}`} aria-hidden />
@@ -243,8 +254,9 @@ function ContactFinish({ arrived }: { arrived: boolean }) {
       </div>
       <aside className={`gc-contact-note ${arrived ? "is-arrived" : ""}`} aria-label="Contact details">
         <span className="gc-note-tail is-top-right" aria-hidden />
-        <p className="gc-contact-eyebrow">MISSION COMPLETE</p>
+        <p className="gc-contact-eyebrow">{arrived ? "TRANSMISSION READY" : "GROUND CHANNEL"}</p>
         <h3>Let&apos;s build something great.</h3>
+        {arrived && <p className="gc-arrival-message">Signal received. Let&apos;s make it real.</p>}
         <a href={`mailto:${identity.email}`} className="gc-contact-link"><span aria-hidden>✦</span>{identity.email}</a>
         <a href="#contact" className="gc-contact-link"><span aria-hidden>in</span><span className="placeholder">{identity.linkedin}</span></a>
         <a href="#contact" className="gc-contact-link"><span aria-hidden>◒</span><span className="placeholder">{identity.github}</span></a>
@@ -254,17 +266,44 @@ function ContactFinish({ arrived }: { arrived: boolean }) {
   );
 }
 
+function GroundCelebration({ active }: { active: boolean }) {
+  return (
+    <div className={`gc-celebration ${active ? "is-live" : ""}`} aria-hidden>
+      {fireworkBursts.map((burst, burstIndex) => (
+        <div
+          key={burst.tone}
+          className={`gc-firework ${burst.tone}`}
+          style={{ left: burst.left, top: burst.top, "--burst-delay": `${burstIndex * 180}ms` } as CSSProperties}
+        >
+          {fireworkSparks.map((spark, sparkIndex) => (
+            <span
+              key={sparkIndex}
+              style={{
+                "--spark-angle": spark.angle,
+                "--spark-distance": spark.distance,
+                "--spark-delay": spark.delay,
+              } as CSSProperties}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function GroundControl() {
   const sectionRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef(new Set<Direction>());
   const reducedRef = useRef(false);
-  const motionRef = useRef({ progress: 0, velocity: 0, facing: 1 as Direction });
+  const motionRef = useRef({ progress: 0, trailProgress: 0, velocity: 0, facing: 1 as Direction });
+  const wakeLoopRef = useRef<() => void>(() => {});
   const [scale, setScale] = useState(0.8);
   const [reduced, setReduced] = useState(false);
-  const [walker, setWalker] = useState<Walker>({ progress: 0, facing: 1, frame: "idle" });
+  const [walker, setWalker] = useState<Walker>({ progress: 0, trailProgress: 0, facing: 1, frame: "idle" });
   const kid = pointOnRoute(walker.progress);
-  const arrived = walker.progress > 0.93;
+  const signalsFound = posts.filter((post) => walker.trailProgress >= post.progress - 0.018).length;
+  const arrived = walker.trailProgress > 0.93;
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -303,7 +342,8 @@ export default function GroundControl() {
       const frame: MoonwalkerFrame = speed < 0.008
         ? "idle"
         : (["step-left", "passing", "step-right", "passing"] as MoonwalkerFrame[])[Math.floor(motion.progress / 0.028) % 4];
-      setWalker({ progress: motion.progress, facing: motion.facing, frame });
+      motion.trailProgress = Math.max(motion.trailProgress, motion.progress);
+      setWalker({ progress: motion.progress, trailProgress: motion.trailProgress, facing: motion.facing, frame });
     };
     const tick = (now: number) => {
       if (!visible) {
@@ -324,16 +364,20 @@ export default function GroundControl() {
       if (Math.abs(motion.velocity) > 0.004) motion.facing = motion.velocity < 0 ? -1 : 1;
       paint();
     };
-    const start = () => {
-      if (!frameId) {
-        previous = performance.now();
-        frameId = requestAnimationFrame(tick);
-      }
+    const stop = () => {
+      if (frameId) cancelAnimationFrame(frameId);
+      frameId = 0;
     };
+    const start = () => {
+      if (!visible || frameId) return;
+      previous = performance.now();
+      frameId = requestAnimationFrame(tick);
+    };
+    wakeLoopRef.current = start;
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible) start();
-      else cancelAnimationFrame(frameId);
+      else stop();
     }, { threshold: 0.16 });
     const directionFor = (key: string): Direction | null => {
       if (key === "ArrowLeft" || key.toLowerCase() === "a") return -1;
@@ -348,6 +392,7 @@ export default function GroundControl() {
       if (!direction || !inView || reducedRef.current || target?.matches("input, textarea, select")) return;
       event.preventDefault();
       inputRef.current.add(direction);
+      start();
     };
     const keyUp = (event: KeyboardEvent) => {
       const direction = directionFor(event.key);
@@ -362,7 +407,8 @@ export default function GroundControl() {
     paint();
     start();
     return () => {
-      cancelAnimationFrame(frameId);
+      stop();
+      wakeLoopRef.current = () => {};
       observer.disconnect();
       window.removeEventListener("keydown", keyDown);
       window.removeEventListener("keyup", keyUp);
@@ -371,16 +417,20 @@ export default function GroundControl() {
   }, []);
 
   const press = useCallback((direction: Direction) => {
-    if (!reducedRef.current) inputRef.current.add(direction);
+    if (reducedRef.current) return;
+    inputRef.current.add(direction);
+    wakeLoopRef.current();
   }, []);
   const release = useCallback((direction: Direction) => inputRef.current.delete(direction), []);
   const nudge = useCallback((direction: Direction) => {
     if (reducedRef.current) return;
     const motion = motionRef.current;
     motion.progress = clamp(motion.progress + direction * 0.045, 0, 1);
+    motion.trailProgress = Math.max(motion.trailProgress, motion.progress);
     motion.velocity = direction * 0.1;
     motion.facing = direction;
-    setWalker({ progress: motion.progress, facing: direction, frame: "passing" });
+    setWalker({ progress: motion.progress, trailProgress: motion.trailProgress, facing: direction, frame: "passing" });
+    wakeLoopRef.current();
   }, []);
 
   return (
@@ -388,6 +438,7 @@ export default function GroundControl() {
       <span id="contact" className="absolute top-0" aria-hidden />
       <GroundStars />
       <div className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_90%_74%_at_50%_48%,transparent_28%,rgba(2,1,8,0.36)_78%,rgba(0,0,3,0.85)_100%)]" aria-hidden />
+      <GroundCelebration active={arrived} />
 
       <div ref={viewportRef} className="absolute inset-0 z-[2] overflow-hidden max-md:h-[100svh] max-md:bottom-auto">
         <div className="gc-stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
@@ -431,16 +482,17 @@ export default function GroundControl() {
             </g>
             <path d="M -55 637 C 73 566, 204 564, 372 520 C 526 480, 657 533, 792 497 C 933 460, 1020 531, 1140 476 C 1272 416, 1381 458, 1655 486" fill="none" stroke="url(#gc-rim)" strokeWidth="4" />
             <path d={routeD} fill="none" stroke="rgba(213,192,255,0.4)" strokeWidth="4" strokeLinecap="round" strokeDasharray="8 18" />
-            {walker.progress > 0.015 && <path d={routeTrail(walker.progress)} fill="none" stroke="rgba(250,244,255,0.82)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="2 17" />}
+            {walker.trailProgress > 0.015 && <path d={routeTrail(walker.trailProgress)} fill="none" stroke="rgba(250,244,255,0.82)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="2 17" />}
           </svg>
 
           <div className="gc-desktop-info">
-            {posts.map((post, index) => <ProcessPost key={howIWork[index].title} index={index} active={Math.abs(walker.progress - post.progress) < 0.075} />)}
+            {posts.map((post, index) => <ProcessPost key={howIWork[index].title} index={index} active={Math.abs(walker.progress - post.progress) < 0.075} visited={walker.trailProgress >= post.progress - 0.018} />)}
             <ContactFinish arrived={arrived} />
           </div>
           <div
             className="gc-kid"
             data-progress={walker.progress.toFixed(3)}
+            data-trail-progress={walker.trailProgress.toFixed(3)}
             data-frame={walker.frame}
             style={{ left: kid.x, top: kid.y, transform: `translate(-50%, -91%) rotate(${kid.rotation * 0.45}deg) scaleX(${walker.facing})` }}
           >
@@ -455,10 +507,25 @@ export default function GroundControl() {
         <p className="mt-4 max-w-md text-base leading-7 text-muted sm:text-lg">From first step to launch — I&apos;m with you.</p>
       </div>
 
-      <div className="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 sm:bottom-8 max-md:bottom-auto max-md:top-[calc(100svh-4.75rem)]" aria-label="Moon walk controls">
-        <button type="button" disabled={reduced} className="gc-walk-button" aria-label="Walk left" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); press(-1); }} onPointerUp={() => release(-1)} onPointerCancel={() => release(-1)} onPointerLeave={() => release(-1)} onClick={() => nudge(-1)}><span aria-hidden>‹</span></button>
-        <p className="select-none whitespace-nowrap text-xs font-medium tracking-wide text-muted sm:text-sm">{reduced ? "motion reduced" : "← → to explore"}</p>
-        <button type="button" disabled={reduced} className="gc-walk-button" aria-label="Walk right" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); press(1); }} onPointerUp={() => release(1)} onPointerCancel={() => release(1)} onPointerLeave={() => release(1)} onClick={() => nudge(1)}><span aria-hidden>›</span></button>
+      <div className={`gc-control-dock absolute bottom-6 left-7 z-30 max-md:bottom-auto max-md:left-1/2 max-md:top-[calc(100svh-5.25rem)] max-md:-translate-x-1/2 ${!reduced && walker.trailProgress < 0.001 ? "is-attention" : ""}`} aria-label="Moon walk controls">
+        <div className="gc-control-actions">
+          <div className="flex items-center gap-2">
+            <button type="button" disabled={reduced} className="gc-walk-button" aria-label="Walk left" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); press(-1); }} onPointerUp={() => release(-1)} onPointerCancel={() => release(-1)} onPointerLeave={() => release(-1)} onClick={() => nudge(-1)}><span aria-hidden>←</span></button>
+            <button type="button" disabled={reduced} className="gc-walk-button" aria-label="Walk right" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); press(1); }} onPointerUp={() => release(1)} onPointerCancel={() => release(1)} onPointerLeave={() => release(1)} onClick={() => nudge(1)}><span aria-hidden>→</span></button>
+          </div>
+          <span className="gc-control-caption">
+            <b>{reduced ? "STATIC MAP" : "WALK THE MOON"}</b>
+            {!reduced && <span className="gc-key-row" aria-hidden><i>←</i><i>→</i><em>or</em><i>A</i><i>D</i></span>}
+            <small>{reduced ? "ALL CARDS VISIBLE" : "MOVE TO UNLOCK CARDS"}</small>
+          </span>
+        </div>
+        <p className="sr-only" aria-live="polite">{signalsFound} of 4 signals found.</p>
+      </div>
+
+      <div className="gc-signal-panel absolute bottom-6 right-7 z-30 max-md:bottom-auto max-md:right-4 max-md:top-[calc(100svh-9.75rem)]" aria-label={`${signalsFound} of 4 signals found`}>
+        <span>SIGNALS</span>
+        <strong>{signalsFound}<i>/4</i></strong>
+        <span className="gc-signal-pips" aria-hidden>{posts.map((post) => <i key={post.progress} className={walker.trailProgress >= post.progress - 0.018 ? "is-found" : ""} />)}</span>
       </div>
 
       <div className="relative z-30 mx-5 hidden pt-[100svh] pb-12 max-md:block">
