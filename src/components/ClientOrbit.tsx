@@ -491,6 +491,7 @@ function ClientCard({ index, point }: { index: number; point: { x: number; y: nu
 export default function ClientOrbit() {
   const sectionRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<SVGGElement>(null);
+  const focusRef = useRef<SVGGElement>(null);
   const ringsRef = useRef<SVGGElement>(null);
   const nodeRefs = useRef<(SVGGElement | null)[]>([]);
   const pointsRef = useRef(NODES.map((node) => pointOnOrbit(node.radius, node.start)));
@@ -515,6 +516,10 @@ export default function ClientOrbit() {
     tiltT: BASE_TILT,
     squashT: BASE_SQUASH,
     zoomT: 1,
+    // Hover focus: the scene eases a zoom in, pivoting on the hovered planet.
+    focus: 1,
+    fx: CX,
+    fy: CY,
   });
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
   const dragRef = useRef<{ x: number; y: number; tilt: number; squash: number } | null>(null);
@@ -522,7 +527,7 @@ export default function ClientOrbit() {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const motionState = NODES.map((node) => ({ angle: node.start, velocity: 1, hoverScale: 1 }));
+    const motionState = NODES.map((node) => ({ angle: node.start, velocity: 1 }));
     let previous = performance.now();
     let frame = 0;
     let visible = true;
@@ -557,16 +562,12 @@ export default function ClientOrbit() {
       for (let i = 0; i < NODES.length; i++) {
         const node = NODES[i];
         const state = motionState[i];
-        const hovered = hoverRef.current === i;
-        const targetVelocity = hovered ? 0 : 1;
+        const targetVelocity = hoverRef.current === i ? 0 : 1;
         state.velocity += (targetVelocity - state.velocity) * Math.min(1, delta / 0.4);
         if (!reduced) state.angle += (delta / node.period) * 360 * state.velocity;
-        // Gentle zoom-in on hover, eases back out on leave.
-        const hoverTarget = hovered ? 1.12 : 1;
-        state.hoverScale += (hoverTarget - state.hoverScale) * Math.min(1, delta / 0.22);
         const point = pointOnOrbit(node.radius, state.angle, cam.squash, cam.tilt);
         pointsRef.current[i] = point;
-        const scale = (point.far ? 0.92 : 1) * state.hoverScale;
+        const scale = point.far ? 0.92 : 1;
         const element = nodeRefs.current[i];
         if (!element) continue;
         element.setAttribute(
@@ -575,6 +576,20 @@ export default function ClientOrbit() {
         );
         element.style.opacity = point.far ? "0.85" : "1";
       }
+
+      // Hover focus: ease a gentle scene zoom that pivots on the hovered planet,
+      // so the view appears to focus in on it. Returns to 1 (identity) on leave.
+      const hv = hoverRef.current;
+      const focusing = hv !== null && NODES[hv]?.clientIndex !== undefined;
+      cam.focus += ((focusing ? 1.13 : 1) - cam.focus) * 0.1;
+      if (focusing && pointsRef.current[hv]) {
+        cam.fx += (pointsRef.current[hv].x - cam.fx) * 0.18;
+        cam.fy += (pointsRef.current[hv].y - cam.fy) * 0.18;
+      }
+      focusRef.current?.setAttribute(
+        "transform",
+        `translate(${cam.fx.toFixed(2)} ${cam.fy.toFixed(2)}) scale(${cam.focus.toFixed(4)}) translate(${(-cam.fx).toFixed(2)} ${(-cam.fy).toFixed(2)})`,
+      );
     };
     frame = requestAnimationFrame(render);
     return () => {
@@ -731,6 +746,7 @@ export default function ClientOrbit() {
         {/* The whole system — zoom is applied here, tilt/squash on the rings
             and (mathematically) on every planet position. */}
         <g ref={sceneRef}>
+         <g ref={focusRef}>
           <g ref={ringsRef} aria-hidden>
             {/* One ring per planet radius, so each planet rides its own ring. */}
             {[300, 335, 380, 455, 500, 575, 650, 730].map((radius, index) => (
@@ -781,6 +797,7 @@ export default function ClientOrbit() {
           <AnimatePresence>
             {activeCard && <ClientCard index={activeCard.index} point={activeCard.point} />}
           </AnimatePresence>
+         </g>
         </g>
       </svg>
 
