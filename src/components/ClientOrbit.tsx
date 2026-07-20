@@ -187,9 +187,17 @@ function OrbitStars() {
     });
     observer.observe(canvas);
 
+    // Occasional shooting stars streaking across the upper sky.
+    type Shot = { x: number; y: number; vx: number; vy: number; age: number; life: number };
+    let shots: Shot[] = [];
+    let nextShot = performance.now() + 2500 + Math.random() * 4000;
+    let previous = performance.now();
+
     let frame = 0;
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw);
+      const dt = Math.min((now - previous) / 1000, 0.05);
+      previous = now;
       if (!visible) return;
       ctx.clearRect(0, 0, width, height);
       const time = now / 1000;
@@ -214,6 +222,43 @@ function OrbitStars() {
           ? `rgba(151,119,255,${0.11 + twinkle * 0.3})`
           : `rgba(240,239,255,${0.08 + twinkle * 0.27})`;
         ctx.fill();
+      }
+
+      if (!reduced) {
+        if (now > nextShot && shots.length === 0) {
+          const fromLeft = Math.random() < 0.5;
+          shots.push({
+            x: fromLeft ? width * 0.08 : width * 0.92,
+            y: height * (0.04 + Math.random() * 0.22),
+            vx: (fromLeft ? 1 : -1) * (340 + Math.random() * 180),
+            vy: 130 + Math.random() * 90,
+            age: 0,
+            life: 1.1,
+          });
+          nextShot = now + 6000 + Math.random() * 7000;
+        }
+        for (const shot of shots) {
+          shot.age += dt;
+          shot.x += shot.vx * dt;
+          shot.y += shot.vy * dt;
+          const fade = Math.max(0, 1 - shot.age / shot.life);
+          const tailX = shot.x - shot.vx * 0.05;
+          const tailY = shot.y - shot.vy * 0.05;
+          const grad = ctx.createLinearGradient(shot.x, shot.y, tailX, tailY);
+          grad.addColorStop(0, `rgba(240,238,255,${0.9 * fade})`);
+          grad.addColorStop(1, "rgba(151,119,255,0)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(shot.x, shot.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(shot.x, shot.y, 1.6 * fade + 0.4, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${fade})`;
+          ctx.fill();
+        }
+        shots = shots.filter((s) => s.age < s.life && s.x > -60 && s.x < width + 60);
       }
     };
     frame = requestAnimationFrame(draw);
@@ -348,6 +393,60 @@ function OrbitSun() {
           <circle r="92" fill="none" stroke="rgba(246,231,255,0.34)" strokeWidth="1.3" strokeDasharray="12 18" />
         </g>
       </g>
+    </g>
+  );
+}
+
+const ASTEROIDS = [
+  {
+    d: "M-20 -6 L-8 -19 L9 -20 L21 -8 L22 8 L11 20 L-6 21 L-19 10 Z",
+    x: 1440,
+    y: 770,
+    s: 0.5,
+    dur: 88,
+    spin: 150,
+    dx: -60,
+    dy: 28,
+  },
+  {
+    d: "M-16 -9 L-3 -17 L14 -14 L19 -1 L14 13 L1 18 L-13 12 L-18 -1 Z",
+    x: 150,
+    y: 210,
+    s: 0.32,
+    dur: 120,
+    spin: -190,
+    dx: 55,
+    dy: 26,
+  },
+];
+
+/** Distant tumbling rocks — decorative, outside the zoomable scene. */
+function AsteroidField() {
+  return (
+    <g aria-hidden style={{ pointerEvents: "none" }}>
+      {ASTEROIDS.map((a, i) => (
+        <g key={i} transform={`translate(${a.x} ${a.y})`}>
+          <g
+            className="client-asteroid"
+            style={{
+              ["--dur" as string]: `${a.dur}s`,
+              ["--dx" as string]: `${a.dx}px`,
+              ["--dy" as string]: `${a.dy}px`,
+            }}
+          >
+            <g
+              className="debris-spin"
+              style={{ ["--spin" as string]: `${a.spin}s` }}
+              transform={`scale(${a.s})`}
+            >
+              <path d={a.d} fill="#161320" stroke="rgba(156,136,220,0.28)" strokeWidth="0.8" />
+              <circle cx="-4" cy="-3" r="3.4" fill="rgba(8,6,16,0.6)" />
+              <circle cx="6" cy="5" r="2.2" fill="rgba(8,6,16,0.5)" />
+              <circle cx="3" cy="-8" r="1.6" fill="rgba(190,174,255,0.12)" />
+            </g>
+          </g>
+        </g>
+      ))}
     </g>
   );
 }
@@ -595,6 +694,10 @@ export default function ClientOrbit() {
             </g>
           ))}
         </defs>
+
+        {/* Distant background rocks (below the drag surface, so they never
+            steal pointer events). */}
+        <AsteroidField />
 
         {/* Drag / pinch surface — sits behind the scene; planets receive their
             own pointer events above it. */}
