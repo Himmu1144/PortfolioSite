@@ -304,6 +304,8 @@ export default function GroundControl() {
   const kid = pointOnRoute(walker.progress);
   const signalsFound = posts.filter((post) => walker.trailProgress >= post.progress - 0.018).length;
   const arrived = walker.trailProgress > 0.93;
+  // Attention state: pulse the controls + the kid until the first move.
+  const idleAttention = !reduced && walker.trailProgress < 0.001;
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -490,12 +492,13 @@ export default function GroundControl() {
             <ContactFinish arrived={arrived} />
           </div>
           <div
-            className="gc-kid"
+            className={`gc-kid ${idleAttention ? "is-attention" : ""}`}
             data-progress={walker.progress.toFixed(3)}
             data-trail-progress={walker.trailProgress.toFixed(3)}
             data-frame={walker.frame}
             style={{ left: kid.x, top: kid.y, transform: `translate(-50%, -91%) rotate(${kid.rotation * 0.45}deg) scaleX(${walker.facing})` }}
           >
+            {idleAttention && <span className="gc-kid-cue" aria-hidden>→</span>}
             <MoonwalkerKid frame={walker.frame} className="h-full w-full" label="Astronaut kid walking on the moon" />
           </div>
         </div>
@@ -507,7 +510,7 @@ export default function GroundControl() {
         <p className="mt-4 max-w-md text-base leading-7 text-muted sm:text-lg">From first step to launch — I&apos;m with you.</p>
       </div>
 
-      <div className={`gc-control-dock absolute bottom-6 left-7 z-30 max-md:bottom-auto max-md:left-1/2 max-md:top-[calc(100svh-5.25rem)] max-md:-translate-x-1/2 ${!reduced && walker.trailProgress < 0.001 ? "is-attention" : ""}`} aria-label="Moon walk controls">
+      <div className={`gc-control-dock absolute bottom-6 left-7 z-30 max-md:bottom-auto max-md:left-1/2 max-md:top-[calc(100svh-5.25rem)] max-md:-translate-x-1/2 ${idleAttention ? "is-attention" : ""}`} aria-label="Moon walk controls">
         <div className="gc-control-actions">
           <div className="flex items-center gap-2">
             <button type="button" disabled={reduced} className="gc-walk-button" aria-label="Walk left" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); press(-1); }} onPointerUp={() => release(-1)} onPointerCancel={() => release(-1)} onPointerLeave={() => release(-1)} onClick={() => nudge(-1)}><span aria-hidden>←</span></button>
