@@ -496,6 +496,17 @@ export default function GroundControl() {
             <b>Congrats !!!</b>
             <em>You Have Saved The World 🌍</em>
           </span>
+          <button
+            type="button"
+            className="gc-win-toast-close"
+            aria-label="Dismiss"
+            onClick={() => {
+              setToastIn(false);
+              window.setTimeout(() => setToastMounted(false), 580);
+            }}
+          >
+            ✕
+          </button>
         </div>
       )}
 
