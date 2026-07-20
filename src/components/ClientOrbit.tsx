@@ -522,7 +522,7 @@ export default function ClientOrbit() {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const motionState = NODES.map((node) => ({ angle: node.start, velocity: 1 }));
+    const motionState = NODES.map((node) => ({ angle: node.start, velocity: 1, hoverScale: 1 }));
     let previous = performance.now();
     let frame = 0;
     let visible = true;
@@ -557,12 +557,16 @@ export default function ClientOrbit() {
       for (let i = 0; i < NODES.length; i++) {
         const node = NODES[i];
         const state = motionState[i];
-        const targetVelocity = hoverRef.current === i ? 0 : 1;
+        const hovered = hoverRef.current === i;
+        const targetVelocity = hovered ? 0 : 1;
         state.velocity += (targetVelocity - state.velocity) * Math.min(1, delta / 0.4);
         if (!reduced) state.angle += (delta / node.period) * 360 * state.velocity;
+        // Gentle zoom-in on hover, eases back out on leave.
+        const hoverTarget = hovered ? 1.12 : 1;
+        state.hoverScale += (hoverTarget - state.hoverScale) * Math.min(1, delta / 0.22);
         const point = pointOnOrbit(node.radius, state.angle, cam.squash, cam.tilt);
         pointsRef.current[i] = point;
-        const scale = point.far ? 0.92 : 1;
+        const scale = (point.far ? 0.92 : 1) * state.hoverScale;
         const element = nodeRefs.current[i];
         if (!element) continue;
         element.setAttribute(
@@ -654,7 +658,7 @@ export default function ClientOrbit() {
   };
 
   return (
-    <section ref={sectionRef} id="clients" className="relative isolate min-h-svh overflow-hidden border-t border-border bg-background" aria-labelledby="clients-title">
+    <section ref={sectionRef} id="clients" data-snap-start className="relative isolate min-h-svh overflow-hidden border-t border-border bg-background" aria-labelledby="clients-title">
       <OrbitStars />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_72%_64%_at_54%_52%,transparent_42%,rgba(2,2,5,0.86)_100%)]" aria-hidden />
 
