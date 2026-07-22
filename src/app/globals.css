@@ -80,8 +80,8 @@ body {
     opacity 0.25s ease;
 }
 .cursor-dot.cursor-invert {
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   /* White difference-disc: dark bg reads white, white text inside reads black.
      Over accent-violet content the difference math would drift green, so JS
      swaps in .cursor-accent to keep the disc on-brand there. */
@@ -92,8 +92,8 @@ body {
   background: var(--accent);
 }
 .cursor-dot.cursor-invert.cursor-press {
-  width: 42px;
-  height: 42px;
+  width: 34px;
+  height: 34px;
 }
 .cursor-hidden {
   opacity: 0;
