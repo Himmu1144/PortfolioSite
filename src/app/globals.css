@@ -82,7 +82,9 @@ body {
 .cursor-dot.cursor-invert {
   width: 56px;
   height: 56px;
-  background: var(--accent);
+  /* White (not violet) so mix-blend difference gives a clean invert:
+     black over white text, white over the dark background — no green. */
+  background: #fff;
 }
 .cursor-dot.cursor-invert.cursor-press {
   width: 42px;
