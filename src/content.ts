@@ -275,11 +275,11 @@ export const workCategories: WorkCategory[] = [
     tag: "VahanOne · live",
     blurb: "[VAHANONE-DETAILS] — live SaaS products, built and shipped.",
     image: "[IMG-SAAS]",
-    cover: "/work/vahanone/cover.jpg",
+    cover: "/work/vahanone/demo-poster.jpg",
     details: [
       {
         title: "VahanOne",
-        cover: "/work/vahanone/cover.jpg",
+        cover: "/work/vahanone/demo-poster.jpg",
         tag: "[VAHANONE-STATUS]",
         summary: "[VAHANONE-SUMMARY]",
         stack: ["[VAHANONE-STACK]"],
@@ -290,9 +290,6 @@ export const workCategories: WorkCategory[] = [
             poster: "/work/vahanone/demo-poster.jpg",
             caption: "[VAHANONE-VIDEO-CAPTION]",
           },
-          { src: "/work/vahanone/shot1.jpg", caption: "[VAHANONE-SHOT1-CAPTION]" },
-          { src: "/work/vahanone/shot2.jpg", caption: "[VAHANONE-SHOT2-CAPTION]" },
-          { src: "/work/vahanone/shot3.jpg", caption: "[VAHANONE-SHOT3-CAPTION]" },
         ],
       },
     ],
