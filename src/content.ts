@@ -45,6 +45,11 @@ export type CaseStudy = {
   /** Live demo / trial access shown as a credentials block. */
   access?: {
     url?: string;
+    /** Optional label for the primary link row (defaults to "URL"). */
+    urlLabel?: string;
+    /** Secondary link (e.g. source repo) rendered as its own row. */
+    repo?: string;
+    repoLabel?: string;
     email?: string;
     pass?: string;
     note?: string;
@@ -372,10 +377,10 @@ export const workCategories: WorkCategory[] = [
     details: [
       {
         title: "VibeSync",
-        cover: "[VIBESYNC-COVER]",
-        tag: "VS Code extension · open source",
+        cover: "/work/vibesync/demo-poster.jpg",
+        tag: "VS Code extension · 2,200+ downloads",
         summary:
-          "A VS Code extension that turns AI coding into an ambient experience. It reads five states from your AI assistant — idle, thinking, editing, waiting for input, and complete — and maps each to real-world feedback: TP-Link Tapo smart lights shift color, a glow pulses around the editor, themed sound packs play on state changes, and a sidebar mascot reacts to the activity. It also tracks coding time with a calendar heatmap, hours, and commit counts, and ships five built-in themes plus custom colors. I built it for my own vibecoding sessions.",
+          "A VS Code extension that turns AI coding into an ambient experience. It reads five states from your AI assistant — idle, thinking, editing, waiting for input, and complete — and maps each to real-world feedback: TP-Link Tapo smart lights shift color, a glow pulses around the editor, themed sound packs play on state changes, and a sidebar mascot reacts to the activity. It also tracks coding time with a calendar heatmap, hours, and commit counts, and ships five built-in themes plus custom colors. I built it for my own vibecoding sessions — it's now published with 2,200+ downloads.",
         stack: [
           "TypeScript",
           "VS Code Extension API",
@@ -383,9 +388,21 @@ export const workCategories: WorkCategory[] = [
           "Claude Code",
         ],
         access: {
-          url: "github.com/vibesynctech/vibesync",
-          note: "Open source — code and setup on GitHub.",
+          url: "open-vsx.org/extension/vibesynctech/vibesync",
+          urlLabel: "Download",
+          repo: "github.com/vibesynctech/vibesync",
+          repoLabel: "Source",
+          note: "Open source · 2,200+ downloads on Open VSX.",
         },
+        gallery: [
+          {
+            type: "video",
+            src: "/work/vibesync/demo.mp4",
+            poster: "/work/vibesync/demo-poster.jpg",
+            caption:
+              "The room lights, screen glow, and sidebar mascot reacting live to the AI coding state",
+          },
+        ],
       },
     ],
     // Gemini — two parallel lines from Castor & Pollux down to shared feet

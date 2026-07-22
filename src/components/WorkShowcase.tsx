@@ -1168,7 +1168,9 @@ export default function WorkShowcase() {
                               <dl className="mt-3 space-y-2 text-sm">
                                 {d.access.url && (
                                   <div className="flex items-center justify-between gap-3">
-                                    <dt className="text-faint">URL</dt>
+                                    <dt className="text-faint">
+                                      {d.access.urlLabel ?? "URL"}
+                                    </dt>
                                     <dd>
                                       <a
                                         href={`https://${d.access.url}`}
@@ -1177,6 +1179,23 @@ export default function WorkShowcase() {
                                         className="text-foreground hover:text-accent transition-colors"
                                       >
                                         {d.access.url}
+                                      </a>
+                                    </dd>
+                                  </div>
+                                )}
+                                {d.access.repo && (
+                                  <div className="flex items-center justify-between gap-3">
+                                    <dt className="text-faint">
+                                      {d.access.repoLabel ?? "Source"}
+                                    </dt>
+                                    <dd>
+                                      <a
+                                        href={`https://${d.access.repo}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-foreground hover:text-accent transition-colors"
+                                      >
+                                        {d.access.repo}
                                       </a>
                                     </dd>
                                   </div>
