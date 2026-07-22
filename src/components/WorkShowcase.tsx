@@ -1165,37 +1165,43 @@ export default function WorkShowcase() {
                               <p className="text-xs uppercase tracking-[0.25em] text-accent">
                                 Try it live
                               </p>
-                              <dl className="mt-3 space-y-2 text-sm">
+                              <dl className="mt-3 space-y-3 text-sm">
                                 {d.access.url && (
-                                  <div className="flex items-center justify-between gap-3">
-                                    <dt className="text-faint">
+                                  <div>
+                                    <dt className="text-xs uppercase tracking-[0.15em] text-faint">
                                       {d.access.urlLabel ?? "URL"}
                                     </dt>
-                                    <dd>
+                                    <dd className="mt-1">
                                       <a
                                         href={`https://${d.access.url}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="text-foreground hover:text-accent transition-colors"
+                                        className="group/link inline-flex items-center gap-1.5 break-all text-foreground hover:text-accent transition-colors"
                                       >
                                         {d.access.url}
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" className="shrink-0 text-accent transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" aria-hidden>
+                                          <path d="M7 17L17 7M17 7H8M17 7V16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                        </svg>
                                       </a>
                                     </dd>
                                   </div>
                                 )}
                                 {d.access.repo && (
-                                  <div className="flex items-center justify-between gap-3">
-                                    <dt className="text-faint">
+                                  <div>
+                                    <dt className="text-xs uppercase tracking-[0.15em] text-faint">
                                       {d.access.repoLabel ?? "Source"}
                                     </dt>
-                                    <dd>
+                                    <dd className="mt-1">
                                       <a
                                         href={`https://${d.access.repo}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="text-foreground hover:text-accent transition-colors"
+                                        className="group/link inline-flex items-center gap-1.5 break-all text-foreground hover:text-accent transition-colors"
                                       >
                                         {d.access.repo}
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" className="shrink-0 text-accent transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" aria-hidden>
+                                          <path d="M7 17L17 7M17 7H8M17 7V16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                        </svg>
                                       </a>
                                     </dd>
                                   </div>
