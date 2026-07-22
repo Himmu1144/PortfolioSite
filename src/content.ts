@@ -312,6 +312,7 @@ export const workCategories: WorkCategory[] = [
         stack: [
           "Next.js",
           "Django",
+          "Supabase",
           "Razorpay",
           "Lottie",
           "SEO Optimization",
