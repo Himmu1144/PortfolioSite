@@ -7,41 +7,13 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { hero } from "@/content";
 import { splashState } from "@/components/Splash";
 import LightRain from "@/components/LightRain";
 import NightSky from "@/components/NightSky";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-
-/** CTA whose fill ripples out from wherever the cursor enters. */
-function RippleButton({
-  href,
-  fill,
-  className,
-  children,
-}: {
-  href: string;
-  fill: string;
-  className: string;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLAnchorElement>(null);
-  const setOrigin = (e: ReactMouseEvent<HTMLAnchorElement>) => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty("--rx", `${e.clientX - rect.left}px`);
-    el.style.setProperty("--ry", `${e.clientY - rect.top}px`);
-  };
-  return (
-    <a ref={ref} href={href} onMouseEnter={setOrigin} className={`ripple-cta group ${className}`}>
-      <span className="ripple-cta-fill" style={{ background: fill }} aria-hidden />
-      <span className="ripple-cta-label">{children}</span>
-    </a>
-  );
-}
 
 function CountUp({ value, suffix }: { value: number; suffix: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -152,23 +124,24 @@ export default function Hero() {
           {...fadeUp(0.5)}
           className="mt-12 flex flex-wrap items-center justify-center gap-4"
         >
-          <RippleButton
+          <a
             href={hero.ctaPrimary.href}
-            fill="var(--background)"
-            className="rounded-full border border-accent bg-accent px-8 py-4 font-medium text-background [--tc:var(--accent)]"
+            className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-accent px-8 py-4 font-medium text-background shadow-[0_1px_0_rgba(255,255,255,0.15)_inset] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform hover:scale-[1.035] hover:shadow-[0_14px_40px_-10px_rgba(124,92,255,0.65)]"
           >
-            {hero.ctaPrimary.label}
-            <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            {/* soft light sweep, one pass on hover */}
+            <span className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(105deg,transparent_38%,rgba(255,255,255,0.35)_50%,transparent_62%)] transition-transform duration-700 ease-out group-hover:translate-x-full" aria-hidden />
+            <span className="relative">{hero.ctaPrimary.label}</span>
+            <span className="relative transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1">
               ↗
             </span>
-          </RippleButton>
-          <RippleButton
+          </a>
+          <a
             href={hero.ctaSecondary.href}
-            fill="var(--accent)"
-            className="rounded-full border border-border bg-surface/60 px-8 py-4 font-medium [transition:border-color_300ms_ease] hover:border-accent [--tc:var(--background)]"
+            className="group inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-8 py-4 font-medium backdrop-blur-sm transition-[transform,border-color,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform hover:scale-[1.035] hover:border-accent/70 hover:bg-accent/[0.08]"
           >
-            🎙️ {hero.ctaSecondary.label}
-          </RippleButton>
+            <span className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110">🎙️</span>
+            {hero.ctaSecondary.label}
+          </a>
         </motion.div>
 
         {/* The one quiet proof line */}
