@@ -620,13 +620,23 @@ function Carousel({
 }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const n = gallery.length;
+  const activeIsVideo = gallery[i]?.type === "video";
 
   useEffect(() => {
-    if (paused || n <= 1) return;
+    // Never auto-advance off a video slide — it would cut playback short.
+    if (paused || activeIsVideo || n <= 1) return;
     const t = setInterval(() => setI((v) => (v + 1) % n), 4200);
     return () => clearInterval(t);
-  }, [paused, n]);
+  }, [paused, activeIsVideo, n]);
+
+  // Pause any video that isn't the current slide.
+  useEffect(() => {
+    videoRefs.current.forEach((v, idx) => {
+      if (v && idx !== i) v.pause();
+    });
+  }, [i]);
 
   const go = (idx: number) => setI(((idx % n) + n) % n);
 
@@ -641,20 +651,41 @@ function Carousel({
           className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{ transform: `translateX(-${i * 100}%)` }}
         >
-          {gallery.map((g) => (
-            <button
-              key={g.src}
-              onClick={() => onZoom(g.src)}
-              className="relative aspect-[16/9] w-full shrink-0 cursor-zoom-in overflow-hidden"
-              aria-label={g.caption}
-            >
-              <img
-                src={g.src}
-                alt={g.caption}
-                className="absolute inset-0 h-full w-full object-cover object-top"
-              />
-            </button>
-          ))}
+          {gallery.map((g, idx) =>
+            g.type === "video" ? (
+              <div
+                key={g.src}
+                className="relative aspect-[16/9] w-full shrink-0 overflow-hidden bg-black"
+              >
+                {/* preload=none + poster: zero video bytes until the visitor
+                    presses play, so the demo never touches initial page load. */}
+                <video
+                  ref={(el) => {
+                    videoRefs.current[idx] = el;
+                  }}
+                  src={g.src}
+                  poster={g.poster}
+                  preload="none"
+                  controls
+                  playsInline
+                  className="absolute inset-0 h-full w-full bg-black object-contain"
+                />
+              </div>
+            ) : (
+              <button
+                key={g.src}
+                onClick={() => onZoom(g.src)}
+                className="relative aspect-[16/9] w-full shrink-0 cursor-zoom-in overflow-hidden"
+                aria-label={g.caption}
+              >
+                <img
+                  src={g.src}
+                  alt={g.caption}
+                  className="absolute inset-0 h-full w-full object-cover object-top"
+                />
+              </button>
+            ),
+          )}
         </div>
 
         {/* Prev / next */}

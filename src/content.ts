@@ -27,11 +27,21 @@ export const hero = {
   ctaSecondary: { label: "Call my AI agent", href: "#work", note: "[DEMO-NUMBER]" },
 };
 
+export type GalleryItem = {
+  /** Image path, or the video file path when `type` is "video". */
+  src: string;
+  caption: string;
+  /** "video" renders a lazy <video> (poster + preload=none); default is image. */
+  type?: "video";
+  /** Poster frame shown before a video plays — this is the only byte cost on load. */
+  poster?: string;
+};
+
 export type CaseStudy = {
   /** Long-form summary shown at the top of the detail panel. */
   summary: string;
   stack?: string[];
-  gallery?: { src: string; caption: string }[];
+  gallery?: GalleryItem[];
   /** Live demo / trial access shown as a credentials block. */
   access?: {
     url?: string;
@@ -265,6 +275,27 @@ export const workCategories: WorkCategory[] = [
     tag: "VahanOne · live",
     blurb: "[VAHANONE-DETAILS] — live SaaS products, built and shipped.",
     image: "[IMG-SAAS]",
+    cover: "/work/vahanone/cover.jpg",
+    details: [
+      {
+        title: "VahanOne",
+        cover: "/work/vahanone/cover.jpg",
+        tag: "[VAHANONE-STATUS]",
+        summary: "[VAHANONE-SUMMARY]",
+        stack: ["[VAHANONE-STACK]"],
+        gallery: [
+          {
+            type: "video",
+            src: "/work/vahanone/demo.mp4",
+            poster: "/work/vahanone/demo-poster.jpg",
+            caption: "[VAHANONE-VIDEO-CAPTION]",
+          },
+          { src: "/work/vahanone/shot1.jpg", caption: "[VAHANONE-SHOT1-CAPTION]" },
+          { src: "/work/vahanone/shot2.jpg", caption: "[VAHANONE-SHOT2-CAPTION]" },
+          { src: "/work/vahanone/shot3.jpg", caption: "[VAHANONE-SHOT3-CAPTION]" },
+        ],
+      },
+    ],
     // Cygnus (Northern Cross) — long cross shape, wings spread
     constellation: {
       points: [
