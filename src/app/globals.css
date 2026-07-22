@@ -74,21 +74,22 @@ body {
   pointer-events: none;
   will-change: transform;
   transition:
-    width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.5s cubic-bezier(0.16, 1, 0.3, 1),
     background 0.3s ease,
     opacity 0.25s ease;
 }
 .cursor-dot.cursor-invert {
-  width: 56px;
-  height: 56px;
-  /* dmind-style accent spotlight: the backdrop invert flips light content dark
-     (white text reads black, never green), and the translucent violet wash
-     tints the disc brand-accent over the dark site. */
-  background: rgba(124, 92, 255, 0.5);
+  width: 88px;
+  height: 88px;
+  /* Pure lens, no wash: invert(1) flips lightness (black↔white) but also flips
+     hue, so hue-rotate(180deg) swings hue back — white reads black, black reads
+     white, and colored content (violet/orange) keeps its own hue. Crisp, full
+     contrast, exactly the dmind lens. */
+  background: transparent;
   mix-blend-mode: normal;
-  -webkit-backdrop-filter: invert(1) grayscale(1);
-  backdrop-filter: invert(1) grayscale(1);
+  -webkit-backdrop-filter: invert(1) hue-rotate(180deg);
+  backdrop-filter: invert(1) hue-rotate(180deg);
 }
 .cursor-dot.cursor-invert.cursor-press {
   width: 42px;
