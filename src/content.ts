@@ -46,6 +46,8 @@ export type CaseStudy = {
 export type ProjectDetail = CaseStudy & {
   title: string;
   cover: string;
+  /** Per-project status line shown in the detail-panel header (top-right). */
+  tag?: string;
 };
 
 export type WorkCategory = {
@@ -169,6 +171,7 @@ export const workCategories: WorkCategory[] = [
       {
         title: "OnlyBigCars",
         cover: "/work/crm/cover.jpg",
+        tag: "10,600+ leads · in production",
         summary:
           "OnlyBigCars runs multiple car-service garages and needed a CRM to manage leads from calls, WhatsApp, and referrals — track them through servicing, generate job cards, and report revenue across locations. I built: lead management with advanced filters, service history and status timelines, job card generation with line-item pricing, auto-generated PDF estimates, and an analytics dashboard tracking GMV and volume over time. The system manages 10,600+ leads across multiple workshops.",
         stack: [
@@ -206,6 +209,7 @@ export const workCategories: WorkCategory[] = [
       {
         title: "LexTalk World",
         cover: "/work/lextalk/cover.jpg",
+        tag: "Legal conferences · in production",
         summary:
           "LexTalkWorld runs legal conferences across multiple cities and needed one system to manage speaker outreach, delegate registrations, sponsors, and automated follow-ups. I built a custom CRM with: Kanban pipelines per event, lead detail pages with full interaction history, rule-based email automation with merge tags, an analytics dashboard, role-based multi-user access, and bulk contact import. The team now manages thousands of contacts across multiple users without needing a developer for daily operations.",
         stack: [

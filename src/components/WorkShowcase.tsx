@@ -1070,6 +1070,10 @@ export default function WorkShowcase() {
                 const d: CaseStudy | undefined = projects ? projects[openProject] : cat.detail;
                 const projectTitle = projects ? projects[openProject]?.title : undefined;
                 const totalProjects = projects?.length ?? 0;
+                // Per-project tag when a category has multiple projects; the
+                // category tag is a stale OnlyBigCars label otherwise.
+                const displayTag =
+                  (projects ? projects[openProject]?.tag : undefined) ?? cat.tag;
                 return (
                   <>
                     <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
@@ -1086,9 +1090,9 @@ export default function WorkShowcase() {
                           </p>
                         )}
                       </div>
-                      {!cat.tag.startsWith("[") && (
+                      {!displayTag.startsWith("[") && (
                         <p className="text-sm tracking-wide text-accent">
-                          {cat.tag}
+                          {displayTag}
                         </p>
                       )}
                     </div>
