@@ -131,6 +131,46 @@ body {
   }
 }
 
+/* ---------- Ripple-fill CTA (hero buttons) ---------- */
+.ripple-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ripple-cta-fill {
+  position: absolute;
+  left: var(--rx, 50%);
+  top: var(--ry, 50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+.ripple-cta:hover .ripple-cta-fill,
+.ripple-cta:focus-visible .ripple-cta-fill {
+  transform: translate(-50%, -50%) scale(26);
+}
+.ripple-cta-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: color 220ms ease 150ms;
+}
+.ripple-cta:hover .ripple-cta-label,
+.ripple-cta:focus-visible .ripple-cta-label {
+  color: var(--tc);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ripple-cta-fill { transition-duration: 200ms; }
+}
+
 /* ---------- Cursor-spotlight cards ---------- */
 .spotlight-card {
   position: relative;
