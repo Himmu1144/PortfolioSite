@@ -306,15 +306,25 @@ export const workCategories: WorkCategory[] = [
       {
         title: "AiEdukator",
         cover: "/work/aiedukator/demo-poster.jpg",
-        tag: "[AIEDUKATOR-STATUS]",
-        summary: "[AIEDUKATOR-SUMMARY]",
-        stack: ["[AIEDUKATOR-STACK]"],
+        tag: "Startup · live",
+        summary:
+          "Built an education platform covering the full NCERT question bank for classes 11–12 plus major government and entrance exams — UPSC, SSC, NEET, JEE and more — each with multiple mock tests. Students practice and study subject by subject in an organized way, with hand-built visual elements that make the questions more engaging than a plain paper. A Duolingo-style layer gamifies the experience with streaks and XP to keep learners coming back. Built the full stack: Next.js front end, Django back end, SEO optimization, Lottie animations, Razorpay payments, and an admin panel to manage question banks and papers.",
+        stack: [
+          "Next.js",
+          "Django",
+          "Razorpay",
+          "Lottie",
+          "SEO Optimization",
+          "Admin Panel",
+        ],
+        access: { url: "aiedukator.com" },
         gallery: [
           {
             type: "video",
             src: "/work/aiedukator/demo.mp4",
             poster: "/work/aiedukator/demo-poster.jpg",
-            caption: "[AIEDUKATOR-VIDEO-CAPTION]",
+            caption:
+              "Product walkthrough — NCERT and exam question banks, mock tests, and gamified streaks and XP",
           },
         ],
       },
