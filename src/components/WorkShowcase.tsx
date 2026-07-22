@@ -675,13 +675,19 @@ function Carousel({
               <button
                 key={g.src}
                 onClick={() => onZoom(g.src)}
-                className="relative aspect-[16/9] w-full shrink-0 cursor-zoom-in overflow-hidden"
+                className={`relative aspect-[16/9] w-full shrink-0 cursor-zoom-in overflow-hidden ${
+                  g.fit === "contain" ? "bg-black" : ""
+                }`}
                 aria-label={g.caption}
               >
                 <img
                   src={g.src}
                   alt={g.caption}
-                  className="absolute inset-0 h-full w-full object-cover object-top"
+                  className={`absolute inset-0 h-full w-full ${
+                    g.fit === "contain"
+                      ? "object-contain"
+                      : "object-cover object-top"
+                  }`}
                 />
               </button>
             ),

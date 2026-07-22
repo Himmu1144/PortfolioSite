@@ -35,6 +35,9 @@ export type GalleryItem = {
   type?: "video";
   /** Poster frame shown before a video plays — this is the only byte cost on load. */
   poster?: string;
+  /** "contain" shows the whole image letterboxed (for app windows / non-16:9
+   *  shots); default crops to fill (good for tall website screenshots). */
+  fit?: "contain" | "cover";
 };
 
 export type CaseStudy = {
@@ -418,6 +421,7 @@ export const workCategories: WorkCategory[] = [
         gallery: [
           {
             src: "/work/mentos/shot1.png",
+            fit: "contain",
             caption:
               "Paste code, hit Mentos!, then place the cursor — it autotypes with indentation intact",
           },
