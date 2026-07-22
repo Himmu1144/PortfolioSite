@@ -372,7 +372,7 @@ export const workCategories: WorkCategory[] = [
   },
   {
     id: "experiments",
-    name: "Others",
+    name: "Own Products",
     tag: "VibeSync · Mentos",
     blurb:
       "VibeSync, Mentos and other things built for the joy of it — a VS Code extension that makes AI coding ambient, and more.",
