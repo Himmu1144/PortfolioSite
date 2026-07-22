@@ -303,6 +303,21 @@ export const workCategories: WorkCategory[] = [
           },
         ],
       },
+      {
+        title: "AiEdukator",
+        cover: "/work/aiedukator/demo-poster.jpg",
+        tag: "[AIEDUKATOR-STATUS]",
+        summary: "[AIEDUKATOR-SUMMARY]",
+        stack: ["[AIEDUKATOR-STACK]"],
+        gallery: [
+          {
+            type: "video",
+            src: "/work/aiedukator/demo.mp4",
+            poster: "/work/aiedukator/demo-poster.jpg",
+            caption: "[AIEDUKATOR-VIDEO-CAPTION]",
+          },
+        ],
+      },
     ],
     // Cygnus (Northern Cross) — long cross shape, wings spread
     constellation: {
