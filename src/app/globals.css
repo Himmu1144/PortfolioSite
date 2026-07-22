@@ -82,9 +82,13 @@ body {
 .cursor-dot.cursor-invert {
   width: 56px;
   height: 56px;
-  /* White (not violet) so mix-blend difference gives a clean invert:
-     black over white text, white over the dark background — no green. */
-  background: #fff;
+  /* Invert-to-grayscale the content behind the disc so it reads black over
+     white, white over dark, and neutral-dark over any color (violet/orange) —
+     never the green that a colored difference-blend produces. */
+  background: transparent;
+  mix-blend-mode: normal;
+  -webkit-backdrop-filter: invert(1) grayscale(1);
+  backdrop-filter: invert(1) grayscale(1);
 }
 .cursor-dot.cursor-invert.cursor-press {
   width: 42px;
