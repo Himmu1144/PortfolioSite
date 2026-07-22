@@ -364,7 +364,7 @@ export const workCategories: WorkCategory[] = [
   },
   {
     id: "experiments",
-    name: "Experiments",
+    name: "Others",
     tag: "VibeSync · Mentos",
     blurb:
       "[PERSONAL-PROJECTS-DETAILS] — VibeSync, Mentos and other things built for the joy of it.",
