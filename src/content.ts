@@ -404,6 +404,25 @@ export const workCategories: WorkCategory[] = [
           },
         ],
       },
+      {
+        title: "Mentos",
+        cover: "/work/mentos/shot1.png",
+        tag: "Windows app · 7,800+ downloads",
+        summary:
+          "A Windows app that autotypes your code anywhere while preserving indentation and syntax. Paste your code into Mentos, place the cursor wherever you need it, and it types the whole thing out with formatting intact. Built for the places where copy-paste is disabled — remote desktops, locked-down VDIs, and similar environments — where pasting code would otherwise mangle every indent. Published on Softpedia with 7,800+ downloads.",
+        access: {
+          url: "softpedia.com/get/Programming/File-Editors/Mentos.shtml",
+          urlLabel: "Download",
+          note: "7,800+ downloads on Softpedia.",
+        },
+        gallery: [
+          {
+            src: "/work/mentos/shot1.png",
+            caption:
+              "Paste code, hit Mentos!, then place the cursor — it autotypes with indentation intact",
+          },
+        ],
+      },
     ],
     // Gemini — two parallel lines from Castor & Pollux down to shared feet
     constellation: {
