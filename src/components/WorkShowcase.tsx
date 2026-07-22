@@ -616,7 +616,7 @@ function Carousel({
   onZoom,
 }: {
   gallery: NonNullable<CaseStudy["gallery"]>;
-  onZoom: (src: string) => void;
+  onZoom: (src: string, contain: boolean) => void;
 }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -674,7 +674,7 @@ function Carousel({
             ) : (
               <button
                 key={g.src}
-                onClick={() => onZoom(g.src)}
+                onClick={() => onZoom(g.src, g.fit === "contain")}
                 className={`relative aspect-[16/9] w-full shrink-0 cursor-zoom-in overflow-hidden ${
                   g.fit === "contain" ? "bg-black" : ""
                 }`}
@@ -751,7 +751,7 @@ export default function WorkShowcase() {
   const [openCat, setOpenCat] = useState<number | null>(null);
   const [openProject, setOpenProject] = useState(0);
   const [aimDeg, setAimDeg] = useState<number | null>(null);
-  const [lightbox, setLightbox] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<{ src: string; contain: boolean } | null>(null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -1139,7 +1139,12 @@ export default function WorkShowcase() {
                         {/* Left: card first, then summary below it */}
                         <div className="order-2 lg:order-1">
                           {d.gallery && (
-                            <Carousel gallery={d.gallery} onZoom={setLightbox} />
+                            <Carousel
+                              gallery={d.gallery}
+                              onZoom={(src, contain) =>
+                                setLightbox({ src, contain })
+                              }
+                            />
                           )}
                           <p className="mt-8 max-w-2xl text-base leading-relaxed text-muted md:text-lg">
                             {d.summary}
@@ -1306,16 +1311,26 @@ export default function WorkShowcase() {
                   exit={{ opacity: 0 }}
                   onClick={() => setLightbox(null)}
                 >
-                  <div className="flex min-h-full items-start justify-center p-6 md:p-10">
+                  <div
+                    className={`flex min-h-full justify-center p-6 md:p-10 ${
+                      lightbox.contain ? "items-center" : "items-start"
+                    }`}
+                  >
                     <motion.img
-                      src={lightbox}
+                      src={lightbox.src}
                       alt=""
                       initial={{ scale: 0.97, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0.97, opacity: 0 }}
                       transition={{ duration: 0.25, ease: EASE }}
                       onClick={(e) => e.stopPropagation()}
-                      className="w-full max-w-6xl rounded-lg border border-border shadow-2xl"
+                      className={
+                        lightbox.contain
+                          ? // App-window / non-16:9 shots: never upscale past
+                            // natural size, always fit the viewport.
+                            "max-h-[85vh] w-auto max-w-full rounded-lg border border-border shadow-2xl"
+                          : "w-full max-w-6xl rounded-lg border border-border shadow-2xl"
+                      }
                     />
                   </div>
                   <button
