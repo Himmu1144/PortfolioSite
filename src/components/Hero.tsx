@@ -10,7 +10,6 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { hero } from "@/content";
 import { splashState } from "@/components/Splash";
-import Magnetic from "@/components/Magnetic";
 import LightRain from "@/components/LightRain";
 import NightSky from "@/components/NightSky";
 
@@ -125,25 +124,21 @@ export default function Hero() {
           {...fadeUp(0.5)}
           className="mt-12 flex flex-wrap items-center justify-center gap-4"
         >
-          <Magnetic>
-            <a
-              href={hero.ctaPrimary.href}
-              className="group inline-flex items-center gap-2 rounded-full bg-accent px-8 py-4 font-medium text-background hover:opacity-90 transition-opacity"
-            >
-              {hero.ctaPrimary.label}
-              <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                ↗
-              </span>
-            </a>
-          </Magnetic>
-          <Magnetic strength={0.18}>
-            <a
-              href={hero.ctaSecondary.href}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-8 py-4 font-medium hover:border-accent transition-colors"
-            >
-              🎙️ {hero.ctaSecondary.label}
-            </a>
-          </Magnetic>
+          <a
+            href={hero.ctaPrimary.href}
+            className="group inline-flex items-center gap-2 rounded-full border border-accent bg-accent px-8 py-4 font-medium text-background transition-colors duration-300 ease-out hover:bg-background hover:text-accent"
+          >
+            {hero.ctaPrimary.label}
+            <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+              ↗
+            </span>
+          </a>
+          <a
+            href={hero.ctaSecondary.href}
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-8 py-4 font-medium transition-colors duration-300 ease-out hover:border-accent hover:bg-accent hover:text-background"
+          >
+            🎙️ {hero.ctaSecondary.label}
+          </a>
         </motion.div>
 
         {/* The one quiet proof line */}
