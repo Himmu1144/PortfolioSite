@@ -273,22 +273,33 @@ export const workCategories: WorkCategory[] = [
     id: "web-saas",
     name: "Web & SaaS & Apps",
     tag: "VahanOne · live",
-    blurb: "[VAHANONE-DETAILS] — live SaaS products, built and shipped.",
+    blurb:
+      "SaaS platform to track vehicle RC, insurance, PUC and challans on live government data — with an AI inspection module that prices vehicles and flags damage. Built for a funded startup.",
     image: "[IMG-SAAS]",
     cover: "/work/vahanone/demo-poster.jpg",
     details: [
       {
         title: "VahanOne",
         cover: "/work/vahanone/demo-poster.jpg",
-        tag: "[VAHANONE-STATUS]",
-        summary: "[VAHANONE-SUMMARY]",
-        stack: ["[VAHANONE-STACK]"],
+        tag: "Funded startup · live",
+        summary:
+          "Built a full SaaS platform for a funded startup. The product lets users track vehicle RC validity, insurance, PUC, and pending challans in one dashboard using live Indian government data. The AI inspection module takes a vehicle's RC number and photo, fetches vehicle details, predicts market price using a trained ML model, and marks damaged areas on the image. Built the complete stack: landing page, auth, dashboard, API integrations, and the AI inspection pipeline.",
+        stack: [
+          "Next.js",
+          "Supabase",
+          "FastAPI",
+          "YOLOv8",
+          "Gemini API",
+          "Custom Dataset",
+          "Vahan API",
+        ],
         gallery: [
           {
             type: "video",
             src: "/work/vahanone/demo.mp4",
             poster: "/work/vahanone/demo-poster.jpg",
-            caption: "[VAHANONE-VIDEO-CAPTION]",
+            caption:
+              "Product walkthrough — dashboard with live vehicle data and the AI inspection module",
           },
         ],
       },
