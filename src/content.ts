@@ -367,8 +367,27 @@ export const workCategories: WorkCategory[] = [
     name: "Others",
     tag: "VibeSync · Mentos",
     blurb:
-      "[PERSONAL-PROJECTS-DETAILS] — VibeSync, Mentos and other things built for the joy of it.",
+      "VibeSync, Mentos and other things built for the joy of it — a VS Code extension that makes AI coding ambient, and more.",
     image: "[IMG-EXPERIMENTS]",
+    details: [
+      {
+        title: "VibeSync",
+        cover: "[VIBESYNC-COVER]",
+        tag: "VS Code extension · open source",
+        summary:
+          "A VS Code extension that turns AI coding into an ambient experience. It reads five states from your AI assistant — idle, thinking, editing, waiting for input, and complete — and maps each to real-world feedback: TP-Link Tapo smart lights shift color, a glow pulses around the editor, themed sound packs play on state changes, and a sidebar mascot reacts to the activity. It also tracks coding time with a calendar heatmap, hours, and commit counts, and ships five built-in themes plus custom colors. I built it for my own vibecoding sessions.",
+        stack: [
+          "TypeScript",
+          "VS Code Extension API",
+          "TP-Link Tapo API",
+          "Claude Code",
+        ],
+        access: {
+          url: "github.com/vibesynctech/vibesync",
+          note: "Open source — code and setup on GitHub.",
+        },
+      },
+    ],
     // Gemini — two parallel lines from Castor & Pollux down to shared feet
     constellation: {
       points: [
