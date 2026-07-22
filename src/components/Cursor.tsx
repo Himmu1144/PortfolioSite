@@ -43,8 +43,13 @@ export default function Cursor() {
     const INVERT_TARGETS =
       "a, button, [role='button'], input, textarea, label, [data-cursor], h1, h2, h3, h4, p, li, blockquote";
     const onOver = (e: MouseEvent) => {
-      const hit = (e.target as Element).closest?.(INVERT_TARGETS);
+      const el = e.target as Element;
+      const hit = el.closest?.(INVERT_TARGETS);
+      // Violet content needs the violet disc — white-difference over accent
+      // drifts green/yellow.
+      const accent = !!el.closest?.(".text-accent, .bg-accent");
       dotRef.current?.classList.toggle("cursor-invert", !!hit);
+      dotRef.current?.classList.toggle("cursor-accent", accent);
     };
     const onDown = () => dotRef.current?.classList.add("cursor-press");
     const onUp = () => dotRef.current?.classList.remove("cursor-press");

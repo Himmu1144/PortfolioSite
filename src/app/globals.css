@@ -80,16 +80,16 @@ body {
     opacity 0.25s ease;
 }
 .cursor-dot.cursor-invert {
-  width: 88px;
-  height: 88px;
-  /* Pure lens, no wash: invert(1) flips lightness (black↔white) but also flips
-     hue, so hue-rotate(180deg) swings hue back — white reads black, black reads
-     white, and colored content (violet/orange) keeps its own hue. Crisp, full
-     contrast, exactly the dmind lens. */
-  background: transparent;
-  mix-blend-mode: normal;
-  -webkit-backdrop-filter: invert(1) hue-rotate(180deg);
-  backdrop-filter: invert(1) hue-rotate(180deg);
+  width: 56px;
+  height: 56px;
+  /* White difference-disc: dark bg reads white, white text inside reads black.
+     Over accent-violet content the difference math would drift green, so JS
+     swaps in .cursor-accent to keep the disc on-brand there. */
+  background: #fff;
+  mix-blend-mode: difference;
+}
+.cursor-dot.cursor-invert.cursor-accent {
+  background: var(--accent);
 }
 .cursor-dot.cursor-invert.cursor-press {
   width: 42px;
