@@ -139,7 +139,28 @@ export default function Hero() {
             href={hero.ctaSecondary.href}
             className="group inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-8 py-4 font-medium backdrop-blur-sm transition-[transform,border-color,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform hover:scale-[1.035] hover:border-accent/70 hover:bg-accent/[0.08]"
           >
-            <span className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110">🎙️</span>
+            <svg
+              viewBox="0 0 24 24"
+              width="17"
+              height="17"
+              fill="none"
+              aria-hidden
+              className="text-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-[-8deg] group-hover:scale-110"
+            >
+              {/* handset */}
+              <path
+                d="M6.6 3.5c.5-.15 1.03.09 1.26.55l1.2 2.4c.2.42.12.92-.22 1.24l-1.1 1.03a.6.6 0 0 0-.13.7 9.5 9.5 0 0 0 4.02 4.02.6.6 0 0 0 .7-.13l1.03-1.1c.32-.34.82-.42 1.24-.22l2.4 1.2c.46.23.7.76.55 1.26l-.6 2a1.6 1.6 0 0 1-1.76 1.13C9.9 19.9 4.1 14.1 3.37 7.36A1.6 1.6 0 0 1 4.5 5.6z"
+                fill="currentColor"
+              />
+              {/* signal waves */}
+              <path
+                d="M14.5 4.2a5.4 5.4 0 0 1 5.3 5.3M14.2 7.4a2.4 2.4 0 0 1 2.4 2.4"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                className="origin-center transition-opacity duration-500 group-hover:opacity-100 opacity-70"
+              />
+            </svg>
             {hero.ctaSecondary.label}
           </a>
         </motion.div>
