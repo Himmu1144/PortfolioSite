@@ -138,6 +138,11 @@ body {
   align-items: center;
   overflow: hidden;
   isolation: isolate;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ripple-cta:hover,
+.ripple-cta:focus-visible {
+  transform: scale(1.045);
 }
 .ripple-cta-fill {
   position: absolute;
@@ -147,7 +152,7 @@ body {
   height: 26px;
   border-radius: 9999px;
   transform: translate(-50%, -50%) scale(0);
-  transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 0;
   pointer-events: none;
 }
@@ -168,7 +173,9 @@ body {
   color: var(--tc);
 }
 @media (prefers-reduced-motion: reduce) {
-  .ripple-cta-fill { transition-duration: 200ms; }
+  .ripple-cta-fill { transition-duration: 240ms; }
+  .ripple-cta:hover,
+  .ripple-cta:focus-visible { transform: none; }
 }
 
 /* ---------- Cursor-spotlight cards ---------- */
