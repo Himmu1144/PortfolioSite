@@ -21,27 +21,26 @@ type Props = {
 
 type Phase = "form" | "launching" | "sent";
 
-/**
- * TODO(brevo): `sendEnquiry` is a stub — it resolves without delivering
- * anything. Wire it to Brevo (or any transactional provider) BEFORE deploying,
- * otherwise every submission is silently dropped. The mailto fallback under the
- * button is the only working route until then.
- */
+/** Posts the enquiry to the Brevo-backed route handler. */
 async function sendEnquiry(payload: {
   name: string;
   email: string;
   brief: string;
   offer: string | null;
 }) {
-  if (process.env.NODE_ENV !== "production") {
-    // Until Brevo is wired, at least surface the payload while developing.
-    console.debug("[launch] enquiry (not sent — stub):", payload);
-  }
-  await new Promise((r) => setTimeout(r, 400));
+  const res = await fetch("/api/launch", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`send failed: ${res.status}`);
   return { ok: true as const };
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const SEND_FAILED =
+  "Transmission failed — please email me directly using the link below.";
 
 /** Fixed spark vectors so the burst is identical every launch. */
 const SPARKS = [
@@ -379,18 +378,34 @@ export default function LaunchModal({
     const payload = { name, email, brief, offer: offerName ?? null };
 
     if (reduced) {
-      await sendEnquiry(payload);
-      setPhase("sent");
+      try {
+        await sendEnquiry(payload);
+        setPhase("sent");
+      } catch {
+        setPhase("form");
+        setErrors({ form: SEND_FAILED });
+      }
       return;
     }
 
     // Ignition → liftoff runs on its own timeline; the request goes out
-    // underneath it so the animation is never waiting on the network.
+    // underneath it so the animation is never waiting on the network. If the
+    // send fails we drop back to the form rather than faking a success.
     setPhase("launching");
-    const sending = sendEnquiry(payload);
-    await new Promise((r) => setTimeout(r, 1800));
-    await sending;
-    setPhase("sent");
+    const sending = sendEnquiry(payload).then(
+      () => true,
+      () => false,
+    );
+    const [delivered] = await Promise.all([
+      sending,
+      new Promise((r) => setTimeout(r, 1800)),
+    ]);
+    if (delivered) {
+      setPhase("sent");
+    } else {
+      setPhase("form");
+      setErrors({ form: SEND_FAILED });
+    }
   };
 
   if (!mounted) return null;
@@ -604,6 +619,15 @@ export default function LaunchModal({
                         <p className="mt-1 text-[11px] text-red-400">{errors.brief}</p>
                       )}
                     </div>
+
+                    {errors.form && (
+                      <p
+                        role="alert"
+                        className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-[12px] leading-relaxed text-red-300"
+                      >
+                        {errors.form}
+                      </p>
+                    )}
 
                     <button
                       type="submit"
