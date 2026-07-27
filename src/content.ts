@@ -8,7 +8,7 @@ export const identity = {
   name: "Himanshu Sharma",
   role: "Full-stack & AI developer",
   location: "India · working US/EU hours",
-  email: "himmu1144@gmail.com",
+  email: "himanshu@thesoloshipper.com",
   linkedin: "[LINKEDIN-URL]",
   github: "[GITHUB-URL]",
   calendar: "[CALENDAR-URL]",
@@ -727,7 +727,7 @@ export const workProjects: WorkProject[] = [
 ];
 
 /** Inbox the offer CTAs open a pre-filled draft to. */
-export const inquiryEmail = "himmu5056@gmail.com";
+export const inquiryEmail = "himanshu@thesoloshipper.com";
 
 /**
  * Builds a `mailto:` with subject and body pre-filled, so a visitor only has to
