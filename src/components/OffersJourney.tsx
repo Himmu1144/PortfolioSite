@@ -455,7 +455,9 @@ function MissionCard({ index }: { index: number }) {
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex items-center gap-6 border-t border-border pt-3">
+      {/* Two fixed columns: the Flight-time label would otherwise start
+          wherever the price text ends, shifting between cards. */}
+      <div className="mt-4 grid grid-cols-2 items-start gap-4 border-t border-border pt-3">
         <div>
           <p className="text-[9px] uppercase tracking-[0.25em] text-faint">Fuel</p>
           <p className="mt-0.5 text-sm font-semibold">
