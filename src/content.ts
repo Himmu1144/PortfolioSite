@@ -845,20 +845,24 @@ export const offers: Offer[] = [
 
 export const howIWork = [
   {
-    title: "Milestone-based payment",
-    detail: "You pay per delivered milestone — not big upfront bets.",
+    title: "Milestone based payment",
+    detail:
+      "Payment is split across delivered milestones, so you're never funding a big bet upfront.",
   },
   {
     title: "Proof before payment",
-    detail: "First working module delivered before most of the payment is due.",
+    detail:
+      "First working module delivered before most of the payment is due except the small advance for project kickoff.",
   },
   {
-    title: "US-hours availability",
-    detail: "I overlap with US/EU working hours for calls and quick turnarounds.",
+    title: "US/EU hours availability",
+    detail:
+      "I overlap with US and EU working hours, so calls and quick turnarounds happen the same day.",
   },
   {
-    title: "Async video updates",
-    detail: "Short Loom updates on progress — see it working, don't read about it.",
+    title: "You see progress, not reports",
+    detail:
+      "Short video walkthroughs of what's actually built, plus a quick call whenever something needs a real conversation.",
   },
 ];
 
