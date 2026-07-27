@@ -377,6 +377,7 @@ export const workCategories: WorkCategory[] = [
     blurb:
       "VibeSync, Mentos and other things built for the joy of it — a VS Code extension that makes AI coding ambient, and more.",
     image: "[IMG-EXPERIMENTS]",
+    cover: "/work/vibesync/demo-poster.jpg",
     details: [
       {
         title: "VibeSync",
