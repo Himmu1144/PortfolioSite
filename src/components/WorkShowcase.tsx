@@ -785,6 +785,19 @@ export default function WorkShowcase() {
     setOpenProject(0);
   }, [openCat]);
 
+  // Offer cards (section 3) deep-link straight into a case study. The panel is
+  // portaled and fixed, so it opens in place — closing returns the visitor to
+  // exactly where they were rather than dumping them in the sky map.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      const idx = workCategories.findIndex((c) => c.id === id);
+      if (idx >= 0) setOpenCat(idx);
+    };
+    window.addEventListener("open-work", onOpen);
+    return () => window.removeEventListener("open-work", onOpen);
+  }, []);
+
   // Lock page scroll while the detail panel is open
   useEffect(() => {
     document.documentElement.style.overflow = openCat !== null ? "hidden" : "";

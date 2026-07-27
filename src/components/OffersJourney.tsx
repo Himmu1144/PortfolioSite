@@ -444,6 +444,9 @@ function MissionCard({ index }: { index: number }) {
       <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-xl font-bold">
         {offer.name}
       </h3>
+      <p className="mt-2 text-[13px] leading-snug text-foreground/80">
+        {offer.promise}
+      </p>
       <ul className="mt-3 space-y-1.5">
         {offer.scope.map((s) => (
           <li key={s} className="flex gap-2 text-xs leading-relaxed text-muted">
@@ -476,9 +479,35 @@ function MissionCard({ index }: { index: number }) {
           </p>
         </div>
       </div>
+      {offer.proof && (
+        <button
+          type="button"
+          onClick={() => {
+            if (offer.proof?.workId) {
+              window.dispatchEvent(
+                new CustomEvent("open-work", { detail: offer.proof.workId }),
+              );
+            }
+          }}
+          className="group/proof mt-3 flex w-full items-start gap-1.5 text-left text-[11px] leading-snug text-muted transition-colors hover:text-accent"
+        >
+          <span>
+            {offer.proof.label}
+            {offer.proof.value && (
+              <>
+                {" "}
+                <span className="placeholder">{offer.proof.value}</span>
+              </>
+            )}
+          </span>
+          <span className="ml-auto shrink-0 text-accent transition-transform duration-300 group-hover/proof:translate-x-0.5">
+            →
+          </span>
+        </button>
+      )}
       <a
         href="#contact"
-        className="mt-4 block rounded-lg bg-accent py-2.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-background transition-all duration-300 hover:shadow-[0_0_24px_rgba(124,92,255,0.5)]"
+        className="mt-3 block rounded-lg bg-accent py-2.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-background transition-all duration-300 hover:shadow-[0_0_24px_rgba(124,92,255,0.5)]"
       >
         Initiate launch →
       </a>

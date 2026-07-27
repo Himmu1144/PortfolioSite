@@ -726,39 +726,65 @@ export const workProjects: WorkProject[] = [
   },
 ];
 
-export const offers = [
+export type Offer = {
+  name: string;
+  /** One-line promise shown under the title. */
+  promise: string;
+  scope: string[];
+  price: string;
+  turnaround: string;
+  /** Credibility line above the CTA. `workId` deep-links to that case study. */
+  proof?: { label: string; value?: string; workId?: string };
+};
+
+export const offers: Offer[] = [
   {
-    name: "AI Voice Receptionist",
+    name: "AI Voice Agent Setup",
+    promise:
+      "Your business answers every call, 24/7, in a natural human voice.",
     scope: [
-      "Voice agent answering your business line 24/7",
-      "Trained on your services, pricing, FAQs",
-      "Books appointments into your calendar",
-      "Call summaries delivered to you",
+      "Custom voice agent trained on your business, scripts, and FAQs",
+      "Books appointments straight into your calendar",
+      "Call transcripts, recordings, and summaries after every call",
+      "Handoff to a human when it matters, plus CRM/lead logging",
     ],
-    price: "[PRICE-VOICE]",
-    turnaround: "[TURNAROUND-VOICE]",
+    price: "From $500 setup",
+    turnaround: "5–7 days",
+    proof: {
+      label: "Call my live demo agent",
+      value: "[DEMO-NUMBER]",
+      workId: "ai-voice-agents",
+    },
   },
   {
-    name: "WhatsApp Automation Flow",
+    name: "WhatsApp & Messaging Automation",
+    promise:
+      "Follow up with every lead automatically — where they actually reply.",
     scope: [
-      "WhatsApp Business API setup + Meta template approvals",
-      "Automated flows tied to your lead/order statuses",
-      "PDF generation & delivery (invoices, estimates, receipts)",
-      "Compliance handled — no banned numbers",
+      "Official WhatsApp Business API setup and template approvals",
+      "Status-triggered flows — welcome, reminders, follow-ups, re-engagement",
+      "Auto-generated PDFs — quotes, invoices, receipts — sent in-chat",
+      "Connected to your CRM, or built into a new one",
     ],
-    price: "[PRICE-WHATSAPP]",
-    turnaround: "[TURNAROUND-WHATSAPP]",
+    price: "From $500",
+    turnaround: "5–7 days",
+    proof: {
+      label: "Running in production on 10,600+ leads",
+      workId: "internal-tools",
+    },
   },
   {
-    name: "AI Workflow Automation",
+    name: "Custom CRM & AI Automation",
+    promise: "The internal system your business actually runs on.",
     scope: [
-      "n8n / Make workflow design & build",
-      "OpenAI / Gemini / Claude API integrations",
-      "Connected to your existing tools (CRM, sheets, email)",
-      "Documented + handed over, or maintained monthly",
+      "Custom CRM — lead pipelines, role-based access, dashboards, reporting",
+      "AI where it pays off — lead scoring, summaries, extraction, drafting",
+      "Workflow automation (n8n / Make) and third-party API integrations",
+      "Rescue work — fix, secure, and productionize an app that was AI-built",
     ],
-    price: "[PRICE-WORKFLOW]",
-    turnaround: "[TURNAROUND-WORKFLOW]",
+    price: "From $1,200",
+    turnaround: "2–3 weeks",
+    proof: { label: "See case studies", workId: "crm-systems" },
   },
 ];
 
