@@ -35,6 +35,221 @@ async function sendEnquiry(_payload: {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Rock silhouettes for the drifting debris — irregular so they read as rock. */
+const ROCK_SHAPES = [
+  [
+    [-1, -0.55],
+    [0.15, -1],
+    [1, -0.2],
+    [0.7, 0.75],
+    [-0.35, 1],
+    [-1, 0.35],
+  ],
+  [
+    [-0.9, -0.7],
+    [0.45, -0.95],
+    [1, 0.1],
+    [0.35, 0.9],
+    [-0.7, 0.7],
+  ],
+] as const;
+
+/**
+ * The console's own sky: stars that repel from the cursor, meteor debris
+ * drifting left→right, and the occasional shooting star — the same behaviour as
+ * the hero / journey / orbit fields so the modal sits inside the world rather
+ * than blanking it out.
+ */
+function ConsoleStars() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let w = 0;
+    let h = 0;
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width;
+      h = rect.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const stars = Array.from({ length: 190 }, () => ({
+      hx: Math.random(),
+      hy: Math.random(),
+      ox: 0,
+      oy: 0,
+      r: 0.25 + Math.random() * 0.9,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.12 + Math.random() * 0.4,
+      violet: Math.random() < 0.22,
+    }));
+
+    const rocks = Array.from({ length: 5 }, (_, i) => ({
+      x: Math.random(),
+      y: 0.12 + Math.random() * 0.76,
+      ox: 0,
+      oy: 0,
+      s: 5 + Math.random() * 7,
+      vx: 0.012 + Math.random() * 0.016,
+      spin: (Math.random() - 0.5) * 0.5,
+      rot: Math.random() * Math.PI * 2,
+      shape: ROCK_SHAPES[i % ROCK_SHAPES.length],
+    }));
+
+    let shooter: { x: number; y: number; vx: number; vy: number; life: number } | null =
+      null;
+    let nextShot = 1.5 + Math.random() * 4;
+
+    let mx = -9999;
+    let my = -9999;
+    const onMove = (e: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      mx = e.clientX - rect.left;
+      my = e.clientY - rect.top;
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
+
+    let raf: number;
+    let last = performance.now();
+    const draw = (now: number) => {
+      raf = requestAnimationFrame(draw);
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      const t = now / 1000;
+      ctx.clearRect(0, 0, w, h);
+
+      for (const s of stars) {
+        const homeX = s.hx * w;
+        const homeY = s.hy * h;
+        const dx = homeX + s.ox - mx;
+        const dy = homeY + s.oy - my;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < 8100 && distSq > 0.01) {
+          const dist = Math.sqrt(distSq);
+          const f = ((90 - dist) / 90) * 2.4;
+          s.ox += (dx / dist) * f;
+          s.oy += (dy / dist) * f;
+        }
+        s.ox *= 0.92;
+        s.oy *= 0.92;
+        const tw = reduced ? 0.6 : 0.5 + 0.35 * Math.sin(t * s.speed + s.phase);
+        ctx.beginPath();
+        ctx.arc(homeX + s.ox, homeY + s.oy, s.r * (0.8 + 0.3 * tw), 0, Math.PI * 2);
+        ctx.fillStyle = s.violet
+          ? `rgba(146,116,255,${0.12 + 0.34 * tw})`
+          : `rgba(235,235,245,${0.1 + 0.3 * tw})`;
+        ctx.fill();
+      }
+
+      for (const rk of rocks) {
+        if (!reduced) {
+          rk.x += rk.vx * dt;
+          rk.rot += rk.spin * dt;
+          if (rk.x > 1.08) rk.x = -0.08;
+        }
+        const px = rk.x * w;
+        const py = rk.y * h;
+        const dx = px + rk.ox - mx;
+        const dy = py + rk.oy - my;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < 14400 && distSq > 0.01) {
+          const dist = Math.sqrt(distSq);
+          const f = ((120 - dist) / 120) * 2.8;
+          rk.ox += (dx / dist) * f;
+          rk.oy += (dy / dist) * f;
+        }
+        rk.ox *= 0.93;
+        rk.oy *= 0.93;
+
+        ctx.save();
+        ctx.translate(px + rk.ox, py + rk.oy);
+        ctx.rotate(rk.rot);
+        ctx.beginPath();
+        rk.shape.forEach(([vx, vy], i) => {
+          const x = vx * rk.s;
+          const y = vy * rk.s;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = "rgba(12,12,19,0.92)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(150,120,255,0.42)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (!reduced) {
+        nextShot -= dt;
+        if (!shooter && nextShot <= 0) {
+          shooter = {
+            x: Math.random() * w * 0.5,
+            y: Math.random() * h * 0.4,
+            vx: 420 + Math.random() * 180,
+            vy: 180 + Math.random() * 90,
+            life: 1,
+          };
+          nextShot = 4 + Math.random() * 6;
+        }
+        if (shooter) {
+          shooter.x += shooter.vx * dt;
+          shooter.y += shooter.vy * dt;
+          shooter.life -= dt * 0.85;
+          if (shooter.life <= 0 || shooter.x > w + 60) {
+            shooter = null;
+          } else {
+            const tail = 90;
+            const nx = shooter.vx / Math.hypot(shooter.vx, shooter.vy);
+            const ny = shooter.vy / Math.hypot(shooter.vx, shooter.vy);
+            const g = ctx.createLinearGradient(
+              shooter.x,
+              shooter.y,
+              shooter.x - nx * tail,
+              shooter.y - ny * tail,
+            );
+            g.addColorStop(0, `rgba(226,218,255,${0.85 * shooter.life})`);
+            g.addColorStop(1, "rgba(146,116,255,0)");
+            ctx.strokeStyle = g;
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(shooter.x, shooter.y);
+            ctx.lineTo(shooter.x - nx * tail, shooter.y - ny * tail);
+            ctx.stroke();
+          }
+        }
+      }
+    };
+    raf = requestAnimationFrame(draw);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("mousemove", onMove);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      aria-hidden
+    />
+  );
+}
+
 export default function LaunchModal({
   open,
   offerName,
@@ -123,12 +338,15 @@ export default function LaunchModal({
       {open && (
         <motion.div
           data-lenis-prevent
-          className="fixed inset-0 z-[95] flex items-center justify-center overflow-y-auto bg-background/85 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[95] flex items-center justify-center overflow-y-auto bg-background/50 p-4 backdrop-blur-xl"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={() => phase !== "launching" && onClose()}
         >
+          {/* The scene behind stays visible (blurred); this is the live layer on
+              top of it — stars, drifting meteors, the odd shooting star. */}
+          <ConsoleStars />
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -138,7 +356,7 @@ export default function LaunchModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98, transition: { duration: 0.2 } }}
             transition={{ duration: 0.45, ease: EASE }}
-            className="relative my-auto w-full max-w-[440px] overflow-hidden rounded-2xl border border-accent/30 bg-surface/95 shadow-[0_0_60px_rgba(124,92,255,0.16)] backdrop-blur-xl"
+            className="relative z-10 my-auto w-full max-w-[440px] overflow-hidden rounded-2xl border border-accent/30 bg-surface/95 shadow-[0_0_60px_rgba(124,92,255,0.16)] backdrop-blur-xl"
           >
             {/* HUD hairline across the top of the console */}
             <div
