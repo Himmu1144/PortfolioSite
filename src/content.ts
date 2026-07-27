@@ -521,7 +521,11 @@ export type OrbitClient = {
   color: string;
   built: string;
   outcome?: string;
+  /** Category id the "View case study" button opens. */
   workId?: string;
+  /** Which project inside that category (matched on ProjectDetail.title).
+   *  Without it the panel lands on the category's first project. */
+  workProject?: string;
 };
 
 export const orbitClients: OrbitClient[] = [
@@ -540,6 +544,7 @@ export const orbitClients: OrbitClient[] = [
       "Custom CRM with WhatsApp automation, telephony integration and an admin panel. Also built their website.",
     outcome: "10,600+ leads in production",
     workId: "crm-systems",
+    workProject: "OnlyBigCars",
   },
   {
     name: "LexTalk World",
@@ -548,6 +553,7 @@ export const orbitClients: OrbitClient[] = [
     built:
       "Custom CRM with email integration and automated follow-ups across their events.",
     workId: "crm-systems",
+    workProject: "LexTalk World",
   },
   {
     name: "VahanOne",
@@ -556,6 +562,7 @@ export const orbitClients: OrbitClient[] = [
     built:
       "SaaS for instant car price estimates from photos, plus full vehicle records (insurance, challan, PUC) from a registration number.",
     workId: "web-saas",
+    workProject: "VahanOne",
   },
   {
     name: "StockGeeks",
@@ -571,6 +578,7 @@ export const orbitClients: OrbitClient[] = [
     built:
       "A complete education platform for interactive study, practice and mock tests.",
     workId: "web-saas",
+    workProject: "AiEdukator",
   },
   {
     name: "ClickAway Creators",

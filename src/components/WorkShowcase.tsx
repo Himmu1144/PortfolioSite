@@ -780,19 +780,30 @@ export default function WorkShowcase() {
     setAimDeg(deg);
   }, [active]);
 
-  // Reset project index when opening a new category
-  useEffect(() => {
-    setOpenProject(0);
-  }, [openCat]);
+  /** Open a category, optionally at a specific project. Category and project
+   *  are set together — a reset-on-change effect used to stomp the project
+   *  index back to 0 right after a deep link set it. */
+  const openCategory = (index: number, project = 0) => {
+    setOpenProject(project);
+    setOpenCat(index);
+  };
 
   // Offer cards (section 3) deep-link straight into a case study. The panel is
   // portaled and fixed, so it opens in place — closing returns the visitor to
   // exactly where they were rather than dumping them in the sky map.
   useEffect(() => {
     const onOpen = (e: Event) => {
-      const id = (e as CustomEvent<string>).detail;
+      const detail = (e as CustomEvent<string | { id: string; project?: string }>)
+        .detail;
+      const id = typeof detail === "string" ? detail : detail?.id;
+      const wanted = typeof detail === "string" ? undefined : detail?.project;
       const idx = workCategories.findIndex((c) => c.id === id);
-      if (idx >= 0) setOpenCat(idx);
+      if (idx < 0) return;
+      const projects = workCategories[idx].details;
+      const p = wanted && projects
+        ? Math.max(0, projects.findIndex((d) => d.title === wanted))
+        : 0;
+      openCategory(idx, p);
     };
     window.addEventListener("open-work", onOpen);
     return () => window.removeEventListener("open-work", onOpen);
@@ -879,7 +890,7 @@ export default function WorkShowcase() {
                   ref={(el) => {
                     constellationRefs.current[i] = el;
                   }}
-                  onClick={() => setOpenCat(i)}
+                  onClick={() => openCategory(i)}
                   className="pointer-events-auto absolute cursor-pointer"
                   style={{
                     left: `${pos.constellation.x}%`,
@@ -905,13 +916,13 @@ export default function WorkShowcase() {
                 {/* Annotation layer: it no longer inherits the glyph's box.
                     The label opens the same panel as its constellation. */}
                 <div
-                  onClick={() => setOpenCat(i)}
+                  onClick={() => openCategory(i)}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
-                      setOpenCat(i);
+                      openCategory(i);
                     }
                   }}
                   aria-label={`Open ${c.name}`}
@@ -961,7 +972,7 @@ export default function WorkShowcase() {
                       ref={(el) => {
                         cardRefs.current[i] = el;
                       }}
-                      onClick={() => setOpenCat(i)}
+                      onClick={() => openCategory(i)}
                       initial={{
                         opacity: 0,
                         x: pos.card.enterFrom === "left" ? -20 : 20,
@@ -1053,7 +1064,7 @@ export default function WorkShowcase() {
             return (
               <div key={c.id}>
                 <button
-                  onClick={() => setOpenCat(i)}
+                  onClick={() => openCategory(i)}
                   className="flex w-full items-baseline gap-3 py-2 text-left"
                   style={{ opacity: isActive ? 1 : 0.3 }}
                 >

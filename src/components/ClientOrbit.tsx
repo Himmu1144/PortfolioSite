@@ -85,7 +85,7 @@ const NODES: OrbitNode[] = [
     start: 42,
     period: 63,
     size: 54,
-    kind: "moon",
+    kind: "banded",
     color: { light: "#8d72d4", mid: "#50338b", dark: "#160e2b", rim: "#bdaaff" },
     label: "AIEDUKATOR",
   },
@@ -488,7 +488,7 @@ function ClientCard({
   /** Keeps the card alive while the pointer is on it, not the planet. */
   onHold: () => void;
   onRelease: () => void;
-  onOpenWork: (workId: string) => void;
+  onOpenWork: (workId: string, project?: string) => void;
 }) {
   const client = orbitClients[index];
   const node = NODES[index];
@@ -538,7 +538,7 @@ function ClientCard({
           {client.workId && (
             <button
               type="button"
-              onClick={() => onOpenWork(client.workId!)}
+              onClick={() => onOpenWork(client.workId!, client.workProject)}
               className="group/cs mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] transition-opacity hover:opacity-75"
               style={{ color: client.color }}
             >
@@ -855,7 +855,7 @@ export default function ClientOrbit() {
                 transform={`translate(${point.x} ${point.y})`}
                 role={canExplore ? "button" : undefined}
                 tabIndex={canExplore ? 0 : undefined}
-                className={canExplore ? "cursor-pointer" : undefined}
+                className={canExplore ? "client-orbit-hit cursor-pointer" : undefined}
                 onClick={(event) => {
                   if (!canExplore) return;
                   event.stopPropagation();
@@ -891,10 +891,12 @@ export default function ClientOrbit() {
                 point={activeCard.point}
                 onHold={cancelHide}
                 onRelease={hideClient}
-                onOpenWork={(workId) => {
+                onOpenWork={(workId, project) => {
                   hideClientNow();
                   window.dispatchEvent(
-                    new CustomEvent("open-work", { detail: workId }),
+                    new CustomEvent("open-work", {
+                      detail: { id: workId, project },
+                    }),
                   );
                 }}
               />

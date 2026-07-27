@@ -1175,6 +1175,19 @@ body {
   .gc-kid, .gc-post, .gc-finish, .gc-contact-note { transition: none; }
 }
 
+/* ---------- Client orbit: keyboard-only focus ring ----------
+   The planets are focusable for keyboard users, but the browser's default
+   outline also drew a hard box on mouse click. :focus-visible keeps the ring
+   for tab navigation and drops it for pointer input. */
+.client-orbit-hit:focus {
+  outline: none;
+}
+.client-orbit-hit:focus-visible {
+  outline: 2px solid rgba(150, 120, 255, 0.85);
+  outline-offset: 8px;
+  border-radius: 10px;
+}
+
 /* ---------- Launch console: engine rumble while the rocket ignites ---------- */
 .lm-rumble {
   animation: lm-rumble 0.26s linear infinite;
