@@ -285,7 +285,7 @@ function ContactFinish({ arrived }: { arrived: boolean }) {
         <span className="gc-note-tail is-top-right" aria-hidden />
         <p className="gc-contact-eyebrow">{arrived ? "TRANSMISSION READY" : "GROUND CHANNEL"}</p>
         <h3>Let&apos;s build something great.</h3>
-        {arrived && <p className="gc-arrival-message">Happy to answer anything, even if you&apos;re just exploring.</p>}
+        {arrived && <p className="gc-arrival-message">Happy to answer anything, even if you&apos;re just exploring. Just send a hi.</p>}
         <a href={`mailto:${identity.email}`} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><MailIcon /></span>{identity.email}</a>
         <a {...contactLink(identity.github)} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><GithubIcon /></span>GitHub</a>
         <a {...contactLink(identity.twitter)} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><XIcon /></span>X / Twitter</a>
