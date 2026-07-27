@@ -568,6 +568,12 @@ export default function OffersJourney() {
   const [launchFor, setLaunchFor] = useState<number | -1 | null>(null);
 
   useEffect(() => {
+    const handler = () => setLaunchFor(-1);
+    window.addEventListener("open-launch", handler);
+    return () => window.removeEventListener("open-launch", handler);
+  }, []);
+
+  useEffect(() => {
     const path = pathRef.current;
     const wrap = wrapRef.current;
     if (!path || !wrap) return;

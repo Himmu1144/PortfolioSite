@@ -141,8 +141,8 @@ export default function Hero() {
           >
             <svg
               viewBox="0 0 24 24"
-              width="17"
-              height="17"
+              width="21"
+              height="21"
               fill="none"
               aria-hidden
               className="text-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-[-8deg] group-hover:scale-110"

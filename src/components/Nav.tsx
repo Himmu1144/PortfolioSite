@@ -9,7 +9,7 @@ const LINKS = [
   { label: "Work", href: "#work" },
   { label: "Services", href: "#services" },
   { label: "Process", href: "#process" },
-  { label: "Contact", href: "#contact" },
+  { label: "Contact", href: null }, // opens launch modal
 ];
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -79,8 +79,11 @@ export default function Nav() {
           {/* Wordmark */}
           <a
             href="#top"
-            onClick={() => setOpen(false)}
-            className="font-[family-name:var(--font-display)] text-lg font-bold tracking-wide"
+            onClick={() => {
+              setOpen(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="font-[family-name:var(--font-display)] text-lg font-bold tracking-wide cursor-pointer"
           >
             himanshu<span className="text-accent">.</span>
           </a>
@@ -88,9 +91,12 @@ export default function Nav() {
           {/* LET'S TALK */}
           <div className="flex justify-end">
             <Magnetic strength={0.2}>
-              <a
-                href="#contact"
-                onClick={() => setOpen(false)}
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  window.dispatchEvent(new CustomEvent("open-launch"));
+                }}
                 className="group flex items-center gap-2 text-sm font-medium tracking-[0.2em] uppercase hover:text-accent transition-colors"
               >
                 <span className="hidden sm:inline">Let&apos;s talk</span>
@@ -98,7 +104,7 @@ export default function Nav() {
                 <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   ↗
                 </span>
-              </a>
+              </button>
             </Magnetic>
           </div>
         </nav>
@@ -117,11 +123,17 @@ export default function Nav() {
             <div className="mx-auto flex h-full max-w-6xl flex-col justify-center px-6">
               <nav className="flex flex-col gap-2">
                 {LINKS.map((link, i) => (
-                  <span key={link.href} className="overflow-hidden">
+                  <span key={link.label} className="overflow-hidden">
                     <motion.a
-                      href={link.href}
-                      onClick={() => setOpen(false)}
-                      className="group flex w-fit items-baseline gap-4 font-[family-name:var(--font-display)] text-5xl font-bold uppercase leading-tight md:text-7xl hover:text-accent transition-colors"
+                      href={link.href ?? undefined}
+                      onClick={(e) => {
+                        if (!link.href) {
+                          e.preventDefault();
+                          window.dispatchEvent(new CustomEvent("open-launch"));
+                        }
+                        setOpen(false);
+                      }}
+                      className="group flex w-fit cursor-pointer items-baseline gap-4 font-[family-name:var(--font-display)] text-5xl font-bold uppercase leading-tight md:text-7xl hover:text-accent transition-colors"
                       initial={{ y: "110%" }}
                       animate={{ y: 0 }}
                       exit={{ y: "110%" }}
@@ -155,8 +167,30 @@ export default function Nav() {
                 >
                   {identity.email}
                 </a>
-                <span className="placeholder">{identity.linkedin}</span>
-                <span className="placeholder">{identity.github}</span>
+                <a
+                  href={identity.twitter}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground transition-colors"
+                >
+                  Twitter
+                </a>
+                <a
+                  href={identity.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground transition-colors"
+                >
+                  GitHub
+                </a>
+                <a
+                  href={identity.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground transition-colors"
+                >
+                  LinkedIn
+                </a>
               </motion.div>
             </div>
           </motion.div>
