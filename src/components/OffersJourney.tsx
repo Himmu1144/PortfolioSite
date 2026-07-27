@@ -62,20 +62,26 @@ const PLANETS: PlanetDef[] = [
   },
 ];
 
-/** The kid's scarf — also drawn on top in violet so it reads as cloth. */
-const KID_SCARF =
-  "M 0.8 -18.2 Q -3.4 -18.6 -6.8 -20.4 Q -9.2 -21.8 -11.2 -20.2 Q -9.0 -19.2 -6.2 -18.2 Q -3.0 -17.0 0.6 -16.6 Z";
+/** Canopy outline. Filled and stroked separately so no hard line is drawn
+ *  across the hull where the glass meets it. */
+const CANOPY =
+  "M -7 -10.4 C -8.5 -18 -4 -21.6 1.5 -21.9 C 8 -22.3 13 -16.6 17.5 -10.4";
 
-/** Scarf, leg, arm, torso, head — rendered twice by the caller (rim + body). */
-function KidParts() {
+/** The kid at the controls — a plain dark silhouette. No rim stroke: the lit
+ *  glass already separates it, and a rim only made it muddy behind the canopy. */
+function Pilot() {
   return (
-    <>
-      <path d={KID_SCARF} />
-      <path d="M 1.6 -11.6 Q 6.8 -10.4 9.2 -6.2 L 11.4 -4.2 Q 12.6 -3.3 11.2 -2.0 L 9.4 -2.9 Q 7.3 -4.3 6.3 -5.9 Q 4.3 -8.9 0.8 -9.4 Z" />
-      <path d="M 4.4 -17.4 Q 9.8 -17.0 13.2 -13.6 Q 14.8 -12.0 12.6 -10.4 Q 9.0 -13.2 4.0 -14.2 Z" />
-      <path d="M -3.4 -11 Q -4.0 -15 -1.6 -17.6 Q 2.2 -19.0 6.0 -17.0 Q 5.8 -13.6 5.6 -11 Z" />
-      <circle cx={3} cy={-21.6} r={4.4} />
-    </>
+    <g fill="#0C0C13">
+      <path
+        d="M 3.8 -13.8 Q 6.4 -13.2 8.0 -12.2"
+        fill="none"
+        stroke="#0C0C13"
+        strokeWidth={2.5}
+        strokeLinecap="round"
+      />
+      <path d="M -3.0 -10.4 Q -3.7 -13.2 -1.5 -14.4 Q 2.2 -15.5 4.5 -13.7 Q 4.5 -11.9 4.3 -10.4 Z" />
+      <circle cx={1.3} cy={-17} r={3.9} />
+    </g>
   );
 }
 
@@ -900,6 +906,12 @@ export default function OffersJourney() {
               <stop offset="55%" stopColor="rgba(124,92,255,0.06)" />
               <stop offset="100%" stopColor="rgba(124,92,255,0)" />
             </radialGradient>
+            {/* Canopy glass: lit from the top-back so the dark pilot inside
+                still reads as a silhouette at the scene's true size. */}
+            <linearGradient id="oj-canopy-glass" x1="0" y1="0" x2="0.35" y2="1">
+              <stop offset="0%" stopColor="rgba(196,176,255,0.55)" />
+              <stop offset="100%" stopColor="rgba(140,110,255,0.30)" />
+            </linearGradient>
             <radialGradient id="oj-halo-ice">
               <stop offset="0%" stopColor="rgba(150,220,255,0.15)" />
               <stop offset="55%" stopColor="rgba(120,180,255,0.05)" />
@@ -1082,24 +1094,27 @@ export default function OffersJourney() {
               {/* hull */}
               <path d="M 36 0 C 30 -8 16 -11 2 -11 L -18 -10 Q -24 -10 -24 -6 L -24 6 Q -24 10 -18 10 L 2 11 C 16 11 30 8 36 0 Z" />
             </g>
-            {/* porthole — moved forward so the kid's leg never crosses it */}
-            <circle cx={22} cy={0} r={4.6} fill="rgba(124,92,255,0.9)" />
-            <circle cx={23.2} cy={-1} r={1.6} fill="rgba(255,255,255,0.85)" />
-            {/* Kid astride. Drawn as a violet union underneath and the dark body
-                on top: one colour per pass means overlapping limbs never leave
-                interior outlines, which is what made the old figure a scribble. */}
-            <g
-              fill="rgba(183,164,255,0.65)"
-              stroke="rgba(183,164,255,0.65)"
-              strokeWidth={1.5}
-              strokeLinejoin="round"
-            >
-              <KidParts />
-            </g>
-            <g fill="#0C0C13">
-              <KidParts />
-            </g>
-            <path d={KID_SCARF} fill="rgba(124,92,255,0.8)" />
+            {/* porthole — sits ahead of the canopy */}
+            <circle cx={25} cy={0} r={4} fill="rgba(124,92,255,0.9)" />
+            <circle cx={25.9} cy={-0.9} r={1.4} fill="rgba(255,255,255,0.85)" />
+            {/* Jet-style bubble canopy: glass first, pilot inside it, then the
+                arc and a highlight on top so the glass reads as being in front. */}
+            <path d={`${CANOPY} Z`} fill="url(#oj-canopy-glass)" />
+            <Pilot />
+            <path
+              d={CANOPY}
+              fill="none"
+              stroke="rgba(206,192,255,0.9)"
+              strokeWidth={1.1}
+              strokeLinecap="round"
+            />
+            <path
+              d="M -4.6 -13.6 C -5.6 -18.2 -2.2 -20.4 0.8 -20.8"
+              fill="none"
+              stroke="rgba(255,255,255,0.5)"
+              strokeWidth={0.9}
+              strokeLinecap="round"
+            />
           </g>
 
           {/* Mission cards, anchored in scene coordinates */}
