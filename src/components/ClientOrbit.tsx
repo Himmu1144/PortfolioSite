@@ -37,7 +37,7 @@ const NODES: OrbitNode[] = [
     size: 30,
     kind: "rocky",
     color: { light: "#9b82c8", mid: "#5a3c87", dark: "#171027", rim: "#c3aeec" },
-    label: "FIDELITY",
+    label: "FEDILITY",
   },
   {
     clientIndex: 1,
@@ -476,7 +476,20 @@ function AsteroidField() {
   );
 }
 
-function ClientCard({ index, point }: { index: number; point: { x: number; y: number } }) {
+function ClientCard({
+  index,
+  point,
+  onHold,
+  onRelease,
+  onOpenWork,
+}: {
+  index: number;
+  point: { x: number; y: number };
+  /** Keeps the card alive while the pointer is on it, not the planet. */
+  onHold: () => void;
+  onRelease: () => void;
+  onOpenWork: (workId: string) => void;
+}) {
   const client = orbitClients[index];
   const node = NODES[index];
   const opensLeft = point.x > 980;
@@ -495,18 +508,46 @@ function ClientCard({ index, point }: { index: number; point: { x: number; y: nu
     >
       <path d={`M ${lineStartX} ${lineY} L ${lineEndX} ${lineY} L ${lineEndX} ${cardY + 78}`} fill="none" stroke={client.color} strokeWidth="1.2" opacity="0.82" />
       <circle cx={lineStartX} cy={lineY} r="3" fill="#ffffff" />
-      <foreignObject x={cardX} y={cardY} width="330" height="196">
-        <div className="rounded-2xl border border-accent/25 bg-surface/85 p-5 shadow-[0_0_44px_rgba(124,92,255,0.16)] backdrop-blur-md">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.26em]" style={{ color: client.color }}>
-            {client.name}
-          </p>
-          <p className="mt-4 text-sm leading-relaxed text-muted">
-            <span className="placeholder">{client.built}</span>
-          </p>
-          {client.outcome && <p className="mt-3 text-sm font-medium text-foreground">{client.outcome}</p>}
-          <a href={client.workId ? `#work` : "#work"} className="mt-5 inline-flex text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: client.color }}>
-            View case study →
-          </a>
+      <foreignObject x={cardX} y={cardY} width="330" height="260" overflow="visible">
+        <div
+          className="pointer-events-auto rounded-2xl border border-accent/25 bg-surface/90 p-5 shadow-[0_0_44px_rgba(124,92,255,0.16)] backdrop-blur-md"
+          onPointerEnter={onHold}
+          onPointerLeave={onRelease}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[rgba(245,244,250,0.96)]">
+              {client.logo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={client.logo} alt="" className="h-7 w-7 object-contain" />
+              )}
+            </span>
+            <p
+              className="text-[11px] font-semibold uppercase leading-tight tracking-[0.2em]"
+              style={{ color: client.color }}
+            >
+              {client.name}
+            </p>
+          </div>
+          <p className="mt-3.5 text-[13px] leading-relaxed text-muted">{client.built}</p>
+          {client.outcome && (
+            <p className="mt-3 text-sm font-semibold" style={{ color: client.color }}>
+              {client.outcome}
+            </p>
+          )}
+          {client.workId && (
+            <button
+              type="button"
+              onClick={() => onOpenWork(client.workId!)}
+              className="group/cs mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] transition-opacity hover:opacity-75"
+              style={{ color: client.color }}
+            >
+              View case study
+              <span className="transition-transform duration-300 group-hover/cs:translate-x-0.5">
+                →
+              </span>
+            </button>
+          )}
         </div>
       </foreignObject>
     </motion.g>
@@ -623,16 +664,40 @@ export default function ClientOrbit() {
     };
   }, []);
 
+  /** Leaving the planet used to kill the card instantly, which made the card's
+   *  own controls unreachable — the pointer can't cross the gap. A short grace
+   *  period plus the card holding itself open fixes that. */
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelHide = () => {
+    if (hideTimer.current) {
+      clearTimeout(hideTimer.current);
+      hideTimer.current = null;
+    }
+  };
+
   const showClient = (index: number) => {
     if (NODES[index].clientIndex === undefined) return;
+    cancelHide();
     hoverRef.current = index;
     setActiveCard({ index, point: { ...pointsRef.current[index] } });
   };
 
   const hideClient = () => {
+    cancelHide();
+    hideTimer.current = setTimeout(() => {
+      hoverRef.current = null;
+      setActiveCard(null);
+    }, 220);
+  };
+
+  const hideClientNow = () => {
+    cancelHide();
     hoverRef.current = null;
     setActiveCard(null);
   };
+
+  useEffect(() => cancelHide, []);
 
   const adjustZoom = (delta: number) => {
     const cam = camRef.current;
@@ -820,7 +885,20 @@ export default function ClientOrbit() {
             );
           })}
           <AnimatePresence>
-            {activeCard && <ClientCard index={activeCard.index} point={activeCard.point} />}
+            {activeCard && (
+              <ClientCard
+                index={activeCard.index}
+                point={activeCard.point}
+                onHold={cancelHide}
+                onRelease={hideClient}
+                onOpenWork={(workId) => {
+                  hideClientNow();
+                  window.dispatchEvent(
+                    new CustomEvent("open-work", { detail: workId }),
+                  );
+                }}
+              />
+            )}
           </AnimatePresence>
          </g>
         </g>

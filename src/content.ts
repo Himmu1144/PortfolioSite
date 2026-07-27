@@ -526,46 +526,58 @@ export type OrbitClient = {
 
 export const orbitClients: OrbitClient[] = [
   {
-    name: "Fidelity Software Solutions",
+    name: "Fedility Soft Solutions",
     logo: "/clients/fidelity.png",
     color: "#F60016",
-    built: "[CLIENT-1-SYSTEM]",
+    built:
+      "A voice-agent platform they use to build and deliver AI voice agents to their own clients.",
   },
   {
     name: "OnlyBigCars",
     logo: "/clients/onlybigcars.png",
     color: "#E71B22",
-    built: "[CLIENT-2-SYSTEM]",
+    built:
+      "Custom CRM with WhatsApp automation, telephony integration and an admin panel. Also built their website.",
+    outcome: "10,600+ leads in production",
+    workId: "crm-systems",
   },
   {
     name: "LexTalk World",
     logo: "/clients/lextalkworld.png",
     color: "#F7CA00",
-    built: "[CLIENT-3-SYSTEM]",
+    built:
+      "Custom CRM with email integration and automated follow-ups across their events.",
+    workId: "crm-systems",
   },
   {
     name: "VahanOne",
     logo: "/clients/vahanone.png",
     color: "#C99E37",
-    built: "[CLIENT-4-SYSTEM]",
+    built:
+      "SaaS for instant car price estimates from photos, plus full vehicle records (insurance, challan, PUC) from a registration number.",
+    workId: "web-saas",
   },
   {
     name: "StockGeeks",
     logo: "/clients/stockgeeks.png",
     color: "#13F41E",
-    built: "[CLIENT-5-SYSTEM]",
+    built:
+      "Bloomberg-terminal-style AI stock analyst that tracks watchlists, reads news and reports, and cross-checks multiple LLMs for unbiased daily predictions. Also built their website.",
   },
   {
     name: "AiEdukator",
     logo: "/clients/aiedukator.png",
     color: "#417CE7",
-    built: "[CLIENT-6-SYSTEM]",
+    built:
+      "A complete education platform for interactive study, practice and mock tests.",
+    workId: "web-saas",
   },
   {
     name: "ClickAway Creators",
     logo: "/clients/clickaway.png",
     color: "#F77F1E",
-    built: "[CLIENT-7-SYSTEM]",
+    built:
+      "Android and iOS apps for lawyers: event details, ticketing and in-app networking.",
   },
 ];
 
