@@ -354,9 +354,45 @@ export const workCategories: WorkCategory[] = [
   {
     id: "internal-tools",
     name: "Internal Tools",
-    tag: "[INTERNAL-TOOLS-TAG]",
-    blurb: "[INTERNAL-TOOLS-DETAILS] — details coming.",
+    tag: "Automated reporting · in production",
+    blurb:
+      "An automated reporting system that pulls data from the CRM, iOS and Android apps, website and ad channels, then pushes scheduled business reports straight to the owner's WhatsApp.",
     image: "[IMG-TOOLS]",
+    cover: "/work/internal-tools/shot2.jpg",
+    details: [
+      {
+        title: "Automated Business Reports",
+        cover: "/work/internal-tools/shot2.jpg",
+        tag: "Car-servicing company · in production",
+        summary:
+          "A reporting system built for a car-servicing company whose data was spread across the CRM, their iOS and Android apps, the website, checkout, and paid and organic ad channels. It consolidates all of it and generates image reports automatically — three times a day (morning, afternoon and evening) plus monthly — and delivers them to the owner's WhatsApp, so the business can be read from a phone without anyone opening a dashboard. Each report breaks down lead volume by source with month-to-date figures against the previous month and the percentage change, conversion counts and rates per channel, lead quality split across retail, luxury, duplicate and test leads, and per-agent conversion performance for the day.",
+        gallery: [
+          {
+            src: "/work/internal-tools/shot1.jpg",
+            fit: "contain",
+            caption:
+              "Reports arrive on the owner's WhatsApp on schedule — no dashboard to open",
+          },
+          {
+            src: "/work/internal-tools/shot2.jpg",
+            caption:
+              "Month-to-date order and lead flow by source, with change against the previous month",
+          },
+          {
+            src: "/work/internal-tools/shot3.jpg",
+            fit: "contain",
+            caption:
+              "Lead quality per source — retail, luxury, duplicate and test leads separated out",
+          },
+          {
+            src: "/work/internal-tools/shot4.jpg",
+            fit: "contain",
+            caption:
+              "Per-agent conversion performance for the day (names redacted)",
+          },
+        ],
+      },
+    ],
     // Corona Borealis — open semicircle arc (crown)
     constellation: {
       points: [
