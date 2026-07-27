@@ -160,10 +160,41 @@ export const workCategories: WorkCategory[] = [
   {
     id: "ai-automations",
     name: "AI Automations",
-    tag: "n8n · WhatsApp · AI APIs",
+    tag: "n8n · HubSpot · AI enrichment",
     blurb:
-      "Workflow automations wired into real operations — n8n / Make pipelines, WhatsApp Business API flows with Meta approvals handled, OpenAI / Gemini / Claude integrations.",
+      "AI-enriched B2B lead pipelines wired into real sales operations — leads gathered and verified from the web, scored for confidence, and synced straight into the CRM.",
     image: "[IMG-AUTOMATIONS]",
+    cover: "/work/automations/shot2.jpg",
+    details: [
+      {
+        title: "AI Lead Enrichment Pipeline",
+        cover: "/work/automations/shot2.jpg",
+        tag: "B2B lead enrichment · client project",
+        summary:
+          "A client's sales team was losing time on incomplete B2B lead data. I built an automated enrichment pipeline: you choose the industry you want leads from, and the workflow gathers matching businesses from the web, verifies them by checking which ones have live websites, then scrapes those sites for the details sales actually needs and consolidates everything in one place. An AI step judges how closely the scraped data matches its source and attaches a confidence score — records at 85% or above sync straight through to HubSpot, while anything below that threshold is flagged for review instead of quietly polluting the CRM. Requests are spaced out so the scraping stays within limits. The client reported 80% faster lead qualification and 25% higher conversion, with the sales team spending their time on high-potential prospects instead of research.",
+        stack: [
+          "n8n",
+          "HubSpot",
+          "Google Sheets",
+          "Web Scraping",
+          "AI Confidence Scoring",
+        ],
+        gallery: [
+          {
+            src: "/work/automations/shot1.jpg",
+            fit: "contain",
+            caption:
+              "Intake — HubSpot contacts and sheet updates trigger the pipeline, filtering for leads that need enrichment",
+          },
+          {
+            src: "/work/automations/shot2.jpg",
+            fit: "contain",
+            caption:
+              "Enrichment — scraped data is AI-scored for accuracy, then routed by an 85% confidence threshold back to Sheets and HubSpot",
+          },
+        ],
+      },
+    ],
     // Cassiopeia — W shape (5 stars zigzagging)
     constellation: {
       points: [
