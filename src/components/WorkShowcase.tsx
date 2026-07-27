@@ -889,9 +889,20 @@ export default function WorkShowcase() {
                   <Constellation cat={c} active={isActive} />
                 </div>
 
-                {/* Annotation layer: it no longer inherits the glyph's box. */}
+                {/* Annotation layer: it no longer inherits the glyph's box.
+                    The label opens the same panel as its constellation. */}
                 <div
-                  className={`absolute z-20 whitespace-nowrap transition-opacity duration-500 ${
+                  onClick={() => setOpenCat(i)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setOpenCat(i);
+                    }
+                  }}
+                  aria-label={`Open ${c.name}`}
+                  className={`pointer-events-auto absolute z-20 cursor-pointer whitespace-nowrap transition-opacity duration-500 ${
                     pos.label.align === "center"
                       ? "-translate-x-1/2 text-center"
                       : pos.label.align === "right"
