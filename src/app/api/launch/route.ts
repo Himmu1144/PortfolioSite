@@ -10,6 +10,13 @@ import { inquiryEmail } from "@/content";
  */
 
 const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
+
+/**
+ * Sending from a different address on the same authenticated domain avoids the
+ * self-addressed from/to pattern some providers treat as suspicious. No mailbox
+ * is needed for it — replies go to the visitor via `replyTo`.
+ */
+const SENDER_EMAIL = "noreply@thesoloshipper.com";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX = { name: 120, email: 200, brief: 4000, offer: 120 };
 
@@ -85,7 +92,7 @@ export async function POST(request: Request) {
         accept: "application/json",
       },
       body: JSON.stringify({
-        sender: { name: "The Solo Shipper", email: inquiryEmail },
+        sender: { name: "The Solo Shipper", email: SENDER_EMAIL },
         to: [{ email: inquiryEmail, name: "Himanshu" }],
         replyTo: { email: clean.email, name: clean.name },
         subject,
