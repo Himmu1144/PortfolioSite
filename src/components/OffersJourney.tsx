@@ -62,6 +62,23 @@ const PLANETS: PlanetDef[] = [
   },
 ];
 
+/** The kid's scarf — also drawn on top in violet so it reads as cloth. */
+const KID_SCARF =
+  "M 0.8 -18.2 Q -3.4 -18.6 -6.8 -20.4 Q -9.2 -21.8 -11.2 -20.2 Q -9.0 -19.2 -6.2 -18.2 Q -3.0 -17.0 0.6 -16.6 Z";
+
+/** Scarf, leg, arm, torso, head — rendered twice by the caller (rim + body). */
+function KidParts() {
+  return (
+    <>
+      <path d={KID_SCARF} />
+      <path d="M 1.6 -11.6 Q 6.8 -10.4 9.2 -6.2 L 11.4 -4.2 Q 12.6 -3.3 11.2 -2.0 L 9.4 -2.9 Q 7.3 -4.3 6.3 -5.9 Q 4.3 -8.9 0.8 -9.4 Z" />
+      <path d="M 4.4 -17.4 Q 9.8 -17.0 13.2 -13.6 Q 14.8 -12.0 12.6 -10.4 Q 9.0 -13.2 4.0 -14.2 Z" />
+      <path d="M -3.4 -11 Q -4.0 -15 -1.6 -17.6 Q 2.2 -19.0 6.0 -17.0 Q 5.8 -13.6 5.6 -11 Z" />
+      <circle cx={3} cy={-21.6} r={4.4} />
+    </>
+  );
+}
+
 /** How close (in path-fraction) the rocket must be for a card to show. */
 const WINDOW = 0.085;
 /** The ride begins where the route passes this scene point (near the
@@ -1064,16 +1081,25 @@ export default function OffersJourney() {
               <path d="M -24 -5 L -31 -4 Q -33 0 -31 4 L -24 5 Z" />
               {/* hull */}
               <path d="M 36 0 C 30 -8 16 -11 2 -11 L -18 -10 Q -24 -10 -24 -6 L -24 6 Q -24 10 -18 10 L 2 11 C 16 11 30 8 36 0 Z" />
-              {/* kid astride: scarf, head, torso, arm gripping, leg over hull */}
-              <path d="M -4 -20 Q -12 -23 -17 -20 Q -12 -18 -5 -17.5 Z" fill="rgba(124,92,255,0.55)" />
-              <circle cx={0} cy={-19} r={5.6} />
-              <path d="M -9 -10 Q -10 -17 -3 -17.5 Q 4 -17.5 3.5 -11 Z" />
-              <path d="M 1 -15 Q 8 -13 12 -8 L 10 -6 Q 5 -10 -1 -12 Z" />
-              <path d="M -7 -11 Q -7 -4 -2 0 L -5 1.5 Q -10 -3 -10 -10 Z" />
             </g>
-            {/* porthole */}
-            <circle cx={12} cy={0} r={4.6} fill="rgba(124,92,255,0.9)" />
-            <circle cx={13.2} cy={-1} r={1.6} fill="rgba(255,255,255,0.85)" />
+            {/* porthole — moved forward so the kid's leg never crosses it */}
+            <circle cx={22} cy={0} r={4.6} fill="rgba(124,92,255,0.9)" />
+            <circle cx={23.2} cy={-1} r={1.6} fill="rgba(255,255,255,0.85)" />
+            {/* Kid astride. Drawn as a violet union underneath and the dark body
+                on top: one colour per pass means overlapping limbs never leave
+                interior outlines, which is what made the old figure a scribble. */}
+            <g
+              fill="rgba(183,164,255,0.65)"
+              stroke="rgba(183,164,255,0.65)"
+              strokeWidth={1.5}
+              strokeLinejoin="round"
+            >
+              <KidParts />
+            </g>
+            <g fill="#0C0C13">
+              <KidParts />
+            </g>
+            <path d={KID_SCARF} fill="rgba(124,92,255,0.8)" />
           </g>
 
           {/* Mission cards, anchored in scene coordinates */}
