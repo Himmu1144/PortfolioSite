@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { offers, inquiryMailto } from "@/content";
+import { offers } from "@/content";
+import LaunchModal from "@/components/LaunchModal";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -451,7 +452,13 @@ function DebrisField({
 }
 
 /* ================= mission card ================= */
-function MissionCard({ index }: { index: number }) {
+function MissionCard({
+  index,
+  onLaunch,
+}: {
+  index: number;
+  onLaunch: (index: number) => void;
+}) {
   const offer = offers[index];
   return (
     <motion.div
@@ -530,12 +537,13 @@ function MissionCard({ index }: { index: number }) {
           </span>
         </button>
       )}
-      <a
-        href={inquiryMailto(offer.name)}
-        className="mt-3 block rounded-lg bg-accent py-2.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-background transition-all duration-300 hover:shadow-[0_0_24px_rgba(124,92,255,0.5)]"
+      <button
+        type="button"
+        onClick={() => onLaunch(index)}
+        className="mt-3 block w-full rounded-lg bg-accent py-2.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-background transition-all duration-300 hover:shadow-[0_0_24px_rgba(124,92,255,0.5)]"
       >
         Initiate launch →
-      </a>
+      </button>
     </motion.div>
   );
 }
@@ -556,6 +564,8 @@ export default function OffersJourney() {
   const [activeCard, setActiveCard] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const [endVisible, setEndVisible] = useState(false);
+  /** Which offer the launch console is open for; -1 = generic (journey's end). */
+  const [launchFor, setLaunchFor] = useState<number | -1 | null>(null);
 
   useEffect(() => {
     const path = pathRef.current;
@@ -1129,7 +1139,9 @@ export default function OffersJourney() {
             >
               <div className="pointer-events-auto">
                 <AnimatePresence>
-                  {activeCard === i && <MissionCard index={i} />}
+                  {activeCard === i && (
+                    <MissionCard index={i} onLaunch={setLaunchFor} />
+                  )}
                 </AnimatePresence>
               </div>
             </foreignObject>
@@ -1149,12 +1161,13 @@ export default function OffersJourney() {
               <p className="text-sm leading-relaxed text-muted">
                 Your project isn&apos;t on this map yet.
               </p>
-              <a
-                href={inquiryMailto()}
+              <button
+                type="button"
+                onClick={() => setLaunchFor(-1)}
                 className="mt-3 inline-block rounded-lg border border-accent/40 bg-surface/70 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-accent backdrop-blur-sm transition-all duration-300 hover:bg-accent hover:text-background hover:shadow-[0_0_28px_rgba(124,92,255,0.45)]"
               >
                 Chart it with me →
-              </a>
+              </button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -1188,16 +1201,26 @@ export default function OffersJourney() {
                   </li>
                 ))}
               </ul>
-              <a
-                href={inquiryMailto(offer.name)}
-                className="mt-4 block rounded-lg bg-accent py-2.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-background"
+              <button
+                type="button"
+                onClick={() => setLaunchFor(i)}
+                className="mt-4 block w-full rounded-lg bg-accent py-2.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-background"
               >
                 Initiate launch →
-              </a>
+              </button>
             </div>
           ))}
         </div>
       </section>
+
+      <LaunchModal
+        open={launchFor !== null}
+        offerName={
+          launchFor !== null && launchFor >= 0 ? offers[launchFor].name : null
+        }
+        missionIndex={launchFor !== null && launchFor >= 0 ? launchFor : null}
+        onClose={() => setLaunchFor(null)}
+      />
     </div>
   );
 }
