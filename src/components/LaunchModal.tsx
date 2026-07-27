@@ -35,6 +35,61 @@ async function sendEnquiry(_payload: {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Fixed spark vectors so the burst is identical every launch. */
+const SPARKS = [
+  { x: -54, y: 26 },
+  { x: -32, y: 40 },
+  { x: -12, y: 34 },
+  { x: 14, y: 42 },
+  { x: 36, y: 28 },
+  { x: 58, y: 38 },
+  { x: -70, y: 14 },
+  { x: 72, y: 18 },
+];
+
+/** The journey rocket, stood upright — canopy, pilot and all. */
+function LaunchRocket() {
+  return (
+    <svg viewBox="-26 -34 52 78" className="h-28 w-20 overflow-visible" aria-hidden>
+      {/* exhaust plume */}
+      <path
+        d="M -7 22 Q 0 46 7 22 Q 0 30 -7 22 Z"
+        fill="rgba(124,92,255,0.75)"
+        className="rocket-flame"
+      />
+      <path
+        d="M -4 22 Q 0 38 4 22 Q 0 27 -4 22 Z"
+        fill="rgba(255,255,255,0.9)"
+        className="rocket-flame"
+      />
+      <g
+        fill="#0C0C13"
+        stroke="rgba(183,164,255,0.7)"
+        strokeWidth={1}
+        strokeLinejoin="round"
+      >
+        {/* fins */}
+        <path d="M -8 8 L -18 22 Q -21 25 -21 20 L -18 8 Z" />
+        <path d="M 8 8 L 18 22 Q 21 25 21 20 L 18 8 Z" />
+        {/* hull */}
+        <path d="M 0 -32 C 7 -22 10 -10 10 2 L 8 20 Q 0 23 -8 20 L -10 2 C -10 -10 -7 -22 0 -32 Z" />
+      </g>
+      {/* canopy + pilot, same language as the journey rocket */}
+      <path
+        d="M -6.6 -6 C -7.6 -14 -4 -18.6 0 -19 C 4.6 -19.4 7.6 -14 8.2 -6 Z"
+        fill="rgba(170,145,255,0.45)"
+      />
+      <circle cx="0" cy="-11.5" r="3.1" fill="#0C0C13" />
+      <path
+        d="M -6.6 -6 C -7.6 -14 -4 -18.6 0 -19 C 4.6 -19.4 7.6 -14 8.2 -6"
+        fill="none"
+        stroke="rgba(206,192,255,0.9)"
+        strokeWidth={1}
+      />
+    </svg>
+  );
+}
+
 /** Rock silhouettes for the drifting debris — irregular so they read as rock. */
 const ROCK_SHAPES = [
   [
@@ -259,7 +314,6 @@ export default function LaunchModal({
   const reduced = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [phase, setPhase] = useState<Phase>("form");
-  const [count, setCount] = useState(3);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [brief, setBrief] = useState("");
@@ -272,7 +326,6 @@ export default function LaunchModal({
   useEffect(() => {
     if (!open) return;
     setPhase("form");
-    setCount(3);
     setErrors({});
     const t = setTimeout(() => firstFieldRef.current?.focus(), 260);
     return () => clearTimeout(t);
@@ -311,15 +364,12 @@ export default function LaunchModal({
       return;
     }
 
+    // Ignition → liftoff runs on its own timeline; the request goes out
+    // underneath it so the animation is never waiting on the network.
     setPhase("launching");
-    // Ignition beat: 3 · 2 · 1 while the request goes out.
     const sending = sendEnquiry(payload);
-    for (let n = 3; n >= 1; n--) {
-      setCount(n);
-      await new Promise((r) => setTimeout(r, 380));
-    }
+    await new Promise((r) => setTimeout(r, 1800));
     await sending;
-    await new Promise((r) => setTimeout(r, 620)); // let the rocket clear frame
     setPhase("sent");
   };
 
@@ -347,6 +397,35 @@ export default function LaunchModal({
           {/* The scene behind stays visible (blurred); this is the live layer on
               top of it — stars, drifting meteors, the odd shooting star. */}
           <ConsoleStars />
+
+          {/* Liftoff — the rocket rises out of the console and clears frame,
+              trailing the same violet comet tail as the journey. */}
+          <AnimatePresence>
+            {phase === "launching" && !reduced && (
+              <motion.div
+                className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2"
+                initial={{ y: 250, opacity: 0 }}
+                animate={{ y: -820, opacity: [0, 1, 1, 1, 0] }}
+                transition={{
+                  duration: 1.25,
+                  delay: 0.5,
+                  ease: [0.5, 0, 0.35, 1],
+                  opacity: { times: [0, 0.12, 0.5, 0.85, 1], duration: 1.25, delay: 0.5 },
+                }}
+                aria-hidden
+              >
+                {/* comet tail, drawn under the rocket */}
+                <span
+                  className="absolute left-1/2 top-[88px] h-[420px] w-[3px] -translate-x-1/2 rounded-full"
+                  style={{
+                    background:
+                      "linear-gradient(to bottom, rgba(196,178,255,0.85), rgba(124,92,255,0.35) 35%, transparent 100%)",
+                  }}
+                />
+                <LaunchRocket />
+              </motion.div>
+            )}
+          </AnimatePresence>
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -364,7 +443,25 @@ export default function LaunchModal({
               aria-hidden
             />
 
-            <div className="p-6">
+            {/* Engine glow building at the console base during ignition */}
+            <AnimatePresence>
+              {phase === "launching" && (
+                <motion.div
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-40"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: [0, 1, 1, 0.2] }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 1.8, times: [0, 0.3, 0.6, 1] }}
+                  style={{
+                    background:
+                      "radial-gradient(ellipse 55% 100% at 50% 100%, rgba(196,178,255,0.55) 0%, rgba(124,92,255,0.35) 35%, transparent 72%)",
+                  }}
+                  aria-hidden
+                />
+              )}
+            </AnimatePresence>
+
+            <div className={`p-6 ${phase === "launching" ? "lm-rumble" : ""}`}>
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-accent">
@@ -422,6 +519,15 @@ export default function LaunchModal({
                     key="form"
                     onSubmit={submit}
                     initial={false}
+                    animate={
+                      phase === "launching"
+                        ? {
+                            opacity: 0,
+                            filter: "blur(4px)",
+                            transition: { duration: 0.5, delay: 0.35 },
+                          }
+                        : { opacity: 1, filter: "blur(0px)" }
+                    }
                     exit={{ opacity: 0, transition: { duration: 0.2 } }}
                     className="mt-6 space-y-4"
                   >
@@ -485,14 +591,7 @@ export default function LaunchModal({
                       className="relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-lg bg-accent py-3 text-xs font-semibold uppercase tracking-[0.2em] text-background transition-shadow duration-300 hover:shadow-[0_0_28px_rgba(124,92,255,0.5)] disabled:cursor-default"
                     >
                       {phase === "launching" ? (
-                        <motion.span
-                          key={count}
-                          initial={{ opacity: 0, scale: 0.7 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          className="font-[family-name:var(--font-display)] text-base"
-                        >
-                          {count}
-                        </motion.span>
+                        <span className="tracking-[0.3em]">Ignition</span>
                       ) : (
                         <>
                           <span aria-hidden>▲</span> Initiate launch
@@ -514,33 +613,25 @@ export default function LaunchModal({
               </AnimatePresence>
             </div>
 
-            {/* Liftoff: the same silhouette + comet tail as the journey rocket */}
+            {/* Ignition sparks scattering off the console base */}
             <AnimatePresence>
-              {phase === "launching" && !reduced && (
-                <motion.svg
-                  className="pointer-events-none absolute bottom-16 left-1/2 -ml-3 h-10 w-6 overflow-visible"
-                  viewBox="-12 -16 24 32"
-                  initial={{ y: 0, opacity: 0 }}
-                  animate={{ y: -560, opacity: [0, 1, 1, 0] }}
-                  transition={{ duration: 1.5, delay: 0.75, ease: [0.4, 0, 0.2, 1] }}
-                  aria-hidden
-                >
-                  <path
-                    d="M 0 22 L 0 6"
-                    stroke="rgba(124,92,255,0.55)"
-                    strokeWidth="3"
-                    strokeLinecap="round"
+              {phase === "launching" &&
+                !reduced &&
+                SPARKS.map((sp, i) => (
+                  <motion.span
+                    key={i}
+                    className="pointer-events-none absolute bottom-6 left-1/2 h-1 w-1 rounded-full bg-accent"
+                    initial={{ opacity: 0, x: 0, y: 0, scale: 1 }}
+                    animate={{
+                      opacity: [0, 1, 0],
+                      x: sp.x,
+                      y: sp.y,
+                      scale: [1, 0.4],
+                    }}
+                    transition={{ duration: 0.7, delay: 0.45 + i * 0.03 }}
+                    aria-hidden
                   />
-                  <path
-                    d="M 0 -14 C 4 -8 6 -2 6 4 L 3 10 L -3 10 L -6 4 C -6 -2 -4 -8 0 -14 Z"
-                    fill="#0C0C13"
-                    stroke="rgba(183,164,255,0.8)"
-                    strokeWidth="1"
-                    strokeLinejoin="round"
-                  />
-                  <circle cx="0" cy="-1" r="2" fill="rgba(124,92,255,0.95)" />
-                </motion.svg>
-              )}
+                ))}
             </AnimatePresence>
           </motion.div>
         </motion.div>
