@@ -37,7 +37,7 @@ const NODES: OrbitNode[] = [
     size: 30,
     kind: "rocky",
     color: { light: "#9b82c8", mid: "#5a3c87", dark: "#171027", rim: "#c3aeec" },
-    label: "[CLIENT-1]",
+    label: "FIDELITY",
   },
   {
     clientIndex: 1,
@@ -47,7 +47,7 @@ const NODES: OrbitNode[] = [
     size: 47,
     kind: "banded",
     color: { light: "#9274cf", mid: "#563a8d", dark: "#171026", rim: "#bfaaf1" },
-    label: "[CLIENT-2]",
+    label: "ONLYBIGCARS",
   },
   {
     clientIndex: 2,
@@ -57,7 +57,7 @@ const NODES: OrbitNode[] = [
     size: 54,
     kind: "banded",
     color: { light: "#a489df", mid: "#674aa7", dark: "#211238", rim: "#d0bdff" },
-    label: "[CLIENT-3]",
+    label: "LEXTALK WORLD",
   },
   {
     clientIndex: 3,
@@ -67,7 +67,7 @@ const NODES: OrbitNode[] = [
     size: 48,
     kind: "rocky",
     color: { light: "#b65e91", mid: "#733354", dark: "#271128", rim: "#e9a7c8" },
-    label: "[CLIENT-4]",
+    label: "VAHANONE",
   },
   {
     clientIndex: 4,
@@ -77,7 +77,7 @@ const NODES: OrbitNode[] = [
     size: 55,
     kind: "ringed",
     color: { light: "#9b80e6", mid: "#563e9b", dark: "#17102f", rim: "#c7b4ff" },
-    label: "[CLIENT-5]",
+    label: "STOCKGEEKS",
   },
   {
     clientIndex: 5,
@@ -87,7 +87,7 @@ const NODES: OrbitNode[] = [
     size: 54,
     kind: "moon",
     color: { light: "#8d72d4", mid: "#50338b", dark: "#160e2b", rim: "#bdaaff" },
-    label: "[CLIENT-6]",
+    label: "AIEDUKATOR",
   },
   {
     clientIndex: 6,
@@ -97,7 +97,7 @@ const NODES: OrbitNode[] = [
     size: 60,
     kind: "rocky",
     color: { light: "#d38a4f", mid: "#804127", dark: "#251019", rim: "#f5a45c" },
-    label: "[CLIENT-7]",
+    label: "CLICKAWAY",
   },
   {
     radius: 730,
@@ -355,12 +355,37 @@ function Planet({
         </g>
       )}
 
+      {/* Client badge. Logos sit on a light chip rather than the dark disc:
+          several of these marks are part-black (VahanOne, LexTalk), which would
+          disappear against a dark fill, and a white silhouette flattens the
+          detailed ones (AiEdukator) into a blob. */}
       <g transform={`translate(0 ${badgeY})`}>
-        <circle r="22" fill="rgba(7,7,13,0.88)" stroke={client?.color ?? "rgba(190,176,255,0.65)"} strokeWidth={active ? "1.8" : "1.2"} />
-        <circle r="17" fill="none" stroke="rgba(255,255,255,0.14)" />
-        <text y="4.5" fill="rgba(255,255,255,0.9)" fontSize={initial === "+" ? "23" : "9"} fontWeight="700" letterSpacing={initial === "+" ? "0" : "1.4"} textAnchor="middle">
-          {initial}
-        </text>
+        {client?.logo ? (
+          <>
+            <circle
+              r="22"
+              fill="rgba(245,244,250,0.96)"
+              stroke={client.color}
+              strokeWidth={active ? "2.2" : "1.2"}
+            />
+            <image
+              href={client.logo}
+              x="-17"
+              y="-17"
+              width="34"
+              height="34"
+              preserveAspectRatio="xMidYMid meet"
+            />
+          </>
+        ) : (
+          <>
+            <circle r="22" fill="rgba(7,7,13,0.88)" stroke="rgba(190,176,255,0.65)" strokeWidth={active ? "1.8" : "1.2"} />
+            <circle r="17" fill="none" stroke="rgba(255,255,255,0.14)" />
+            <text y="4.5" fill="rgba(255,255,255,0.9)" fontSize="23" fontWeight="700" textAnchor="middle">
+              {initial}
+            </text>
+          </>
+        )}
       </g>
       <text y={labelY} fill={active ? client?.color ?? "#7C5CFF" : "rgba(236,233,247,0.78)"} fontSize="11" fontWeight="600" letterSpacing="3" textAnchor="middle">
         {node.label}
