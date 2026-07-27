@@ -726,6 +726,34 @@ export const workProjects: WorkProject[] = [
   },
 ];
 
+/** Inbox the offer CTAs open a pre-filled draft to. */
+export const inquiryEmail = "himmu5056@gmail.com";
+
+/**
+ * Builds a `mailto:` with subject and body pre-filled, so a visitor only has to
+ * fill the blanks and hit send. `mailto:` (not a Gmail-specific compose URL) so
+ * it opens whatever mail app they actually use, on desktop and mobile alike.
+ */
+export function inquiryMailto(topic?: string) {
+  const subject = topic ? `Project enquiry: ${topic}` : "New project enquiry";
+  const body = [
+    "Hi Himanshu,",
+    "",
+    topic
+      ? `I'd like to talk about ${topic}.`
+      : "I'd like to talk about a project.",
+    "",
+    "What my business does:",
+    "What I need:",
+    "Timeline:",
+    "",
+    "Thanks,",
+  ].join("\r\n");
+  return `mailto:${inquiryEmail}?subject=${encodeURIComponent(
+    subject,
+  )}&body=${encodeURIComponent(body)}`;
+}
+
 export type Offer = {
   name: string;
   /** One-line promise shown under the title. */

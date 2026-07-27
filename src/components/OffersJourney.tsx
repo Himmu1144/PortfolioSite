@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { offers } from "@/content";
+import { offers, inquiryMailto } from "@/content";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -531,7 +531,7 @@ function MissionCard({ index }: { index: number }) {
         </button>
       )}
       <a
-        href="#contact"
+        href={inquiryMailto(offer.name)}
         className="mt-3 block rounded-lg bg-accent py-2.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-background transition-all duration-300 hover:shadow-[0_0_24px_rgba(124,92,255,0.5)]"
       >
         Initiate launch →
@@ -1150,7 +1150,7 @@ export default function OffersJourney() {
                 Your project isn&apos;t on this map yet.
               </p>
               <a
-                href="#contact"
+                href={inquiryMailto()}
                 className="mt-3 inline-block rounded-lg border border-accent/40 bg-surface/70 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-accent backdrop-blur-sm transition-all duration-300 hover:bg-accent hover:text-background hover:shadow-[0_0_28px_rgba(124,92,255,0.45)]"
               >
                 Chart it with me →
@@ -1189,7 +1189,7 @@ export default function OffersJourney() {
                 ))}
               </ul>
               <a
-                href="#contact"
+                href={inquiryMailto(offer.name)}
                 className="mt-4 block rounded-lg bg-accent py-2.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-background"
               >
                 Initiate launch →
