@@ -1,11 +1,15 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { inquiryEmail, inquiryMailto } from "@/content";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+/** Never-changing store — `useSyncExternalStore` only needs it to tell client
+ *  from server render. */
+const subscribeNoop = () => () => {};
 
 type Props = {
   open: boolean;
@@ -23,12 +27,16 @@ type Phase = "form" | "launching" | "sent";
  * otherwise every submission is silently dropped. The mailto fallback under the
  * button is the only working route until then.
  */
-async function sendEnquiry(_payload: {
+async function sendEnquiry(payload: {
   name: string;
   email: string;
   brief: string;
   offer: string | null;
 }) {
+  if (process.env.NODE_ENV !== "production") {
+    // Until Brevo is wired, at least surface the payload while developing.
+    console.debug("[launch] enquiry (not sent — stub):", payload);
+  }
   await new Promise((r) => setTimeout(r, 400));
   return { ok: true as const };
 }
@@ -312,7 +320,12 @@ export default function LaunchModal({
   onClose,
 }: Props) {
   const reduced = useReducedMotion();
-  const [mounted, setMounted] = useState(false);
+  // SSR-safe "are we on the client yet" without setting state in an effect.
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
   const [phase, setPhase] = useState<Phase>("form");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -320,13 +333,20 @@ export default function LaunchModal({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const firstFieldRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => setMounted(true), []);
+  // Reset whenever it reopens so a second enquiry starts clean. Adjusting state
+  // during render (React's documented pattern) rather than in an effect avoids
+  // the extra commit — and the cascading-render lint rule.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setPhase("form");
+      setErrors({});
+    }
+  }
 
-  // Reset whenever it reopens so a second enquiry starts clean.
   useEffect(() => {
     if (!open) return;
-    setPhase("form");
-    setErrors({});
     const t = setTimeout(() => firstFieldRef.current?.focus(), 260);
     return () => clearTimeout(t);
   }, [open]);
