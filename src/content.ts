@@ -9,9 +9,9 @@ export const identity = {
   role: "Full-stack & AI developer",
   location: "India · working US/EU hours",
   email: "himanshu@thesoloshipper.com",
-  linkedin: "[LINKEDIN-URL]",
-  github: "[GITHUB-URL]",
-  calendar: "[CALENDAR-URL]",
+  linkedin: "https://www.linkedin.com/in/himanshu-sharma-2b10ba21a/",
+  github: "https://github.com/Himmu1144",
+  twitter: "https://x.com/TheSoloShipper",
   demoNumber: "[DEMO-NUMBER]", // Zorrow voice agent live demo line
 };
 

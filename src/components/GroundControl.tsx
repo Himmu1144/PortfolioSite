@@ -80,10 +80,9 @@ const GithubIcon = () => (
     <path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.2 11.39.6.11.82-.26.82-.58l-.02-2.05c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.81 1.1.81 2.22l-.01 3.29c0 .32.22.7.83.58C20.56 22.29 24 17.8 24 12.5 24 5.87 18.63.5 12 .5z" />
   </svg>
 );
-const CalendarIcon = () => (
-  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <rect x="3" y="4.5" width="18" height="16" rx="2" />
-    <path d="M3 9.5h18M8 2.5v4M16 2.5v4" />
+const XIcon = () => (
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden>
+    <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25H8.07l4.71 6.23zm-1.16 17.52h1.83L7.01 4.13H5.04z" />
   </svg>
 );
 
@@ -286,11 +285,11 @@ function ContactFinish({ arrived }: { arrived: boolean }) {
         <span className="gc-note-tail is-top-right" aria-hidden />
         <p className="gc-contact-eyebrow">{arrived ? "TRANSMISSION READY" : "GROUND CHANNEL"}</p>
         <h3>Let&apos;s build something great.</h3>
-        {arrived && <p className="gc-arrival-message">Signal received. Let&apos;s make it real.</p>}
+        {arrived && <p className="gc-arrival-message">Happy to answer anything, even if you&apos;re just exploring.</p>}
         <a href={`mailto:${identity.email}`} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><MailIcon /></span>{identity.email}</a>
         <a {...contactLink(identity.github)} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><GithubIcon /></span>GitHub</a>
+        <a {...contactLink(identity.twitter)} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><XIcon /></span>X / Twitter</a>
         <a {...contactLink(identity.linkedin)} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><LinkedInIcon /></span>LinkedIn</a>
-        <a {...contactLink(identity.calendar)} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><CalendarIcon /></span>Book a call</a>
       </aside>
     </>
   );
@@ -617,8 +616,8 @@ export default function GroundControl() {
           <p className="text-xs font-semibold tracking-[0.24em] text-accent">CONTACT</p><h3 className="mt-2 text-lg font-semibold text-foreground">Let&apos;s build something great.</h3>
           <a href={`mailto:${identity.email}`} className="gc-contact-link mt-3"><span className="gc-contact-icon" aria-hidden><MailIcon /></span>{identity.email}</a>
           <a {...contactLink(identity.github)} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><GithubIcon /></span>GitHub</a>
+          <a {...contactLink(identity.twitter)} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><XIcon /></span>X / Twitter</a>
           <a {...contactLink(identity.linkedin)} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><LinkedInIcon /></span>LinkedIn</a>
-          <a {...contactLink(identity.calendar)} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><CalendarIcon /></span>Book a call</a>
         </div>
       </div>
     </section>
