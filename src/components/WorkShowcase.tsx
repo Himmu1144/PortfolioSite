@@ -1417,7 +1417,9 @@ export default function WorkShowcase() {
                                 className="group/arrow fixed right-3 top-1/2 z-10 flex -translate-y-1/2 items-center transition-transform duration-300 hover:translate-x-1 md:right-6"
                                 aria-label="Next project"
                               >
-                                <svg width="40" height="64" viewBox="0 0 40 64" fill="none" className="drop-shadow-[0_0_12px_rgba(124,92,255,0.3)]">
+                                {/* Smaller on phones so it stops crowding the panel; the
+                                    5:8 ratio is kept so the chevron never distorts. */}
+                                <svg width="40" height="64" viewBox="0 0 40 64" fill="none" className="h-[3.2rem] w-8 drop-shadow-[0_0_12px_rgba(124,92,255,0.3)] md:h-16 md:w-10">
                                   <path d="M26 32 L6 8 L0 8 L20 32 L0 56 L6 56 Z" fill="rgba(124,92,255,0.35)" />
                                   <path d="M40 32 L20 8 L14 8 L34 32 L14 56 L20 56 Z" fill="var(--accent)" />
                                 </svg>
@@ -1429,7 +1431,7 @@ export default function WorkShowcase() {
                                 className="group/arrow fixed left-3 top-1/2 z-10 flex -translate-y-1/2 items-center transition-transform duration-300 hover:-translate-x-1 md:left-6"
                                 aria-label="Previous project"
                               >
-                                <svg width="40" height="64" viewBox="0 0 40 64" fill="none" className="drop-shadow-[0_0_12px_rgba(124,92,255,0.3)]">
+                                <svg width="40" height="64" viewBox="0 0 40 64" fill="none" className="h-[3.2rem] w-8 drop-shadow-[0_0_12px_rgba(124,92,255,0.3)] md:h-16 md:w-10">
                                   <path d="M14 32 L34 8 L40 8 L20 32 L40 56 L34 56 Z" fill="rgba(124,92,255,0.35)" />
                                   <path d="M0 32 L20 8 L26 8 L6 32 L26 56 L20 56 Z" fill="var(--accent)" />
                                 </svg>
