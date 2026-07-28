@@ -519,7 +519,7 @@ function ClientCard({
             <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[rgba(245,244,250,0.96)]">
               {client.logo && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={client.logo} alt="" className="h-7 w-7 object-contain" />
+                <img src={client.logo} alt={`${client.name} logo`} className="h-7 w-7 object-contain" />
               )}
             </span>
             <p
@@ -1097,7 +1097,7 @@ function MobileClientOrbit() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={client.logo}
-                  alt=""
+                  alt={`${client.name} logo`}
                   className="h-7 w-7 object-contain"
                 />
               </span>

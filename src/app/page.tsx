@@ -5,11 +5,13 @@ import WorkShowcase from "@/components/WorkShowcase";
 import OffersJourney from "@/components/OffersJourney";
 import ClientOrbit from "@/components/ClientOrbit";
 import GroundControl from "@/components/GroundControl";
+import JsonLd from "@/components/JsonLd";
 import { identity } from "@/content";
 
 export default function Home() {
   return (
     <main className="flex-1">
+      <JsonLd />
       <Splash />
       <Nav />
       <Hero />

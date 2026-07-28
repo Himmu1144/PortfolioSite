@@ -630,7 +630,7 @@ function Carousel({
   onZoom,
 }: {
   gallery: NonNullable<CaseStudy["gallery"]>;
-  onZoom: (src: string, contain: boolean) => void;
+  onZoom: (src: string, contain: boolean, caption: string) => void;
 }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -688,7 +688,7 @@ function Carousel({
             ) : (
               <button
                 key={g.src}
-                onClick={() => onZoom(g.src, g.fit === "contain")}
+                onClick={() => onZoom(g.src, g.fit === "contain", g.caption)}
                 className={`relative aspect-[16/9] w-full shrink-0 cursor-zoom-in overflow-hidden ${
                   g.fit === "contain" ? "bg-black" : ""
                 }`}
@@ -841,7 +841,7 @@ function MobileWorkJourney({
             {category.cover ? (
               <img
                 src={category.cover}
-                alt=""
+                alt={`${category.name} — ${category.tag}`}
                 className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 group-active:scale-105"
               />
             ) : (
@@ -890,7 +890,7 @@ export default function WorkShowcase() {
   const [openCat, setOpenCat] = useState<number | null>(null);
   const [openProject, setOpenProject] = useState(0);
   const [aimDeg, setAimDeg] = useState<number | null>(null);
-  const [lightbox, setLightbox] = useState<{ src: string; contain: boolean } | null>(null);
+  const [lightbox, setLightbox] = useState<{ src: string; contain: boolean; caption: string } | null>(null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -1143,7 +1143,7 @@ export default function WorkShowcase() {
                             {c.cover ? (
                               <img
                                 src={c.cover}
-                                alt=""
+                                alt={`${c.name} — ${c.tag}`}
                                 className="absolute inset-0 h-full w-full object-cover object-left-top"
                               />
                             ) : (
@@ -1292,8 +1292,8 @@ export default function WorkShowcase() {
                           {d.gallery && (
                             <Carousel
                               gallery={d.gallery}
-                              onZoom={(src, contain) =>
-                                setLightbox({ src, contain })
+                              onZoom={(src, contain, caption) =>
+                                setLightbox({ src, contain, caption })
                               }
                             />
                           )}
@@ -1469,7 +1469,7 @@ export default function WorkShowcase() {
                   >
                     <motion.img
                       src={lightbox.src}
-                      alt=""
+                      alt={lightbox.caption}
                       initial={{ scale: 0.97, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0.97, opacity: 0 }}

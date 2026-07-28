@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import LenisProvider from "@/components/LenisProvider";
 import Cursor from "@/components/Cursor";
 import Grain from "@/components/Grain";
+import { identity } from "@/content";
+import { SITE_URL, defaultDescription, defaultTitle, siteName } from "@/lib/site";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -16,9 +18,60 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Himanshu Sharma — Full-stack & AI Developer",
-  description:
-    "I build AI systems that run real businesses — voice agents, WhatsApp automation, and CRMs live in production. 10,600+ leads managed.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: defaultTitle,
+    // Any future route can set a bare title and inherit the brand suffix.
+    template: `%s — ${siteName}`,
+  },
+  description: defaultDescription,
+  applicationName: siteName,
+  authors: [{ name: identity.name, url: SITE_URL }],
+  creator: identity.name,
+  publisher: identity.name,
+  keywords: [
+    "AI voice agents",
+    "WhatsApp automation",
+    "custom CRM development",
+    "AI automation developer",
+    "full-stack developer",
+    "n8n automation",
+    identity.name,
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName,
+    url: SITE_URL,
+    title: defaultTitle,
+    description: defaultDescription,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: defaultTitle,
+    description: defaultDescription,
+    creator: "@TheSoloShipper",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  // Add the Search Console token here once the property is verified:
+  // verification: { google: "..." },
+};
+
+/** themeColor/colorScheme must be their own export — deprecated inside `metadata`. */
+export const viewport: Viewport = {
+  themeColor: "#0a0a0b",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
