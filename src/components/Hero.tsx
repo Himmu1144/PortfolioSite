@@ -14,6 +14,7 @@ import LightRain from "@/components/LightRain";
 import NightSky, { type CometRequest } from "@/components/NightSky";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const MOBILE_HEADLINE = ["I BUILD", "AI SYSTEMS", "THAT RUN", "REAL", "BUSINESSES."];
 
 function CountUp({ value, suffix }: { value: number; suffix: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -159,8 +160,10 @@ export default function Hero() {
         <NightSky cometRequest={cometRequest} />
         <LightRain />
 
-      <div className="mx-auto w-full max-w-6xl px-5 pt-16 pb-10 text-center sm:px-6 sm:pt-20 sm:pb-16">
-        <h1 className="font-[family-name:var(--font-display)] font-bold uppercase leading-[1.02] tracking-tight text-[clamp(2.15rem,6.8vw,5.2rem)]">
+      <div className="mx-auto w-full max-w-6xl px-5 text-center sm:px-6">
+        {/* Desktop stays a two-line statement. On phones, these deliberate
+            line breaks create the editorial lockup from the reference. */}
+        <h1 className="hidden font-[family-name:var(--font-display)] font-bold uppercase leading-[1.02] tracking-tight text-[clamp(2.8rem,8.5vw,5.2rem)] md:block">
           <MaskedLine delay={0.1} ready={ready}>
             {hero.headlineLine1}
           </MaskedLine>
@@ -169,9 +172,17 @@ export default function Hero() {
           </MaskedLine>
         </h1>
 
+        <h1 className="font-[family-name:var(--font-display)] font-bold uppercase leading-[1.03] tracking-tight text-[clamp(2.8rem,8.5vw,5.2rem)] md:hidden">
+          {MOBILE_HEADLINE.map((line, index) => (
+            <MaskedLine key={line} delay={0.1 + index * 0.11} ready={ready}>
+              <span className={index >= 2 ? "text-accent" : undefined}>{line}</span>
+            </MaskedLine>
+          ))}
+        </h1>
+
         <motion.div
           {...fadeUp(0.5)}
-          className="mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:mt-12 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
+          className="mx-auto mt-9 flex w-full max-w-[85%] flex-col items-stretch justify-center gap-3 sm:mt-12 sm:max-w-none sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
         >
           <a
             href={hero.ctaPrimary.href}
@@ -215,7 +226,7 @@ export default function Hero() {
         </motion.div>
 
         {/* The one quiet proof line */}
-        <motion.p {...fadeUp(0.68)} className="mt-7 text-sm text-muted sm:mt-10">
+        <motion.p {...fadeUp(0.68)} className="mt-7 hidden text-sm text-muted sm:mt-10 sm:block">
           <span className="font-[family-name:var(--font-display)] font-bold text-accent">
             <CountUp value={hero.stat.value} suffix={hero.stat.suffix} />
           </span>{" "}
