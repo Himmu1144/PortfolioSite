@@ -1469,11 +1469,12 @@ export default function WorkShowcase() {
                   exit={{ opacity: 0 }}
                   onClick={() => setLightbox(null)}
                 >
-                  <div
-                    className={`flex min-h-full justify-center p-6 md:p-10 ${
-                      lightbox.contain ? "items-center" : "items-start"
-                    }`}
-                  >
+                  {/* items-start + my-auto on the image, rather than items-center:
+                      auto margins centre the image when there is spare room but
+                      collapse to 0 when it is taller than the viewport, so tall
+                      screenshots stay scrollable from their top edge. The generous
+                      vertical padding keeps the image clear of the close button. */}
+                  <div className="flex min-h-full items-start justify-center px-4 py-16 md:p-10">
                     <motion.img
                       src={lightbox.src}
                       alt={lightbox.caption}
@@ -1485,9 +1486,11 @@ export default function WorkShowcase() {
                       className={
                         lightbox.contain
                           ? // App-window / non-16:9 shots: never upscale past
-                            // natural size, always fit the viewport.
-                            "max-h-[85vh] w-auto max-w-full rounded-lg border border-border shadow-2xl"
-                          : "w-full max-w-6xl rounded-lg border border-border shadow-2xl"
+                            // natural size, always fit the viewport. The mobile
+                            // cap subtracts the py-16 so it centres cleanly
+                            // instead of overflowing by a pixel.
+                            "my-auto max-h-[calc(100svh-8rem)] w-auto max-w-full rounded-lg border border-border shadow-2xl md:max-h-[85vh]"
+                          : "my-auto w-full max-w-6xl rounded-lg border border-border shadow-2xl"
                       }
                     />
                   </div>

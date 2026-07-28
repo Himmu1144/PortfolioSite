@@ -599,7 +599,15 @@ function MobileMoonRunner({
         <div className="mobile-runner-contact">
           <p>MISSION COMPLETE · CONTACT OPEN</p>
           <h3>Let&apos;s build yours.</h3>
-          <a className="mobile-runner-contact-cta" href={`mailto:${identity.email}`}>Start a mission ↗</a>
+          {/* Opens the launch console, same as the nav's "Let's talk" — a form
+              converts far better on a phone than handing off to a mail client. */}
+          <button
+            type="button"
+            className="mobile-runner-contact-cta"
+            onClick={() => window.dispatchEvent(new CustomEvent("open-launch"))}
+          >
+            Start a mission ↗
+          </button>
           <div className="mobile-runner-contact-links">
             <a {...contactLink(identity.github)} aria-label="GitHub"><GithubIcon /></a>
             <a {...contactLink(identity.twitter)} aria-label="X (Twitter)"><XIcon /></a>
