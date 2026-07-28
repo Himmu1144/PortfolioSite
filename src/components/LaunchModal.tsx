@@ -638,7 +638,24 @@ export default function LaunchModal({
                         <span className="tracking-[0.3em]">Ignition</span>
                       ) : (
                         <>
-                          <span aria-hidden>▲</span> Initiate launch
+                          {/* Swept launch arrow. Bezier edges and a single concave
+                              sweep underneath (rather than a cut V) keep it soft;
+                              the round joins take the last hard corners off. */}
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="14"
+                            height="14"
+                            fill="currentColor"
+                            stroke="currentColor"
+                            strokeWidth="1"
+                            strokeLinejoin="round"
+                            strokeLinecap="round"
+                            aria-hidden
+                            className="shrink-0"
+                          >
+                            <path d="M12 2.6 C13.3 7.6 16.6 15 19.4 20.3 C20 21.4 19 22.3 18 21.7 C15.6 20.4 13.6 19.7 12 19.7 C10.4 19.7 8.4 20.4 6 21.7 C5 22.3 4 21.4 4.6 20.3 C7.4 15 10.7 7.6 12 2.6 Z" />
+                          </svg>
+                          Initiate launch
                         </>
                       )}
                     </button>
