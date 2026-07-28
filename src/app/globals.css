@@ -1377,6 +1377,48 @@ body {
 .planet-aurora-late {
   animation-delay: 1.4s;
 }
+
+/* Mobile offers: the route emits a scan when the rocket reaches a planet,
+   then the transmission panel docks to the right-side descent rail. */
+.mobile-arrival-scan {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+.mobile-arrival-scan.is-active {
+  animation: mobile-arrival-scan 1.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes mobile-arrival-scan {
+  0% { opacity: 0; transform: scale(0.45); }
+  18% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+.mobile-transmission-line {
+  background: linear-gradient(to bottom, rgba(124, 92, 255, 0), rgba(183, 164, 255, 0.92));
+  box-shadow: 0 0 14px rgba(124, 92, 255, 0.66);
+}
+.mobile-transmission-panel {
+  position: relative;
+  overflow: hidden;
+}
+.mobile-transmission-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, transparent 22%, rgba(204, 187, 255, 0.12) 48%, transparent 70%),
+    repeating-linear-gradient(to bottom, transparent 0 5px, rgba(195, 178, 255, 0.035) 6px 7px);
+  animation: mobile-transmission-scan 4.6s linear infinite;
+}
+@keyframes mobile-transmission-scan {
+  from { transform: translateX(-70%); }
+  to { transform: translateX(70%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-arrival-scan.is-active { animation: none; opacity: 0.45; }
+  .mobile-transmission-panel::before { animation: none; }
+}
 @keyframes aurora-pulse {
   0%,
   100% {

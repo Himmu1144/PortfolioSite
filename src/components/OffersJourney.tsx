@@ -108,7 +108,8 @@ function JourneyStars() {
     let h = 0;
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
       w = rect.width;
       h = rect.height;
       canvas.width = Math.round(w * dpr);
@@ -118,7 +119,8 @@ function JourneyStars() {
     resize();
     window.addEventListener("resize", resize);
 
-    const stars = Array.from({ length: 270 }, () => ({
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const stars = Array.from({ length: isMobile ? 110 : 270 }, () => ({
       hx: Math.random(),
       hy: Math.random(),
       ox: 0,
@@ -132,12 +134,12 @@ function JourneyStars() {
     // Cursor repel — same behaviour as the hero / sky-map star fields
     let mx = -9999;
     let my = -9999;
-    const onMove = (e: MouseEvent) => {
+    const onMove = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       mx = e.clientX - rect.left;
       my = e.clientY - rect.top;
     };
-    window.addEventListener("mousemove", onMove, { passive: true });
+    window.addEventListener("pointermove", onMove, { passive: true });
 
     let visible = true;
     const io = new IntersectionObserver(([e]) => {
@@ -180,7 +182,7 @@ function JourneyStars() {
       cancelAnimationFrame(raf);
       io.disconnect();
       window.removeEventListener("resize", resize);
-      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("pointermove", onMove);
     };
   }, []);
 
@@ -548,6 +550,400 @@ function MissionCard({
   );
 }
 
+/* ================= mobile flight world ================= */
+const MOBILE_WORLD_H = 2140;
+const MOBILE_VIEW_H = 800;
+const MOBILE_PLANETS = [
+  { x: 195, y: 380, r: 84, tone: "warm" },
+  { x: 180, y: 995, r: 72, tone: "violet" },
+  { x: 188, y: 1690, r: 90, tone: "ice" },
+] as const;
+const MOBILE_ROUTE =
+  "M -44 110 H 62 L 126 195 C 160 238 221 252 275 236 H 380 V 744 " +
+  "L 274 870 C 235 902 216 944 258 980 H 380 V 1432 " +
+  "L 278 1556 C 232 1596 224 1648 270 1682 H 380 V 2160";
+
+function MobilePlanet({
+  planet,
+  index,
+  active,
+}: {
+  planet: (typeof MOBILE_PLANETS)[number];
+  index: number;
+  active: boolean;
+}) {
+  const gradient = `mobile-offer-planet-${index}`;
+  const halo =
+    planet.tone === "warm"
+      ? "rgba(242,174,128,0.34)"
+      : planet.tone === "ice"
+        ? "rgba(134,207,255,0.32)"
+        : "rgba(151,118,255,0.38)";
+
+  return (
+    <g transform={`translate(${planet.x} ${planet.y})`}>
+      <circle r={planet.r * 2.1} fill={halo} opacity={0.15} filter="url(#mobile-offer-blur)" />
+      <circle
+        r={planet.r * 1.62}
+        fill="none"
+        stroke="rgba(201,184,255,0.8)"
+        strokeWidth={1.2}
+        className={`mobile-arrival-scan ${active ? "is-active" : ""}`}
+      />
+      {index !== 1 && (
+        <g transform={`rotate(${index === 0 ? -16 : 18})`}>
+          <ellipse
+            rx={planet.r * 1.72}
+            ry={planet.r * 0.42}
+            fill="none"
+            stroke={`url(#mobile-ring-${index === 0 ? "warm" : "ice"})`}
+            strokeWidth={index === 0 ? 10 : 5}
+            opacity={0.6}
+          />
+          <ellipse
+            rx={planet.r * 1.38}
+            ry={planet.r * 0.32}
+            fill="none"
+            stroke={index === 0 ? "rgba(255,241,224,0.24)" : "rgba(255,255,255,0.18)"}
+            strokeWidth={1.5}
+          />
+          <ellipse
+            rx={planet.r * 1.55}
+            ry={planet.r * 0.37}
+            fill="none"
+            stroke={`url(#mobile-sheen-${index === 0 ? "warm" : "ice"})`}
+            strokeWidth={index === 0 ? 12 : 8}
+            opacity={0.5}
+          />
+        </g>
+      )}
+      <g className={`planet-inner ${active ? "is-hovered" : ""}`}>
+        <circle r={planet.r} fill={`url(#${gradient})`} />
+        <g clipPath={`url(#mobile-offer-clip-${index})`}>
+          {index === 0 && (
+            <g transform="rotate(-8)">
+              <ellipse cx={0} cy={-planet.r * 0.45} rx={planet.r * 1.1} ry={planet.r * 0.13} fill="rgba(255,236,214,0.14)" />
+              <ellipse cx={-4} cy={-planet.r * 0.17} rx={planet.r * 1.15} ry={planet.r * 0.11} fill="rgba(58,38,74,0.3)" />
+              <ellipse cx={3} cy={planet.r * 0.12} rx={planet.r * 1.15} ry={planet.r * 0.14} fill="rgba(255,220,190,0.1)" />
+              <ellipse cx={-2} cy={planet.r * 0.43} rx={planet.r * 1.12} ry={planet.r * 0.12} fill="rgba(48,30,66,0.34)" />
+              <g
+                className="surface-roll"
+                style={{ ["--roll" as string]: "-260px", ["--dur" as string]: "46s" }}
+              >
+                {[0, 260].map((dx) => (
+                  <g key={dx} transform={`translate(${dx} 0)`}>
+                    <ellipse cx={-110} cy={-planet.r * 0.45} rx={26} ry={4} fill="rgba(255,244,226,0.16)" />
+                    <ellipse cx={60} cy={-planet.r * 0.47} rx={30} ry={3.5} fill="rgba(255,238,214,0.12)" />
+                    <ellipse cx={-80} cy={-planet.r * 0.17} rx={22} ry={3} fill="rgba(255,232,206,0.13)" />
+                    <ellipse cx={100} cy={-planet.r * 0.19} rx={18} ry={2.5} fill="rgba(255,240,220,0.1)" />
+                    <ellipse cx={-50} cy={planet.r * 0.12} rx={28} ry={4} fill="rgba(255,226,196,0.13)" />
+                    <ellipse cx={110} cy={planet.r * 0.1} rx={22} ry={3.5} fill="rgba(255,232,204,0.1)" />
+                    <ellipse cx={0} cy={planet.r * 0.43} rx={32} ry={3.5} fill="rgba(255,236,212,0.12)" />
+                  </g>
+                ))}
+              </g>
+            </g>
+          )}
+          {index === 1 && (
+            <g
+              className="surface-roll"
+              style={{ ["--roll" as string]: "-220px", ["--dur" as string]: "38s" }}
+            >
+              {[0, 220].map((dx) => (
+                <g key={dx} transform={`translate(${dx} 0)`}>
+                  {[
+                    [-95, -14, 10], [-46, 18, 7], [-7, -24, 6],
+                    [30, 9, 12], [74, 24, 5], [100, -10, 4],
+                    [-74, 30, 5], [62, -28, 8],
+                  ].map(([x, y, r], i) => (
+                    <g key={i}>
+                      <circle cx={x} cy={y} r={r} fill="rgba(18,10,36,0.5)" />
+                      <circle cx={x - r * 0.18} cy={y - r * 0.18} r={r * 0.82} fill="rgba(190,172,235,0.1)" />
+                    </g>
+                  ))}
+                </g>
+              ))}
+            </g>
+          )}
+          {index === 2 && (
+            <>
+              <ellipse cx={0} cy={-planet.r * 0.76} rx={planet.r * 0.65} ry={planet.r * 0.27} fill="rgba(240,252,255,0.2)" />
+              <g
+                className="surface-roll"
+                style={{ ["--roll" as string]: "-300px", ["--dur" as string]: "58s" }}
+              >
+                {[0, 300].map((dx) => (
+                  <g key={dx} transform={`translate(${dx} 0)`}>
+                    <ellipse cx={-130} cy={-planet.r * 0.32} rx={38} ry={5} fill="rgba(210,240,255,0.1)" />
+                    <ellipse cx={-30} cy={-planet.r * 0.28} rx={28} ry={4.5} fill="rgba(225,246,255,0.08)" />
+                    <ellipse cx={60} cy={-planet.r * 0.36} rx={34} ry={4} fill="rgba(205,238,255,0.09)" />
+                    <ellipse cx={-80} cy={planet.r * 0.15} rx={32} ry={6} fill="rgba(190,230,255,0.07)" />
+                    <ellipse cx={22} cy={planet.r * 0.21} rx={42} ry={5} fill="rgba(215,242,255,0.08)" />
+                    <ellipse cx={120} cy={planet.r * 0.13} rx={26} ry={4.5} fill="rgba(200,235,255,0.07)" />
+                  </g>
+                ))}
+              </g>
+              <path
+                d={`M ${-planet.r * 0.61} ${-planet.r * 0.7} Q 0 ${-planet.r * 1.07} ${planet.r * 0.61} ${-planet.r * 0.67}`}
+                fill="none"
+                stroke="rgba(150,230,255,0.65)"
+                strokeWidth={4}
+                strokeLinecap="round"
+                filter="url(#mobile-offer-blur)"
+                className="planet-aurora"
+              />
+              <path
+                d={`M ${-planet.r * 0.44} ${-planet.r * 0.8} Q 0 ${-planet.r * 1.09} ${planet.r * 0.46} ${-planet.r * 0.78}`}
+                fill="none"
+                stroke="rgba(180,160,255,0.5)"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                filter="url(#mobile-offer-blur)"
+                className="planet-aurora planet-aurora-late"
+              />
+            </>
+          )}
+        </g>
+        <circle r={planet.r} fill="url(#mobile-limb)" />
+        <circle r={planet.r - 1} fill="none" stroke="url(#mobile-rim)" strokeWidth={1.4} />
+      </g>
+      {index === 1 && (
+        <g>
+          <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="-360 0 0" dur="14s" repeatCount="indefinite" />
+          <circle cx={planet.r * 1.48} cy={0} r={planet.r * 0.12} fill="rgba(224,214,255,0.82)" />
+          <circle cx={planet.r * 1.44} cy={-planet.r * 0.04} r={planet.r * 0.035} fill="rgba(255,255,255,0.8)" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+function MobileRocket({ rocketRef }: { rocketRef: React.RefObject<SVGGElement | null> }) {
+  return (
+    <g ref={rocketRef} className="kid-silhouette">
+      <circle r={35} fill="rgba(124,92,255,0.16)" filter="url(#mobile-offer-blur)" />
+      <path d="M -29 0 Q -47 -7 -60 0 Q -47 7 -29 0 Z" fill="rgba(124,92,255,0.78)" />
+      <path d="M -29 0 Q -42 -3.4 -51 0 Q -42 3.4 -29 0 Z" fill="rgba(255,255,255,0.86)" />
+      <g fill="#0C0C13" stroke="rgba(183,164,255,0.72)" strokeWidth={1} strokeLinejoin="round">
+        <path d="M -7 -9 L -19 -21 Q -23 -23 -24 -19 L -22 -9 Z" />
+        <path d="M -7 9 L -19 21 Q -23 23 -24 19 L -22 9 Z" />
+        <path d="M -23 -5 L -31 -4 Q -33 0 -31 4 L -23 5 Z" />
+        <path d="M 35 0 C 29 -8 15 -11 1 -11 L -18 -10 Q -24 -10 -24 -6 L -24 6 Q -24 10 -18 10 L 1 11 C 15 11 29 8 35 0 Z" />
+      </g>
+      <circle cx={24} cy={0} r={4} fill="rgba(124,92,255,0.92)" />
+      <circle cx={25} cy={-1} r={1.3} fill="rgba(255,255,255,0.88)" />
+      <path d="M -7 -10.4 C -8.5 -18 -4 -21.6 1.5 -21.9 C 8 -22.3 13 -16.6 17.5 -10.4 Z" fill="rgba(167,145,255,0.42)" />
+      <circle cx={1.2} cy={-17} r={3.8} fill="#0C0C13" />
+    </g>
+  );
+}
+
+function MobileJourney({
+  wrapRef,
+  onLaunch,
+}: {
+  wrapRef: React.RefObject<HTMLDivElement | null>;
+  onLaunch: (index: number) => void;
+}) {
+  const pathRef = useRef<SVGPathElement>(null);
+  const flownRef = useRef<SVGPathElement>(null);
+  const worldRef = useRef<SVGGElement>(null);
+  const routeLayerRef = useRef<SVGGElement>(null);
+  const planetLayerRef = useRef<SVGGElement>(null);
+  const rocketRef = useRef<SVGGElement>(null);
+  const [mission, setMission] = useState(0);
+
+  useEffect(() => {
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+    const path = pathRef.current;
+    const wrap = wrapRef.current;
+    if (!path || !wrap) return;
+    const total = path.getTotalLength();
+    let shownMission = -1;
+    let raf = 0;
+
+    const update = () => {
+      const rect = wrap.getBoundingClientRect();
+      const denominator = rect.height - window.innerHeight;
+      const progress = denominator > 0 ? Math.min(1, Math.max(0, -rect.top / denominator)) : 0;
+      const camera = progress * (MOBILE_WORLD_H - MOBILE_VIEW_H);
+      const point = path.getPointAtLength(progress * total);
+      const ahead = path.getPointAtLength(Math.min(total, progress * total + 8));
+      const angle = (Math.atan2(ahead.y - point.y, ahead.x - point.x) * 180) / Math.PI;
+      worldRef.current?.setAttribute("transform", `translate(0 ${-camera})`);
+      rocketRef.current?.setAttribute("transform", `translate(${point.x} ${point.y}) rotate(${angle})`);
+      flownRef.current?.setAttribute("stroke-dasharray", `${progress * total} ${total}`);
+
+      const nextMission = Math.min(offers.length - 1, Math.floor(progress * offers.length));
+      if (nextMission !== shownMission) {
+        shownMission = nextMission;
+        setMission(nextMission);
+      }
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [wrapRef]);
+
+  const offer = offers[mission];
+  const resetParallax = () => {
+    routeLayerRef.current?.setAttribute("transform", "translate(0 0)");
+    planetLayerRef.current?.setAttribute("transform", "translate(0 0)");
+  };
+  const handleParallax = (event: React.PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = Math.max(-1, Math.min(1, (event.clientX - rect.left) / rect.width * 2 - 1));
+    const y = Math.max(-1, Math.min(1, (event.clientY - rect.top) / rect.height * 2 - 1));
+    // The route barely moves, planets move farther, and the canvas stars react
+    // to the same pointer independently. Tiny depth differences are enough.
+    routeLayerRef.current?.setAttribute("transform", `translate(${(x * 2.5).toFixed(2)} ${(y * 2.5).toFixed(2)})`);
+    planetLayerRef.current?.setAttribute("transform", `translate(${(x * 7).toFixed(2)} ${(y * 7).toFixed(2)})`);
+  };
+  return (
+    <div
+      className="absolute inset-0 z-10 overflow-hidden md:hidden"
+      onPointerMove={handleParallax}
+      onPointerLeave={resetParallax}
+      onPointerCancel={resetParallax}
+    >
+      <svg viewBox={`0 0 390 ${MOBILE_VIEW_H}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
+        <defs>
+          <filter id="mobile-offer-blur" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="14" />
+          </filter>
+          <radialGradient id="mobile-offer-planet-0" cx="30%" cy="25%" r="80%">
+            <stop offset="0%" stopColor="#f7e0c6" /><stop offset="44%" stopColor="#c78f72" /><stop offset="100%" stopColor="#2a1737" />
+          </radialGradient>
+          <radialGradient id="mobile-offer-planet-1" cx="30%" cy="25%" r="82%">
+            <stop offset="0%" stopColor="#ded3f6" /><stop offset="46%" stopColor="#8b73bd" /><stop offset="100%" stopColor="#17102b" />
+          </radialGradient>
+          <radialGradient id="mobile-offer-planet-2" cx="30%" cy="25%" r="82%">
+            <stop offset="0%" stopColor="#edfaff" /><stop offset="44%" stopColor="#8ec4e1" /><stop offset="100%" stopColor="#14203f" />
+          </radialGradient>
+          {MOBILE_PLANETS.map((planet, index) => (
+            <clipPath key={index} id={`mobile-offer-clip-${index}`}>
+              <circle r={planet.r} />
+            </clipPath>
+          ))}
+          <radialGradient id="mobile-limb" cx="35%" cy="30%" r="80%">
+            <stop offset="55%" stopColor="rgba(0,0,0,0)" />
+            <stop offset="88%" stopColor="rgba(5,3,14,0.55)" />
+            <stop offset="100%" stopColor="rgba(3,2,10,0.9)" />
+          </radialGradient>
+          <linearGradient id="mobile-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="rgba(255,255,255,0.55)" />
+            <stop offset="45%" stopColor="rgba(255,255,255,0.06)" />
+            <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+          </linearGradient>
+          <linearGradient id="mobile-ring-warm" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="rgba(244,206,166,0.05)" />
+            <stop offset="30%" stopColor="rgba(238,190,150,0.5)" />
+            <stop offset="70%" stopColor="rgba(180,120,120,0.35)" />
+            <stop offset="100%" stopColor="rgba(244,206,166,0.05)" />
+          </linearGradient>
+          <linearGradient id="mobile-ring-ice" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="rgba(180,230,255,0.04)" />
+            <stop offset="35%" stopColor="rgba(190,235,255,0.5)" />
+            <stop offset="70%" stopColor="rgba(150,160,255,0.32)" />
+            <stop offset="100%" stopColor="rgba(180,230,255,0.04)" />
+          </linearGradient>
+          <linearGradient id="mobile-sheen-warm">
+            <stop offset="0%" stopColor="rgba(255,238,214,0)" />
+            <stop offset="42%" stopColor="rgba(255,238,214,0)" />
+            <stop offset="50%" stopColor="rgba(255,244,226,0.22)" />
+            <stop offset="58%" stopColor="rgba(255,238,214,0)" />
+            <stop offset="100%" stopColor="rgba(255,238,214,0)" />
+            <animateTransform attributeName="gradientTransform" type="rotate" from="0 0.5 0.5" to="360 0.5 0.5" dur="14s" repeatCount="indefinite" />
+          </linearGradient>
+          <linearGradient id="mobile-sheen-ice">
+            <stop offset="0%" stopColor="rgba(210,242,255,0)" />
+            <stop offset="42%" stopColor="rgba(210,242,255,0)" />
+            <stop offset="50%" stopColor="rgba(228,248,255,0.45)" />
+            <stop offset="58%" stopColor="rgba(210,242,255,0)" />
+            <stop offset="100%" stopColor="rgba(210,242,255,0)" />
+            <animateTransform attributeName="gradientTransform" type="rotate" from="0 0.5 0.5" to="360 0.5 0.5" dur="18s" repeatCount="indefinite" />
+          </linearGradient>
+          <linearGradient id="mobile-sheen-violet">
+            <stop offset="0%" stopColor="rgba(214,200,255,0)" />
+            <stop offset="42%" stopColor="rgba(214,200,255,0)" />
+            <stop offset="50%" stopColor="rgba(224,212,255,0.55)" />
+            <stop offset="58%" stopColor="rgba(214,200,255,0)" />
+            <stop offset="100%" stopColor="rgba(214,200,255,0)" />
+            <animateTransform attributeName="gradientTransform" type="rotate" from="0 0.5 0.5" to="360 0.5 0.5" dur="10s" repeatCount="indefinite" />
+          </linearGradient>
+        </defs>
+        <g ref={worldRef}>
+          <g ref={routeLayerRef}>
+            <path ref={pathRef} d={MOBILE_ROUTE} fill="none" stroke="rgba(205,194,255,0.32)" strokeWidth={1.5} strokeDasharray="3 9" strokeLinecap="round" />
+            <path ref={flownRef} d={MOBILE_ROUTE} fill="none" stroke="rgba(124,92,255,0.82)" strokeWidth={1.8} strokeLinecap="round" strokeDasharray="0 9999" />
+          </g>
+          <g ref={planetLayerRef}>
+            {MOBILE_PLANETS.map((planet, index) => <MobilePlanet key={index} planet={planet} index={index} active={mission === index} />)}
+          </g>
+          <MobileRocket rocketRef={rocketRef} />
+        </g>
+      </svg>
+
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={offer.name}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.45, ease: EASE }}
+          className="absolute bottom-16 right-5 z-20 w-[min(78%,300px)]"
+        >
+          <div className="mobile-transmission-line pointer-events-none absolute -top-14 right-6 h-14 w-px" aria-hidden>
+            <span className="absolute -left-[3px] -top-1 h-2 w-2 rounded-full bg-accent shadow-[0_0_12px_rgba(124,92,255,0.95)]" />
+          </div>
+          <div className="mobile-transmission-panel rounded-xl border border-accent/35 bg-[#0a0a0d]/82 p-3.5 shadow-[0_0_32px_rgba(124,92,255,0.18)] backdrop-blur-md">
+            <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-accent">
+              Incoming transmission · Mission 0{mission + 1}
+            </p>
+            <h3 className="mt-1 font-[family-name:var(--font-display)] text-base font-bold leading-tight text-foreground">
+              {offer.name}
+            </h3>
+            <p className="mt-1 line-clamp-1 text-[11px] text-muted">{offer.promise}</p>
+            <div className="mt-2 flex items-center justify-between gap-3 border-t border-white/10 pt-2 text-[11px] text-muted">
+              <span>{offer.price}</span><span>{offer.turnaround}</span>
+            </div>
+            {offer.proof && (
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent("open-work", { detail: offer.proof?.workId }))}
+                className="mt-2 flex w-full items-center justify-between text-left text-[11px] text-muted transition-colors active:text-accent"
+              >
+                <span>{offer.proof.label}</span><span className="text-accent">→</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onLaunch(mission)}
+              className="mt-2.5 w-full rounded-md bg-accent py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-background shadow-[0_0_22px_rgba(124,92,255,0.35)]"
+            >
+              Initiate launch →
+            </button>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+
+      <div className="absolute bottom-6 right-6 z-30 font-[family-name:var(--font-display)] text-xs text-faint">
+        <span className="text-accent">Mission 0{mission + 1}</span> / 03
+      </div>
+    </div>
+  );
+}
+
 /* ================= the journey ================= */
 export default function OffersJourney() {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -576,6 +972,9 @@ export default function OffersJourney() {
   useEffect(() => {
     const path = pathRef.current;
     const wrap = wrapRef.current;
+    // The phone gets its own focused vertical flight scene below. Do not keep
+    // running the wide desktop flight engine invisibly behind it.
+    if (window.matchMedia("(max-width: 767px)").matches) return;
     if (!path || !wrap) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -1186,37 +1585,7 @@ export default function OffersJourney() {
           / 03
         </div>
 
-        {/* ---- Mobile fallback: stacked mission cards ---- */}
-        <div className="relative z-10 flex h-full flex-col justify-center gap-5 overflow-y-auto px-6 py-40 md:hidden">
-          {offers.map((offer, i) => (
-            <div
-              key={offer.name}
-              className="rounded-2xl border border-accent/25 bg-surface/85 p-5"
-            >
-              <p className="text-[10px] uppercase tracking-[0.3em] text-accent">
-                Mission 0{i + 1}
-              </p>
-              <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-lg font-bold">
-                {offer.name}
-              </h3>
-              <ul className="mt-3 space-y-1.5">
-                {offer.scope.map((s) => (
-                  <li key={s} className="flex gap-2 text-xs leading-relaxed text-muted">
-                    <span className="mt-px shrink-0 text-accent">✦</span>
-                    {s}
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                onClick={() => setLaunchFor(i)}
-                className="mt-4 block w-full rounded-lg bg-accent py-2.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-background"
-              >
-                Initiate launch →
-              </button>
-            </div>
-          ))}
-        </div>
+        <MobileJourney wrapRef={wrapRef} onLaunch={setLaunchFor} />
       </section>
 
       <LaunchModal
