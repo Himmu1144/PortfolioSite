@@ -1,7 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useInView } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { orbitClients } from "@/content";
 
 const VW = 1600;
@@ -554,6 +554,620 @@ function ClientCard({
   );
 }
 
+const CLIENT_NODES = NODES.slice(0, 7);
+
+function MobileClientOrbit() {
+  const [active, setActive] = useState(0);
+  const [direction, setDirection] = useState(0);
+  const touchRef = useRef({ x: 0, y: 0 });
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(sectionRef, { once: true, margin: "-80px" });
+
+  const next = useCallback(() => {
+    setDirection(1);
+    setActive((a) => (a + 1) % CLIENT_NODES.length);
+  }, []);
+
+  const prev = useCallback(() => {
+    setDirection(-1);
+    setActive((a) => (a - 1 + CLIENT_NODES.length) % CLIENT_NODES.length);
+  }, []);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+    timerRef.current = setTimeout(next, 4500);
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [active, next]);
+
+  const node = CLIENT_NODES[active];
+  const client = orbitClients[node.clientIndex!];
+  const R = 80;
+  const EASE = [0.22, 1, 0.36, 1] as const;
+
+  const stagger = (delay: number) => ({
+    initial: { opacity: 0, y: 18 },
+    animate: inView ? { opacity: 1, y: 0 } : {},
+    transition: { delay, duration: 0.7, ease: EASE },
+  });
+
+  return (
+    <div
+      ref={sectionRef}
+      className="relative z-10 flex min-h-svh flex-col items-center px-5 pb-8 pt-44 md:hidden"
+      onTouchStart={(e) => {
+        touchRef.current = {
+          x: e.touches[0].clientX,
+          y: e.touches[0].clientY,
+        };
+      }}
+      onTouchEnd={(e) => {
+        const dx = e.changedTouches[0].clientX - touchRef.current.x;
+        const dy = e.changedTouches[0].clientY - touchRef.current.y;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          dx < 0 ? next() : prev();
+        }
+      }}
+    >
+      {/* ── Sun + orbit ring mini-map ── */}
+      <motion.svg
+        {...stagger(0)}
+        width="140"
+        height="140"
+        viewBox="-75 -75 150 150"
+        className="mb-3 shrink-0"
+        aria-hidden
+      >
+        <defs>
+          <radialGradient id="m-sun-base" cx="30%" cy="27%" r="77%">
+            <stop offset="0%" stopColor="#fff4a2" />
+            <stop offset="22%" stopColor="#ffd24d" />
+            <stop offset="57%" stopColor="#f57f1f" />
+            <stop offset="100%" stopColor="#b6370e" />
+          </radialGradient>
+          <radialGradient id="m-sun-halo">
+            <stop offset="0%" stopColor="rgba(255,174,47,0.38)" />
+            <stop offset="100%" stopColor="rgba(255,86,15,0)" />
+          </radialGradient>
+          <radialGradient id="m-sun-limb" cx="35%" cy="28%" r="75%">
+            <stop offset="54%" stopColor="rgba(0,0,0,0)" />
+            <stop offset="78%" stopColor="rgba(128,30,3,0.18)" />
+            <stop offset="100%" stopColor="rgba(65,10,2,0.8)" />
+          </radialGradient>
+          <filter
+            id="m-sun-plasma"
+            x="-12%"
+            y="-12%"
+            width="124%"
+            height="124%"
+          >
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.045"
+              numOctaves="4"
+              seed="19"
+              result="n"
+            >
+              <animate
+                attributeName="baseFrequency"
+                dur="8s"
+                values="0.035;0.065;0.035"
+                repeatCount="indefinite"
+              />
+            </feTurbulence>
+            <feColorMatrix
+              in="n"
+              type="matrix"
+              values="0.55 0 0 0 0.23 0 0.2 0 0 0.08 0 0 0.76 0 0.18 0 0 0 0.72 0"
+            />
+          </filter>
+          <clipPath id="m-sun-clip">
+            <circle r="18" />
+          </clipPath>
+        </defs>
+
+        {/* Orbit ring */}
+        <circle
+          r="65"
+          fill="none"
+          stroke="rgba(135,99,255,0.22)"
+          strokeWidth="1"
+          strokeDasharray="4 6"
+        />
+
+        {/* Planet indicator dots on the ring */}
+        {CLIENT_NODES.map((n, i) => {
+          const angle =
+            (i / CLIENT_NODES.length) * Math.PI * 2 - Math.PI / 2;
+          const cx = Math.cos(angle) * 65;
+          const cy = Math.sin(angle) * 65;
+          const color = orbitClients[n.clientIndex!]?.color ?? "#7C5CFF";
+          const on = i === active;
+          return (
+            <g
+              key={i}
+              onClick={() => {
+                setDirection(i > active ? 1 : -1);
+                setActive(i);
+              }}
+              className="cursor-pointer"
+            >
+              <circle cx={cx} cy={cy} r="14" fill="transparent" />
+              {on && (
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r="10"
+                  fill="none"
+                  stroke={color}
+                  strokeWidth="1.5"
+                  opacity="0.6"
+                  className="m-orbit-dot-pulse"
+                />
+              )}
+              {on && (
+                <circle cx={cx} cy={cy} r="8" fill={color} opacity="0.15" />
+              )}
+              <circle
+                cx={cx}
+                cy={cy}
+                r={on ? 4.5 : 2.5}
+                fill={on ? color : "rgba(135,99,255,0.35)"}
+                style={on ? { filter: `drop-shadow(0 0 4px ${color})` } : undefined}
+              />
+            </g>
+          );
+        })}
+
+        {/* Sun */}
+        <circle r="28" fill="url(#m-sun-halo)" />
+        <g className="client-orbit-sun">
+          <circle r="18" fill="url(#m-sun-base)" />
+          <g clipPath="url(#m-sun-clip)">
+            <rect
+              x="-20"
+              y="-20"
+              width="40"
+              height="40"
+              filter="url(#m-sun-plasma)"
+              opacity="0.42"
+            />
+          </g>
+          <circle r="18" fill="url(#m-sun-limb)" />
+          <circle
+            r="17.2"
+            fill="none"
+            stroke="rgba(255,255,198,0.5)"
+            strokeWidth="0.8"
+          />
+        </g>
+      </motion.svg>
+
+      {/* ── Planet carousel ── */}
+      <motion.div
+        {...stagger(0.15)}
+        className="relative flex items-center justify-center"
+        style={{ width: 200, height: 200, overflow: "visible" }}
+      >
+        <AnimatePresence mode="wait" custom={direction}>
+          <motion.div
+            key={active}
+            custom={direction}
+            variants={{
+              enter: (d: number) => ({
+                x: d > 0 ? 60 : -60,
+                opacity: 0,
+                scale: 0.82,
+                rotate: d > 0 ? 8 : -8,
+              }),
+              center: { x: 0, opacity: 1, scale: 1, rotate: 0 },
+              exit: (d: number) => ({
+                x: d > 0 ? -60 : 60,
+                opacity: 0,
+                scale: 0.82,
+                rotate: d > 0 ? -8 : 8,
+              }),
+            }}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.5, ease: EASE }}
+            className="absolute"
+            style={{ overflow: "visible" }}
+          >
+            <motion.div
+              animate={{ y: [0, -5, 0] }}
+              transition={{
+                duration: 4.5,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            >
+              <svg
+                width="200"
+                height="200"
+                viewBox="-100 -100 200 200"
+                style={{
+                  overflow: "visible",
+                  filter: `drop-shadow(0 0 24px ${client.color}44) drop-shadow(0 0 60px ${client.color}22)`,
+                }}
+              >
+                <defs>
+                  <radialGradient
+                    id="m-p-body"
+                    cx="31%"
+                    cy="24%"
+                    r="78%"
+                  >
+                    <stop offset="0%" stopColor={node.color.light} />
+                    <stop offset="43%" stopColor={node.color.mid} />
+                    <stop offset="100%" stopColor={node.color.dark} />
+                  </radialGradient>
+                  <radialGradient
+                    id="m-p-limb"
+                    cx="36%"
+                    cy="30%"
+                    r="72%"
+                  >
+                    <stop offset="55%" stopColor="rgba(0,0,0,0)" />
+                    <stop
+                      offset="82%"
+                      stopColor="rgba(10,5,20,0.25)"
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor="rgba(4,2,9,0.84)"
+                    />
+                  </radialGradient>
+                  <linearGradient
+                    id="m-p-rim"
+                    x1="12%"
+                    y1="14%"
+                    x2="90%"
+                    y2="88%"
+                  >
+                    <stop offset="0%" stopColor={node.color.rim} />
+                    <stop
+                      offset="38%"
+                      stopColor="rgba(255,255,255,0.13)"
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor="rgba(5,2,12,0.9)"
+                    />
+                  </linearGradient>
+                  <radialGradient id="m-p-halo">
+                    <stop
+                      offset="0%"
+                      stopColor={node.color.rim}
+                      stopOpacity="0.28"
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor={node.color.mid}
+                      stopOpacity="0"
+                    />
+                  </radialGradient>
+                  <clipPath id="m-p-clip">
+                    <circle r="100" />
+                  </clipPath>
+                  <filter
+                    id="m-p-noise"
+                    x="-15%"
+                    y="-15%"
+                    width="130%"
+                    height="130%"
+                  >
+                    <feTurbulence
+                      type="fractalNoise"
+                      baseFrequency="0.86"
+                      numOctaves="3"
+                      seed="23"
+                    />
+                    <feColorMatrix
+                      type="matrix"
+                      values="0.7 0 0 0 0.2 0 0.32 0 0 0.07 0 0 0.55 0 0.13 0 0 0 0.45 0"
+                    />
+                  </filter>
+                  {node.kind === "ringed" && (
+                    <clipPath id="m-p-front-ring">
+                      <rect x="-180" y="0" width="360" height="180" />
+                    </clipPath>
+                  )}
+                </defs>
+
+                {/* Halo */}
+                <circle r={R * 1.4} fill="url(#m-p-halo)" />
+
+                {/* Ring behind (ringed planets only) */}
+                {node.kind === "ringed" && (
+                  <g transform="rotate(-17)">
+                    <ellipse
+                      rx={R * 1.75}
+                      ry={R * 0.35}
+                      fill="none"
+                      stroke={node.color.rim}
+                      strokeWidth={R * 0.14}
+                      opacity="0.25"
+                    />
+                    <ellipse
+                      rx={R * 1.52}
+                      ry={R * 0.29}
+                      fill="none"
+                      stroke="rgba(255,255,255,0.35)"
+                      strokeWidth="1.1"
+                      opacity="0.5"
+                    />
+                  </g>
+                )}
+
+                {/* Planet body + surface (r=100 space, scaled to R) */}
+                <g transform={`scale(${R / 100})`}>
+                  <circle r="100" fill="url(#m-p-body)" />
+                  <g clipPath="url(#m-p-clip)">
+                    <rect
+                      x="-108"
+                      y="-108"
+                      width="216"
+                      height="216"
+                      filter="url(#m-p-noise)"
+                      opacity="0.28"
+                      className="client-orbit-surface"
+                    />
+                    {node.kind === "banded" || node.kind === "ringed" ? (
+                      <g transform="rotate(-10)">
+                        <ellipse
+                          cx="0"
+                          cy="-48"
+                          rx="110"
+                          ry="12"
+                          fill="rgba(230,214,255,0.18)"
+                        />
+                        <ellipse
+                          cx="-10"
+                          cy="-18"
+                          rx="115"
+                          ry="10"
+                          fill="rgba(31,13,59,0.35)"
+                        />
+                        <ellipse
+                          cx="7"
+                          cy="10"
+                          rx="116"
+                          ry="14"
+                          fill="rgba(210,184,255,0.12)"
+                        />
+                        <ellipse
+                          cx="-8"
+                          cy="42"
+                          rx="110"
+                          ry="12"
+                          fill="rgba(25,10,51,0.42)"
+                        />
+                      </g>
+                    ) : (
+                      <g>
+                        <path
+                          d="M-111 -11 C-72 -46 -51 -20 -21 -42 C8 -63 36 -34 61 -49 C77 -59 99 -47 112 -34 L112 42 C79 25 57 49 34 52 C2 57 -9 35 -37 56 C-67 80 -91 53 -112 48 Z"
+                          fill="rgba(30,10,34,0.42)"
+                        />
+                        {(
+                          [
+                            [-48, -24, 20],
+                            [39, -48, 13],
+                            [55, 40, 23],
+                            [-15, 61, 12],
+                          ] as const
+                        ).map(([cx, cy, r]) => (
+                          <g key={`${cx}-${cy}`}>
+                            <circle
+                              cx={cx}
+                              cy={cy}
+                              r={r}
+                              fill="rgba(22,8,25,0.33)"
+                            />
+                            <circle
+                              cx={cx - r * 0.2}
+                              cy={cy - r * 0.2}
+                              r={r * 0.72}
+                              fill="rgba(247,181,125,0.1)"
+                            />
+                          </g>
+                        ))}
+                      </g>
+                    )}
+                  </g>
+                  <circle r="100" fill="url(#m-p-limb)" />
+                  <circle
+                    r="98.8"
+                    fill="none"
+                    stroke="url(#m-p-rim)"
+                    strokeWidth="2.4"
+                  />
+                </g>
+
+                {/* Orbiting particles */}
+                {[0, 1, 2, 3].map((i) => (
+                  <circle
+                    key={`particle-${i}`}
+                    r={i % 2 === 0 ? 2 : 1.5}
+                    fill={node.color.rim}
+                    opacity={0.5 + (i % 2) * 0.2}
+                    className="m-orbit-particle"
+                    style={{
+                      // @ts-expect-error css custom props
+                      "--particle-radius": `${R + 14 + i * 8}px`,
+                      "--particle-delay": `${i * -2.5}s`,
+                      "--particle-dur": `${8 + i * 2}s`,
+                    }}
+                  />
+                ))}
+
+                {/* Ring front (ringed planets only) */}
+                {node.kind === "ringed" && (
+                  <g
+                    transform="rotate(-17)"
+                    clipPath="url(#m-p-front-ring)"
+                  >
+                    <ellipse
+                      rx={R * 1.75}
+                      ry={R * 0.35}
+                      fill="none"
+                      stroke={node.color.rim}
+                      strokeWidth={R * 0.14}
+                      opacity="0.58"
+                    />
+                    <ellipse
+                      rx={R * 1.52}
+                      ry={R * 0.29}
+                      fill="none"
+                      stroke="rgba(255,255,255,0.42)"
+                      strokeWidth="1.1"
+                      opacity="0.65"
+                    />
+                  </g>
+                )}
+              </svg>
+            </motion.div>
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
+
+      {/* ── Planet label + counter ── */}
+      <motion.div {...stagger(0.25)} className="mt-2 flex items-center gap-3">
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={active}
+            initial={{ opacity: 0, x: direction > 0 ? 12 : -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: direction > 0 ? -12 : 12 }}
+            transition={{ duration: 0.3, ease: EASE }}
+            className="text-[11px] font-semibold uppercase tracking-[0.25em]"
+            style={{ color: client.color }}
+          >
+            {node.label}
+          </motion.p>
+        </AnimatePresence>
+        <span className="text-[10px] tabular-nums tracking-wider text-faint">
+          {String(active + 1).padStart(2, "0")}
+          <span className="mx-0.5 opacity-40">/</span>
+          {String(CLIENT_NODES.length).padStart(2, "0")}
+        </span>
+      </motion.div>
+
+      {/* ── Connector line ── */}
+      <motion.div {...stagger(0.3)} className="m-orbit-connector" aria-hidden>
+        <div
+          className="m-orbit-connector-glow"
+          style={{ background: `${client.color}30` }}
+        />
+      </motion.div>
+
+      {/* ── Client info card ── */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={active}
+          initial={{ opacity: 0, y: 20, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -12, scale: 0.97 }}
+          transition={{ duration: 0.45, ease: EASE }}
+          className="m-orbit-card group w-full max-w-sm"
+          style={{
+            // @ts-expect-error css custom props
+            "--card-accent": client.color,
+          }}
+        >
+          {/* Colored top accent bar */}
+          <div
+            className="absolute inset-x-0 top-0 h-[2px] rounded-t-2xl"
+            style={{ background: `linear-gradient(90deg, transparent, ${client.color}, transparent)` }}
+          />
+
+          {/* Scan-line shimmer overlay */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+            <div className="m-orbit-card-shine" />
+          </div>
+
+          <div className="relative flex items-center gap-3.5">
+            {client.logo && (
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white/95 shadow-[0_2px_8px_rgba(0,0,0,0.15)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={client.logo}
+                  alt=""
+                  className="h-7 w-7 object-contain"
+                />
+              </span>
+            )}
+            <div>
+              <p
+                className="text-[11px] font-bold uppercase leading-tight tracking-[0.18em]"
+                style={{ color: client.color }}
+              >
+                {client.name}
+              </p>
+              <p className="mt-0.5 text-[10px] uppercase tracking-[0.15em] text-faint">
+                Built
+              </p>
+            </div>
+          </div>
+
+          <p className="relative mt-4 text-[13px] leading-[1.65] text-muted">
+            {client.built}
+          </p>
+
+          {client.outcome && (
+            <p
+              className="relative mt-3 flex items-center gap-2 text-sm font-bold"
+              style={{ color: client.color }}
+            >
+              <span
+                className="inline-block h-1.5 w-1.5 rounded-full"
+                style={{ background: client.color, boxShadow: `0 0 6px ${client.color}` }}
+              />
+              {client.outcome}
+            </p>
+          )}
+
+          {client.workId && (
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("open-work", {
+                    detail: {
+                      id: client.workId,
+                      project: client.workProject,
+                    },
+                  }),
+                )
+              }
+              className="group/cs relative mt-4 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] transition-colors duration-300 hover:text-foreground"
+              style={{ color: client.color }}
+            >
+              View case study
+              <span className="transition-transform duration-300 group-hover/cs:translate-x-1">
+                &#8594;
+              </span>
+            </button>
+          )}
+        </motion.div>
+      </AnimatePresence>
+
+      {/* ── Swipe hint ── */}
+      <motion.p
+        {...stagger(0.4)}
+        className="mt-auto flex items-center gap-2 pt-6 text-[10px] uppercase tracking-[0.2em] text-faint"
+      >
+        <span className="text-accent">&#10022;</span> Swipe to explore
+      </motion.p>
+    </div>
+  );
+}
+
 export default function ClientOrbit() {
   const sectionRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<SVGGElement>(null);
@@ -564,16 +1178,6 @@ export default function ClientOrbit() {
   const hoverRef = useRef<number | null>(null);
   const [activeCard, setActiveCard] = useState<ActiveCard | null>(null);
   const [dragging, setDragging] = useState(false);
-  // Mobile shows the whole system (meet) instead of a cropped slice.
-  const [isMobile, setIsMobile] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const update = () => setIsMobile(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
   // Live camera: current values ease toward the *_t targets each frame.
   const camRef = useRef({
     tilt: BASE_TILT,
@@ -778,7 +1382,9 @@ export default function ClientOrbit() {
         <p className="mt-3 text-base text-muted md:text-lg">Real businesses running on things I built.</p>
       </div>
 
-      <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio={isMobile ? "xMidYMid meet" : "xMidYMid slice"} role="img" aria-label="Client systems orbiting a violet sun" onClick={hideClient}>
+      <MobileClientOrbit />
+
+      <svg className="absolute inset-0 hidden h-full w-full md:block" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Client systems orbiting a violet sun" onClick={hideClient}>
         <defs>
           <filter id="client-noise" x="-15%" y="-15%" width="130%" height="130%">
             <feTurbulence type="fractalNoise" baseFrequency="0.86" numOctaves="3" seed="23" />
