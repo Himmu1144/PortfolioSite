@@ -7,11 +7,11 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { hero } from "@/content";
 import { splashState } from "@/components/Splash";
 import LightRain from "@/components/LightRain";
-import NightSky from "@/components/NightSky";
+import NightSky, { type CometRequest } from "@/components/NightSky";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -72,6 +72,16 @@ function MaskedLine({
 export default function Hero() {
   const reduced = useReducedMotion();
   const [ready, setReady] = useState(false);
+  const [cometRequest, setCometRequest] = useState<CometRequest | null>(null);
+  const [skyDiscovered, setSkyDiscovered] = useState(false);
+  const touchStartRef = useRef<{
+    x: number;
+    y: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } | null>(null);
 
   // dmind-style exit: hero stays pinned while the next section slides over it.
   // The hero is sticky (its own rect never moves), so we scrub against raw
@@ -101,17 +111,56 @@ export default function Hero() {
     transition: { delay, duration: 0.7, ease: EASE },
   });
 
+  const launchComet = (x: number, y: number) => {
+    if (reduced) return;
+    setCometRequest({ x, y, nonce: Date.now() });
+    setSkyDiscovered(true);
+  };
+
+  const handleHeroPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
+    // Desktop keeps its cursor-reactive constellation. On a phone, a tap in
+    // the open sky is the equivalent moment of discovery.
+    if (event.pointerType !== "touch" || reduced) return;
+    if (event.target instanceof Element && event.target.closest("a, button")) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    touchStartRef.current = {
+      x: event.clientX,
+      y: event.clientY,
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
+    };
+  };
+
+  const handleHeroPointerUp = (event: ReactPointerEvent<HTMLElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || event.pointerType !== "touch") return;
+    // Do not turn the start of a normal scroll gesture into an interaction.
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 14) return;
+    launchComet(
+      Math.min(0.94, Math.max(0.06, (event.clientX - start.left) / start.width)),
+      Math.min(0.7, Math.max(0.08, (event.clientY - start.top) / start.height)),
+    );
+  };
+
   return (
     <div id="top" className="sticky top-0 h-svh">
       <motion.section
+        onPointerDown={handleHeroPointerDown}
+        onPointerUp={handleHeroPointerUp}
+        onPointerCancel={() => {
+          touchStartRef.current = null;
+        }}
         style={reduced ? undefined : { scale, filter: blur, opacity: dim }}
         className="flex h-full flex-col items-center justify-center overflow-hidden"
       >
-        <NightSky />
+        <NightSky cometRequest={cometRequest} />
         <LightRain />
 
-      <div className="mx-auto w-full max-w-6xl px-6 pt-20 pb-16 text-center">
-        <h1 className="font-[family-name:var(--font-display)] font-bold uppercase leading-[1.02] tracking-tight text-[clamp(2.4rem,6.8vw,5.2rem)]">
+      <div className="mx-auto w-full max-w-6xl px-5 pt-16 pb-10 text-center sm:px-6 sm:pt-20 sm:pb-16">
+        <h1 className="font-[family-name:var(--font-display)] font-bold uppercase leading-[1.02] tracking-tight text-[clamp(2.15rem,6.8vw,5.2rem)]">
           <MaskedLine delay={0.1} ready={ready}>
             {hero.headlineLine1}
           </MaskedLine>
@@ -122,11 +171,11 @@ export default function Hero() {
 
         <motion.div
           {...fadeUp(0.5)}
-          className="mt-12 flex flex-wrap items-center justify-center gap-4"
+          className="mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:mt-12 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
         >
           <a
             href={hero.ctaPrimary.href}
-            className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-accent px-8 py-4 font-medium text-background shadow-[0_1px_0_rgba(255,255,255,0.15)_inset] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform hover:scale-[1.035] hover:shadow-[0_14px_40px_-10px_rgba(124,92,255,0.65)]"
+            className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-accent px-8 py-4 font-medium text-background shadow-[0_1px_0_rgba(255,255,255,0.15)_inset] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform hover:scale-[1.035] hover:shadow-[0_14px_40px_-10px_rgba(124,92,255,0.65)]"
           >
             {/* soft light sweep, one pass on hover */}
             <span className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(105deg,transparent_38%,rgba(255,255,255,0.35)_50%,transparent_62%)] transition-transform duration-700 ease-out group-hover:translate-x-full" aria-hidden />
@@ -137,7 +186,7 @@ export default function Hero() {
           </a>
           <a
             href={hero.ctaSecondary.href}
-            className="group inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-8 py-4 font-medium backdrop-blur-sm transition-[transform,border-color,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform hover:scale-[1.035] hover:border-accent/70 hover:bg-accent/[0.08]"
+            className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-8 py-4 font-medium backdrop-blur-sm transition-[transform,border-color,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform hover:scale-[1.035] hover:border-accent/70 hover:bg-accent/[0.08]"
           >
             <svg
               viewBox="0 0 24 24"
@@ -166,13 +215,23 @@ export default function Hero() {
         </motion.div>
 
         {/* The one quiet proof line */}
-        <motion.p {...fadeUp(0.68)} className="mt-10 text-sm text-muted">
+        <motion.p {...fadeUp(0.68)} className="mt-7 text-sm text-muted sm:mt-10">
           <span className="font-[family-name:var(--font-display)] font-bold text-accent">
             <CountUp value={hero.stat.value} suffix={hero.stat.suffix} />
           </span>{" "}
           {hero.stat.tail}
         </motion.p>
       </div>
+
+      <button
+        type="button"
+        onClick={() => launchComet(0.62, 0.26)}
+        className={`hero-sky-cue absolute bottom-5 right-5 z-10 md:hidden ${skyDiscovered ? "is-discovered" : ""}`}
+        aria-label="Launch a shooting star"
+      >
+        <span aria-hidden>✦</span>
+        <span>tap the sky</span>
+      </button>
       </motion.section>
     </div>
   );

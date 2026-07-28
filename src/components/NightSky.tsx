@@ -11,7 +11,8 @@ import { useEffect, useRef } from "react";
  * Canvas 2D + one SVG; renders only while the hero is on screen.
  */
 
-const STAR_COUNT = 160;
+const DESKTOP_STAR_COUNT = 160;
+const MOBILE_STAR_COUNT = 76;
 const REPEL_R = 110;
 const ACCENT = "124, 92, 255";
 
@@ -24,10 +25,21 @@ type Shot = {
   born: number;
 };
 
-export default function NightSky() {
+export type CometRequest = {
+  x: number;
+  y: number;
+  nonce: number;
+};
+
+export default function NightSky({ cometRequest }: { cometRequest?: CometRequest | null }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const armRef = useRef<SVGGElement>(null);
   const kidRef = useRef<SVGSVGElement>(null);
+  const cometRequestRef = useRef<CometRequest | null>(null);
+
+  useEffect(() => {
+    cometRequestRef.current = cometRequest ?? null;
+  }, [cometRequest]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -41,7 +53,10 @@ export default function NightSky() {
     let h = 0;
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Phone canvases are expensive. A slightly lower pixel density still looks
+      // sharp here because the field is made of glowing points, not fine detail.
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
       w = rect.width;
       h = rect.height;
       canvas.width = Math.round(w * dpr);
@@ -52,7 +67,8 @@ export default function NightSky() {
     window.addEventListener("resize", resize);
 
     // Stars: home position + current offset (for repel)
-    const stars = Array.from({ length: STAR_COUNT }, () => ({
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const stars = Array.from({ length: isMobile ? MOBILE_STAR_COUNT : DESKTOP_STAR_COUNT }, () => ({
       hx: Math.random(),
       hy: Math.random() * 0.82, // keep sky area, off the hill
       ox: 0,
@@ -81,13 +97,13 @@ export default function NightSky() {
     // Shooting stars
     let shots: Shot[] = [];
     let nextSpawn = performance.now() + 1200; // first one arrives quickly
-    const spawn = (now: number) => {
+    const spawn = (now: number, origin?: { x: number; y: number }) => {
       const fromLeft = Math.random() < 0.5;
       const speed = 420 + Math.random() * 220;
       const angle = (18 + Math.random() * 20) * (Math.PI / 180);
       shots.push({
-        x: fromLeft ? -40 : w * (0.25 + Math.random() * 0.75),
-        y: fromLeft ? h * (0.05 + Math.random() * 0.3) : -30,
+        x: origin ? origin.x * w : fromLeft ? -40 : w * (0.25 + Math.random() * 0.75),
+        y: origin ? origin.y * h : fromLeft ? h * (0.05 + Math.random() * 0.3) : -30,
         vx: Math.cos(angle) * speed * (fromLeft ? 1 : Math.random() < 0.5 ? 1 : -1),
         vy: Math.sin(angle) * speed,
         trail: [],
@@ -97,6 +113,7 @@ export default function NightSky() {
     };
 
     let armRot = 0; // current arm rotation (deg, 0 = drawn pose)
+    let lastCometNonce = 0;
 
     let raf: number;
     const draw = (now: number) => {
@@ -141,6 +158,11 @@ export default function NightSky() {
 
       if (!reduced) {
         // ---- Shooting stars ----
+        const request = cometRequestRef.current;
+        if (request && request.nonce !== lastCometNonce) {
+          lastCometNonce = request.nonce;
+          spawn(now, request);
+        }
         if (now > nextSpawn && shots.length < 2) spawn(now);
 
         for (const shot of shots) {
@@ -237,7 +259,7 @@ export default function NightSky() {
       <svg
         ref={kidRef}
         viewBox="0 0 260 150"
-        className="kid-silhouette absolute -bottom-1 left-0 hidden w-[300px] md:block lg:w-[360px]"
+        className="kid-silhouette absolute -bottom-1 left-0 w-[190px] opacity-85 sm:w-[240px] md:w-[300px] md:opacity-100 lg:w-[360px]"
       >
         {/* Hill */}
         <path

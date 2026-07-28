@@ -214,6 +214,44 @@ body {
   }
 }
 
+/* ---------- Hero: touch-first discovery cue ---------- */
+.hero-sky-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(190, 170, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(15, 11, 31, 0.48);
+  color: rgba(231, 224, 255, 0.86);
+  padding: 0.5rem 0.72rem;
+  font-size: 0.65rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 24px rgba(124, 92, 255, 0.12);
+  transition: opacity 350ms ease, transform 350ms ease;
+  touch-action: manipulation;
+  animation: hero-sky-cue-glow 2.5s ease-in-out infinite;
+}
+.hero-sky-cue span:first-child {
+  color: #b9a2ff;
+  font-size: 0.95rem;
+  line-height: 0;
+}
+.hero-sky-cue.is-discovered {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(0.5rem);
+}
+@keyframes hero-sky-cue-glow {
+  0%, 100% { border-color: rgba(190, 170, 255, 0.24); box-shadow: 0 0 12px rgba(124, 92, 255, 0.08); }
+  50% { border-color: rgba(205, 184, 255, 0.72); box-shadow: 0 0 25px rgba(124, 92, 255, 0.32); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-sky-cue { animation: none; }
+}
+
 /* ---------- Night sky kid silhouette ---------- */
 .kid-silhouette {
   filter: drop-shadow(0 0 5px rgba(124, 92, 255, 0.4))
