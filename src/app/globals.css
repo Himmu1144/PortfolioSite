@@ -1189,6 +1189,425 @@ body {
   font-style: normal;
   letter-spacing: 0;
 }
+
+/* Mobile Ground Control is a cinematic side-scroller: the kid stays centered
+   while the moon world slides past in parallax layers, with star fragments to
+   collect and beacons that unlock transmissions. */
+.mobile-moon-runner {
+  touch-action: pan-y;
+}
+.mobile-runner-hud {
+  position: absolute;
+  top: 7.15rem;
+  right: 1.25rem;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.mobile-runner-signals {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 7px;
+  min-width: 71px;
+  color: #bfa8ff;
+  text-align: right;
+  justify-items: end;
+}
+.mobile-runner-signals > span:first-child {
+  grid-column: 1 / -1;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.19em;
+}
+.mobile-runner-signals strong {
+  color: #f3edff;
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+.mobile-runner-signals strong em,
+.mobile-runner-frags strong em {
+  color: #9589aa;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0;
+}
+.mobile-runner-pips {
+  display: flex;
+  align-items: end;
+  gap: 3px;
+}
+.mobile-runner-pips i {
+  width: 5px;
+  height: 5px;
+  border: 1px solid rgba(193, 166, 255, 0.4);
+  border-radius: 999px;
+  background: rgba(117, 82, 179, 0.24);
+}
+.mobile-runner-pips i.is-found {
+  border-color: #f1eaff;
+  background: #ae81ff;
+  box-shadow: 0 0 9px rgba(183, 140, 255, 0.9);
+}
+.mobile-runner-frags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid rgba(171, 134, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(13, 7, 29, 0.72);
+  backdrop-filter: blur(8px);
+}
+.mobile-runner-frags > i {
+  color: #cdb2ff;
+  font-size: 11px;
+  font-style: normal;
+  text-shadow: 0 0 8px rgba(180, 140, 255, 0.9);
+}
+.mobile-runner-frags strong {
+  color: #f3edff;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.mobile-runner-world {
+  position: absolute;
+  left: 0;
+  top: 8rem;
+  width: 100%;
+  height: min(62svh, 570px);
+  /* terrain paths extend below the viewBox so the ground gradient continues
+     to the bottom of the screen instead of ending in a hard band */
+  overflow: visible;
+}
+.mobile-runner-underlay {
+  position: absolute;
+  top: calc(8rem + min(62svh, 570px));
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #05020e;
+}
+.mobile-runner-star {
+  animation: mr-twinkle 2.6s ease-in-out infinite;
+  animation-delay: var(--tw-delay, 0s);
+}
+@keyframes mr-twinkle {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.2; }
+}
+.mobile-runner-beacon text {
+  fill: #dcccff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.mobile-runner-beacon.is-near {
+  animation: mobile-runner-beacon-pulse 1.45s ease-in-out infinite;
+}
+@keyframes mobile-runner-beacon-pulse {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(170, 125, 255, 0.38)); }
+  50% { filter: drop-shadow(0 0 15px rgba(207, 181, 255, 0.92)); }
+}
+.mobile-runner-beam {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: mr-beam-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both, mr-beam-breathe 3.2s ease-in-out 900ms infinite;
+}
+@keyframes mr-beam-rise {
+  from { opacity: 0; transform: scaleY(0); }
+  to { opacity: 0.8; transform: scaleY(1); }
+}
+@keyframes mr-beam-breathe {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.85; }
+}
+.mobile-runner-frag-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mr-frag-float 2.8s ease-in-out infinite;
+  animation-delay: var(--frag-delay, 0s);
+}
+@keyframes mr-frag-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.mobile-runner-frag.is-collected .mobile-runner-frag-inner {
+  animation: mr-frag-pop 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes mr-frag-pop {
+  0% { opacity: 1; transform: scale(1); }
+  40% { opacity: 1; transform: scale(1.9) rotate(45deg); }
+  100% { opacity: 0; transform: scale(0.1) rotate(90deg); }
+}
+.mobile-runner-finish {
+  animation: mobile-runner-beacon-pulse 2.1s ease-in-out infinite;
+}
+.mobile-runner-finish text {
+  fill: #f0e9ff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+.mobile-runner-finish.is-arrived {
+  animation: none;
+  filter: drop-shadow(0 0 18px rgba(207, 181, 255, 0.95));
+}
+.mobile-runner-kid-rig {
+  filter: drop-shadow(0 0 14px rgba(162, 119, 255, 0.5));
+}
+.mobile-runner-dust circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mr-dust 700ms ease-out infinite;
+  opacity: 0;
+}
+.mobile-runner-dust circle:nth-child(2) { animation-delay: 170ms; }
+.mobile-runner-dust circle:nth-child(3) { animation-delay: 340ms; }
+.mobile-runner-dust circle:nth-child(4) { animation-delay: 510ms; }
+@keyframes mr-dust {
+  0% { opacity: 0.75; transform: translate(0, 0) scale(0.5); }
+  100% { opacity: 0; transform: translate(calc(var(--mr-dir, 1) * -22px), -12px) scale(1.25); }
+}
+.mobile-runner-floater {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mr-float 5s ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+}
+@keyframes mr-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-9px) rotate(6deg); }
+}
+.mobile-runner-holo {
+  position: absolute;
+  top: 14.6rem;
+  left: 1.1rem;
+  z-index: 5;
+  width: min(64%, 252px);
+  padding: 11px 13px 12px;
+  border: 1px solid rgba(171, 134, 255, 0.5);
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgba(43, 24, 92, 0.5), rgba(12, 6, 28, 0.58));
+  box-shadow: 0 0 30px rgba(130, 84, 255, 0.24), inset 0 1px rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  animation: mr-holo-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  pointer-events: none;
+}
+.mobile-runner-holo::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: inherit;
+  background: repeating-linear-gradient(to bottom, rgba(190, 160, 255, 0.07) 0 1px, transparent 1px 4px);
+}
+.mobile-runner-holo::after {
+  position: absolute;
+  top: 100%;
+  left: 64%;
+  width: 2px;
+  height: 54px;
+  content: "";
+  background: linear-gradient(to bottom, rgba(188, 155, 255, 0.9), transparent);
+  box-shadow: 0 0 10px rgba(168, 129, 255, 0.8);
+}
+@keyframes mr-holo-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.95); }
+  to { opacity: 1; transform: none; }
+}
+.mobile-runner-holo p {
+  margin: 0;
+  color: #b690ff;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.17em;
+}
+.mobile-runner-holo h3 {
+  margin: 5px 0 0;
+  color: #f4efff;
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: -0.035em;
+}
+.mobile-runner-holo span {
+  display: block;
+  margin-top: 4px;
+  color: #c4bbd4;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.mobile-runner-brief {
+  position: absolute;
+  right: 0;
+  bottom: 7.9rem;
+  left: 0;
+  z-index: 6;
+  text-align: center;
+  pointer-events: none;
+  animation: mr-brief-pulse 2.2s ease-in-out infinite;
+}
+.mobile-runner-brief p {
+  margin: 0;
+  color: #b690ff;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.22em;
+}
+.mobile-runner-brief span {
+  display: block;
+  margin-top: 4px;
+  color: #cfc4e2;
+  font-size: 11px;
+}
+.mobile-runner-brief b { color: #f3edff; }
+@keyframes mr-brief-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.mobile-runner-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: radial-gradient(circle at 50% 58%, rgba(214, 190, 255, 0.5), rgba(120, 70, 230, 0.12) 45%, transparent 75%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+.mobile-runner-flash.is-on {
+  opacity: 1;
+  transition-duration: 90ms;
+}
+.mobile-runner-flare {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: radial-gradient(circle at 50% 62%, rgba(240, 232, 255, 0.9), rgba(150, 100, 255, 0.35) 38%, transparent 72%);
+  pointer-events: none;
+  animation: mr-flare 1100ms ease-out both;
+}
+@keyframes mr-flare {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.mobile-runner-contact {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 8.25rem;
+  left: 1.25rem;
+  z-index: 9;
+  padding: 18px 18px 16px;
+  border: 1px solid rgba(199, 172, 255, 0.55);
+  border-radius: 18px;
+  background: linear-gradient(150deg, rgba(30, 17, 66, 0.94), rgba(9, 5, 21, 0.94));
+  box-shadow: 0 24px 60px rgba(20, 6, 60, 0.6), 0 0 40px rgba(140, 92, 255, 0.28), inset 0 1px rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(14px);
+  text-align: center;
+  animation: mr-contact-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) 350ms both;
+}
+@keyframes mr-contact-rise {
+  from { opacity: 0; transform: translateY(56px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.mobile-runner-contact p {
+  margin: 0;
+  color: #b690ff;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.2em;
+}
+.mobile-runner-contact h3 {
+  margin: 7px 0 0;
+  color: #f6f1ff;
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+.mobile-runner-contact-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #8b5df0;
+  box-shadow: 0 10px 26px rgba(120, 70, 230, 0.45), inset 0 1px rgba(255, 255, 255, 0.28);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mobile-runner-contact-links {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 13px;
+}
+.mobile-runner-contact-links a {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(183, 150, 255, 0.4);
+  border-radius: 12px;
+  background: rgba(20, 11, 42, 0.85);
+  color: #d9c8ff;
+}
+.mobile-runner-controls {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 2rem;
+  left: 1.1rem;
+  z-index: 7;
+  display: grid;
+  grid-template-columns: 56px 1fr 56px;
+  align-items: center;
+  gap: 10px;
+}
+.mobile-runner-controls > button {
+  width: 56px;
+  height: 56px;
+  border: 1px solid rgba(195, 168, 255, 0.55);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(38, 20, 82, 0.92), rgba(13, 7, 29, 0.9));
+  box-shadow: 0 10px 26px rgba(20, 6, 60, 0.5), 0 0 20px rgba(119, 76, 232, 0.22), inset 0 1px rgba(255, 255, 255, 0.09);
+  color: #f2ecff;
+  font-size: 26px;
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  touch-action: none;
+}
+.mobile-runner-controls > button:active {
+  border-color: #ecddff;
+  transform: translateY(2px) scale(0.94);
+  box-shadow: 0 4px 14px rgba(20, 6, 60, 0.5), 0 0 26px rgba(150, 104, 255, 0.4), inset 0 1px rgba(255, 255, 255, 0.12);
+}
+.mobile-runner-controls > button.is-cue {
+  animation: mr-cue 1.6s ease-in-out infinite;
+}
+@keyframes mr-cue {
+  0%, 100% { box-shadow: 0 10px 26px rgba(20, 6, 60, 0.5), 0 0 14px rgba(119, 76, 232, 0.25), inset 0 1px rgba(255, 255, 255, 0.09); }
+  50% { box-shadow: 0 10px 26px rgba(20, 6, 60, 0.5), 0 0 30px rgba(168, 124, 255, 0.65), inset 0 1px rgba(255, 255, 255, 0.12); }
+}
+.mobile-runner-controls-mid {
+  display: grid;
+  place-items: center;
+}
+.mobile-runner-skip {
+  padding: 8px 10px;
+  color: rgba(212, 198, 239, 0.66);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 @keyframes gc-note-settle {
   from { opacity: 0; transform: translateY(-12px) scale(0.975); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -1200,6 +1619,8 @@ body {
 }
 @media (max-width: 767px) {
   .gc-desktop-info { display: none; }
+  .gc-control-dock,
+  .gc-signal-panel { display: none !important; }
   .gc-kid { width: 166px; height: 197px; }
   .gc-control-dock { width: auto; gap: 7px; }
   .gc-control-actions { gap: 7px; }
@@ -1211,6 +1632,17 @@ body {
   .gc-note.is-visited { animation: none; }
   .gc-celebration { display: none; }
   .gc-kid, .gc-post, .gc-finish, .gc-contact-note { transition: none; }
+  .mobile-runner-beacon.is-near,
+  .mobile-runner-finish,
+  .mobile-runner-beam,
+  .mobile-runner-frag-inner,
+  .mobile-runner-star,
+  .mobile-runner-floater,
+  .mobile-runner-holo,
+  .mobile-runner-contact,
+  .mobile-runner-flare,
+  .mobile-runner-brief,
+  .mobile-runner-controls > button.is-cue { animation: none; }
 }
 
 /* ---------- Mobile client orbit polish ---------- */
