@@ -477,9 +477,8 @@ function MobileMoonRunner({
 
         {/* distant planets */}
         <g transform={`translate(${(-progress * TRAVEL * 0.3).toFixed(1)} 0)`}>
+          {/* just the soft sphere: a hard inner disc read as a seam, not a planet */}
           <circle cx="330" cy="205" r="74" fill="url(#mr-planet)" />
-          <circle cx="330" cy="205" r="36" fill="#281058" opacity="0.5" />
-          <circle cx="312" cy="190" r="11" fill="rgba(217,202,255,0.13)" />
           <circle cx="760" cy="176" r="30" fill="url(#mr-planet2)" />
           <ellipse cx="760" cy="176" rx="48" ry="10" fill="none" stroke="rgba(190,160,255,0.38)" strokeWidth="2" transform="rotate(-14 760 176)" />
         </g>

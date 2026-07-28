@@ -985,6 +985,25 @@ body {
   background: rgba(150, 116, 240, 0.22);
   outline: none;
 }
+/* On a phone the banner cannot keep its desktop width: nowrap text pushed it
+   off the left edge. Sit it just under the nav, spanning the screen, wrapping. */
+@media (max-width: 767px) {
+  .gc-win-toast {
+    top: 3.7rem;
+    right: 0.75rem;
+    left: 0.75rem;
+    gap: 10px;
+    padding: 11px 11px 11px 14px;
+  }
+  .gc-win-toast-text {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 3px 7px;
+    white-space: normal;
+  }
+  .gc-win-toast-text b { font-size: 14px; }
+  .gc-win-toast-text em { font-size: 12.5px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .gc-win-toast { transition: opacity 300ms ease; transform: none; }
   .gc-win-toast.is-in::after { animation: none; }
