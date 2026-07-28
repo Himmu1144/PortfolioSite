@@ -12,6 +12,9 @@ import { workCategories, type WorkCategory, type CaseStudy } from "@/content";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const N = workCategories.length;
+// A phone is a guided viewing surface, so lead with the strongest proof point
+// (the CRM that handled 10,600+ leads), then move through the remaining work.
+const MOBILE_WORK_ORDER = [2, 0, 1, 3, 4, 5];
 
 /**
  * Each visual layer has an independent position on the work-map canvas. This
@@ -80,7 +83,8 @@ function SparseStars() {
     let h = 0;
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
       w = rect.width;
       h = rect.height;
       canvas.width = Math.round(w * dpr);
@@ -90,7 +94,8 @@ function SparseStars() {
     resize();
     window.addEventListener("resize", resize);
 
-    const stars = Array.from({ length: 230 }, () => ({
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const stars = Array.from({ length: isMobile ? 100 : 230 }, () => ({
       hx: Math.random(),
       hy: Math.random(),
       ox: 0,
@@ -441,9 +446,11 @@ type Rocket = {
 function RocketFx({
   active,
   targets,
+  mobileTarget,
 }: {
   active: number;
   targets: React.RefObject<(HTMLDivElement | null)[]>;
+  mobileTarget?: React.RefObject<HTMLDivElement | null>;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fx = useRef<{ rockets: Rocket[]; sparks: Spark[]; raf: number; running: boolean }>({
@@ -458,16 +465,23 @@ function RocketFx({
 
     const timer = setTimeout(() => {
       const canvas = canvasRef.current;
-      const el = targets.current?.[active];
+      let el: HTMLElement | null = targets.current?.[active] ?? null;
+      if (el) {
+        const check = el.getBoundingClientRect();
+        if (check.width === 0 && check.height === 0) el = mobileTarget?.current ?? null;
+      } else {
+        el = mobileTarget?.current ?? null;
+      }
       if (!canvas || !el) return;
       const cRect = canvas.getBoundingClientRect();
       const r = el.getBoundingClientRect();
+      const mobile = cRect.width < 768;
       const tx = r.left - cRect.left + r.width / 2;
-      const ty = r.top - cRect.top + r.height / 2 - 14; // aim at the glyph, not the label
-      const fxp = 150;
-      const fyp = cRect.height - 72;
-      const cx = (fxp + tx) / 2 - 100;
-      const cy = Math.min(fyp, ty) - 130;
+      const ty = r.top - cRect.top + r.height / 2 - (mobile ? 0 : 14);
+      const fxp = mobile ? 50 : 150;
+      const fyp = cRect.height - (mobile ? 48 : 72);
+      const cx = (fxp + tx) / 2 - (mobile ? 30 : 100);
+      const cy = Math.min(fyp, ty) - (mobile ? 60 : 130);
 
       const state = fx.current;
       state.rockets = [{ fx: fxp, fy: fyp, cx, cy, tx, ty, t: 0, trail: [] }];
@@ -557,7 +571,7 @@ function RocketFx({
     }, 260);
 
     return () => clearTimeout(timer);
-  }, [active, targets]);
+  }, [active, targets, mobileTarget]);
 
   useEffect(() => {
     const state = fx.current;
@@ -567,7 +581,7 @@ function RocketFx({
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none absolute inset-0 z-20 hidden h-full w-full md:block"
+      className="pointer-events-none absolute inset-0 z-20 h-full w-full"
       aria-hidden
     />
   );
@@ -581,7 +595,7 @@ function TelescopeKid({ aimDeg }: { aimDeg: number | null }) {
   return (
     <svg
       viewBox="0 0 220 120"
-      className="kid-silhouette pointer-events-none absolute -bottom-1 left-0 z-10 hidden w-[290px] md:block lg:w-[330px]"
+      className="kid-silhouette pointer-events-none absolute -bottom-1 left-0 z-10 w-[165px] sm:w-[195px] md:w-[290px] lg:w-[330px]"
       aria-hidden
     >
       <path d="M-10 120 L-10 102 Q70 84 140 100 Q190 110 230 106 L230 120 Z" fill="#0C0C13" />
@@ -738,6 +752,129 @@ function Carousel({
   );
 }
 
+/* ---------- mobile: one guided transmission at a time ---------- */
+function MobileWorkJourney({
+  step,
+  onOpen,
+  constellationRef,
+}: {
+  step: number;
+  onOpen: (categoryIndex: number) => void;
+  constellationRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  const categoryIndex = MOBILE_WORK_ORDER[step];
+  const category = workCategories[categoryIndex];
+  const proof = category.metric
+    ? `${category.metric.value} ${category.metric.label}`
+    : category.tag;
+
+  return (
+    <div className="relative z-10 flex flex-1 flex-col px-6 pb-7 pt-5 md:hidden">
+
+      {/* The map is not squeezed into a phone. The active system gets its own
+          instrument panel, while the rings and stars keep it inside the same
+          world as the desktop sky map. */}
+      <div ref={constellationRef} className="relative mx-auto mt-1 grid h-[clamp(145px,26svh,220px)] w-full max-w-[330px] place-items-center">
+        <div
+          className="pointer-events-none absolute h-[86%] w-[86%] rounded-full border border-accent/20"
+          aria-hidden
+        />
+        <div
+          className="pointer-events-none absolute h-[63%] w-[63%] rounded-full border border-dashed border-accent/25"
+          aria-hidden
+        />
+        <div className="pointer-events-none absolute inset-x-[10%] top-1/2 h-px bg-accent/15" aria-hidden />
+        <div className="pointer-events-none absolute inset-y-[8%] left-1/2 w-px bg-accent/15" aria-hidden />
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={category.id}
+            initial={{ opacity: 0, scale: 0.72, rotate: -8 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            exit={{ opacity: 0, scale: 1.15, rotate: 7 }}
+            transition={{ duration: 0.55, ease: EASE }}
+            className="relative h-[74%] w-[74%]"
+          >
+            <div
+              className="pointer-events-none absolute -inset-10 rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(124,92,255,0.24) 0%, rgba(124,92,255,0.07) 38%, transparent 70%)",
+              }}
+              aria-hidden
+            />
+            <Constellation cat={category} active />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={category.id}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.38, ease: EASE }}
+          className="mt-3 text-center"
+        >
+          <p className="text-[10px] uppercase tracking-[0.26em] text-faint">
+            System 0{step + 1}
+          </p>
+          <h2 className="mt-1 font-[family-name:var(--font-display)] text-[clamp(1.8rem,8vw,2.55rem)] font-bold uppercase leading-[0.94] tracking-tight text-accent [text-shadow:0_0_22px_rgba(124,92,255,0.4)]">
+            {category.name}
+          </h2>
+        </motion.div>
+      </AnimatePresence>
+
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.button
+          key={category.id}
+          type="button"
+          onClick={() => onOpen(categoryIndex)}
+          initial={{ opacity: 0, y: 18, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -10, scale: 0.98 }}
+          transition={{ duration: 0.45, ease: EASE }}
+          className="group relative mt-4 w-full overflow-hidden rounded-2xl border border-accent/30 bg-surface/80 text-left shadow-[0_0_36px_rgba(124,92,255,0.1)] backdrop-blur-md"
+          aria-label={`Open ${category.name} case study`}
+        >
+          <div className="relative aspect-[2.6/1] overflow-hidden bg-surface-2">
+            {category.cover ? (
+              <img
+                src={category.cover}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 group-active:scale-105"
+              />
+            ) : (
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,92,255,0.24),transparent_68%)]" />
+            )}
+            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,8,12,0.12),rgba(8,8,12,0.52))]" />
+            <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-background/60 px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.16em] text-foreground backdrop-blur-sm">
+              Case study ↗
+            </span>
+          </div>
+          <div className="flex items-end justify-between gap-4 p-3.5">
+            <div className="min-w-0">
+              <p className="line-clamp-2 text-xs leading-relaxed text-muted">
+                {category.blurb}
+              </p>
+              {!proof.startsWith("[") && (
+                <p className="mt-2 text-[11px] font-medium tracking-wide text-accent">
+                  {proof}
+                </p>
+              )}
+            </div>
+            <span className="mb-0.5 shrink-0 text-xl text-accent transition-transform duration-300 group-active:translate-x-1">↗</span>
+          </div>
+        </motion.button>
+      </AnimatePresence>
+
+      <span className="absolute bottom-5 right-6 font-[family-name:var(--font-display)] text-sm text-accent/70">
+        <span className="text-accent">0{step + 1}</span>{" "}/ 0{N}
+      </span>
+    </div>
+  );
+}
+
 /* ---------- the sky-map showcase ---------- */
 export default function WorkShowcase() {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -745,9 +882,11 @@ export default function WorkShowcase() {
   const skyRef = useRef<HTMLDivElement>(null);
   const constellationRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const mobileConstellationRef = useRef<HTMLDivElement>(null);
   // The reference opens on CRM Systems; scroll still advances through every
   // category after the visitor starts exploring the map.
   const [active, setActive] = useState(2);
+  const [mobileStep, setMobileStep] = useState(0);
   const [openCat, setOpenCat] = useState<number | null>(null);
   const [openProject, setOpenProject] = useState(0);
   const [aimDeg, setAimDeg] = useState<number | null>(null);
@@ -763,17 +902,25 @@ export default function WorkShowcase() {
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     const idx = Math.min(N - 1, Math.max(0, Math.floor(v * N)));
     setActive(idx);
+    setMobileStep(idx);
   });
 
   // Telescope tracks the active constellation across the sky
   useEffect(() => {
-    const el = constellationRefs.current[active];
+    let el: HTMLElement | null = constellationRefs.current[active] ?? null;
+    if (el) {
+      const check = el.getBoundingClientRect();
+      if (check.width === 0 && check.height === 0) el = mobileConstellationRef.current;
+    } else {
+      el = mobileConstellationRef.current;
+    }
     const sec = sectionRef.current;
     if (!el || !sec) return;
     const s = sec.getBoundingClientRect();
     const r = el.getBoundingClientRect();
-    const kx = s.left + 150;
-    const ky = s.bottom - 100;
+    const mobile = s.width < 768;
+    const kx = s.left + (mobile ? 52 : 150);
+    const ky = s.bottom - (mobile ? 32 : 100);
     const deg =
       (Math.atan2(r.top + r.height / 2 - ky, r.left + r.width / 2 - kx) * 180) /
       Math.PI;
@@ -1057,50 +1204,19 @@ export default function WorkShowcase() {
           })}
         </div>
 
-        {/* ---- Mobile fallback: simple focused list ---- */}
-        <div className="relative flex flex-1 flex-col justify-center gap-1 px-6 md:hidden">
-          {workCategories.map((c, i) => {
-            const isActive = active === i;
-            return (
-              <div key={c.id}>
-                <button
-                  onClick={() => openCategory(i)}
-                  className="flex w-full items-baseline gap-3 py-2 text-left"
-                  style={{ opacity: isActive ? 1 : 0.3 }}
-                >
-                  <span className={`text-xs ${isActive ? "text-accent" : "text-faint"}`}>
-                    0{i + 1}
-                  </span>
-                  <span
-                    className={`font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-none ${
-                      isActive ? "text-accent" : "text-foreground"
-                    }`}
-                  >
-                    {c.name}
-                  </span>
-                </button>
-                {isActive && (
-                  <p className="mb-2 ml-8 text-xs text-muted">
-                    {c.blurb.startsWith("[") ? (
-                      <span className="placeholder">{c.blurb}</span>
-                    ) : (
-                      c.blurb
-                    )}{" "}
-                    <span className="text-accent">Tap to open →</span>
-                  </p>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <MobileWorkJourney
+          step={mobileStep}
+          onOpen={(categoryIndex) => openCategory(categoryIndex)}
+          constellationRef={mobileConstellationRef}
+        />
 
         {/* Progress */}
-        <div className="absolute bottom-6 right-6 z-10 font-[family-name:var(--font-display)] text-sm text-faint">
+        <div className="absolute bottom-6 right-6 z-10 hidden font-[family-name:var(--font-display)] text-sm text-faint md:block">
           <span className="text-accent">0{active + 1}</span> / 0{N}
         </div>
 
         <TelescopeKid aimDeg={aimDeg} />
-        <RocketFx active={active} targets={constellationRefs} />
+        <RocketFx active={active} targets={constellationRefs} mobileTarget={mobileConstellationRef} />
       </section>
 
       {/* Panel + lightbox are portaled to <body> so they escape the section's
