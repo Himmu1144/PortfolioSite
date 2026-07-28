@@ -949,19 +949,6 @@ export default function GroundControl() {
         <span className="gc-signal-pips" aria-hidden>{posts.map((post) => <i key={post.progress} className={walker.trailProgress >= post.progress - 0.018 ? "is-found" : ""} />)}</span>
       </div>
 
-      <div className="relative z-30 mx-5 hidden pt-[100svh] pb-12">
-        <div className="rounded-2xl border border-accent/20 bg-background/75 p-5 backdrop-blur-md">
-          <p className="text-xs font-semibold tracking-[0.24em] text-accent">HOW I WORK</p>
-          <div className="mt-4 space-y-3">{howIWork.map((point, index) => <article key={point.title} className="rounded-xl border border-accent/20 bg-surface/85 p-4"><p className="text-sm font-semibold text-foreground"><span className="mr-1.5 text-accent">{String(index + 1).padStart(2, "0")} ·</span>{point.title}</p><p className="mt-1.5 text-sm leading-5 text-muted">{point.detail}</p></article>)}</div>
-        </div>
-        <div className="mt-4 rounded-2xl border border-accent/35 bg-surface/90 p-5 backdrop-blur-md">
-          <p className="text-xs font-semibold tracking-[0.24em] text-accent">CONTACT</p><h3 className="mt-2 text-lg font-semibold text-foreground">Let&apos;s build something great.</h3>
-          <a href={`mailto:${identity.email}`} className="gc-contact-link mt-3"><span className="gc-contact-icon" aria-hidden><MailIcon /></span>{identity.email}</a>
-          <a {...contactLink(identity.github)} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><GithubIcon /></span>GitHub</a>
-          <a {...contactLink(identity.twitter)} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><XIcon /></span>X / Twitter</a>
-          <a {...contactLink(identity.linkedin)} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><LinkedInIcon /></span>LinkedIn</a>
-        </div>
-      </div>
     </section>
   );
 }

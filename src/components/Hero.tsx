@@ -161,23 +161,28 @@ export default function Hero() {
         <LightRain />
 
       <div className="mx-auto w-full max-w-6xl px-5 text-center sm:px-6">
-        {/* Desktop stays a two-line statement. On phones, these deliberate
-            line breaks create the editorial lockup from the reference. */}
-        <h1 className="hidden font-[family-name:var(--font-display)] font-bold uppercase leading-[1.02] tracking-tight text-[clamp(2.8rem,8.5vw,5.2rem)] md:block">
-          <MaskedLine delay={0.1} ready={ready}>
-            {hero.headlineLine1}
-          </MaskedLine>
-          <MaskedLine delay={0.24} ready={ready}>
-            <span className="text-accent">{hero.headlineLine2}</span>
-          </MaskedLine>
-        </h1>
-
-        <h1 className="font-[family-name:var(--font-display)] font-bold uppercase leading-[1.03] tracking-tight text-[clamp(2.8rem,8.5vw,5.2rem)] md:hidden">
-          {MOBILE_HEADLINE.map((line, index) => (
-            <MaskedLine key={line} delay={0.1 + index * 0.11} ready={ready}>
-              <span className={index >= 2 ? "text-accent" : undefined}>{line}</span>
+        {/* One h1 only — the two lockups are breakpoint-swapped spans inside it,
+            so crawlers see a single top-level heading instead of two. */}
+        <h1 className="font-[family-name:var(--font-display)] font-bold uppercase tracking-tight text-[clamp(2.8rem,8.5vw,5.2rem)]">
+          {/* Desktop stays a two-line statement. */}
+          <span className="hidden leading-[1.02] md:block">
+            <MaskedLine delay={0.1} ready={ready}>
+              {hero.headlineLine1}
             </MaskedLine>
-          ))}
+            <MaskedLine delay={0.24} ready={ready}>
+              <span className="text-accent">{hero.headlineLine2}</span>
+            </MaskedLine>
+          </span>
+
+          {/* On phones, these deliberate line breaks create the editorial
+              lockup from the reference. */}
+          <span className="block leading-[1.03] md:hidden">
+            {MOBILE_HEADLINE.map((line, index) => (
+              <MaskedLine key={line} delay={0.1 + index * 0.11} ready={ready}>
+                <span className={index >= 2 ? "text-accent" : undefined}>{line}</span>
+              </MaskedLine>
+            ))}
+          </span>
         </h1>
 
         <motion.div

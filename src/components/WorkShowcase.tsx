@@ -819,9 +819,11 @@ function MobileWorkJourney({
           <p className="text-[10px] uppercase tracking-[0.26em] text-faint">
             System 0{step + 1}
           </p>
-          <h2 className="mt-1 font-[family-name:var(--font-display)] text-[clamp(1.8rem,8vw,2.55rem)] font-bold uppercase leading-[0.94] tracking-tight text-accent [text-shadow:0_0_22px_rgba(124,92,255,0.4)]">
+          {/* Carousel label, not a heading — it changes as the user scrolls,
+              so it must not act as the section's h2. */}
+          <p className="mt-1 font-[family-name:var(--font-display)] text-[clamp(1.8rem,8vw,2.55rem)] font-bold uppercase leading-[0.94] tracking-tight text-accent [text-shadow:0_0_22px_rgba(124,92,255,0.4)]">
             {category.name}
-          </h2>
+          </p>
         </motion.div>
       </AnimatePresence>
 
@@ -973,6 +975,7 @@ export default function WorkShowcase() {
     >
       <section
         ref={sectionRef}
+        aria-labelledby="work-title"
         className="sticky top-0 flex h-svh flex-col overflow-hidden"
       >
         {/* A restrained central haze: the active constellation supplies the glow. */}
@@ -1013,9 +1016,11 @@ export default function WorkShowcase() {
         <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pt-24 md:pt-28">
           <div className="flex items-center gap-4">
             <span className="h-px w-12 bg-accent" />
-            <p className="text-xs tracking-[0.3em] uppercase text-accent">
+            {/* The section's stable heading. Same classes as the <p> it
+                replaced, so this is a semantic change only. */}
+            <h2 id="work-title" className="text-xs tracking-[0.3em] uppercase text-accent">
               Selected work
-            </p>
+            </h2>
           </div>
         </div>
 

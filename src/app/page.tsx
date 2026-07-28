@@ -10,6 +10,7 @@ import { identity } from "@/content";
 
 export default function Home() {
   return (
+    <>
     <main className="flex-1">
       <JsonLd />
       <Splash />
@@ -22,7 +23,12 @@ export default function Home() {
       <OffersJourney />
       <ClientOrbit />
       <GroundControl />
+      </div>
+    </main>
 
+    {/* Footer lives outside <main> for correct document semantics, but keeps
+        the identical stacking wrapper so it still rides over the sticky hero. */}
+    <div className="relative z-10 bg-background">
       <footer className="mx-auto flex w-full max-w-6xl items-center justify-between px-10 py-8 border-t border-border text-sm text-faint">
         <span>© {new Date().getFullYear()} Himanshu Sharma</span>
         <div className="flex items-center gap-6">
@@ -37,7 +43,7 @@ export default function Home() {
           </a>
         </div>
       </footer>
-      </div>
-    </main>
+    </div>
+    </>
   );
 }

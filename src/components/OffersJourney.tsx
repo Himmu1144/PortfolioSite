@@ -1233,7 +1233,7 @@ export default function OffersJourney() {
 
   return (
     <div ref={wrapRef} id="services" className="relative" style={{ height: "450vh" }}>
-      <section className="sticky top-0 h-svh overflow-hidden">
+      <section aria-labelledby="services-title" className="sticky top-0 h-svh overflow-hidden">
         <JourneyStars />
 
         {/* Edge vignette, same treatment as the sky map */}
@@ -1254,7 +1254,7 @@ export default function OffersJourney() {
               Productized offers
             </p>
           </div>
-          <h2 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold md:text-5xl">
+          <h2 id="services-title" className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold md:text-5xl">
             Seen the sky.
             <br />
             <span className="text-accent">Now let&apos;s put yours in it.</span>
