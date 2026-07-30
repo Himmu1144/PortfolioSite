@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import LenisProvider from "@/components/LenisProvider";
 import Cursor from "@/components/Cursor";
@@ -88,6 +89,9 @@ export default function RootLayout({
         <LenisProvider>{children}</LenisProvider>
         <Grain />
         <Cursor />
+        {/* Vercel Web Analytics: cookieless page views, no consent banner needed.
+            Only sends beacons in production. */}
+        <Analytics />
       </body>
     </html>
   );
