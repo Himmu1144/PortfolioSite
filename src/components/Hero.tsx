@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AnimatePresence,
   motion,
   useInView,
   useReducedMotion,
@@ -15,6 +16,50 @@ import NightSky, { type CometRequest } from "@/components/NightSky";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const MOBILE_HEADLINE = ["I BUILD", "AI SYSTEMS", "THAT RUN", "REAL", "BUSINESSES."];
+
+/**
+ * Alternates the call CTA between its label and the demo number.
+ *
+ * The flip exists to catch the eye — but anyone who has decided to dial needs
+ * the digits to hold still, so hovering freezes it on the number. Mobile never
+ * needs that: the tel: link does the work there.
+ *
+ * Both strings occupy the same grid cell with an invisible sizer holding the
+ * wider width, so the pill never resizes mid-rotation.
+ */
+function FlipLabel({ label, number, held }: { label: string; number: string; held: boolean }) {
+  const reduced = useReducedMotion();
+  const [showNumber, setShowNumber] = useState(false);
+
+  useEffect(() => {
+    if (reduced || held) return;
+    const id = window.setInterval(() => setShowNumber((v) => !v), 3400);
+    return () => window.clearInterval(id);
+  }, [reduced, held]);
+
+  const text = held || reduced ? number : showNumber ? number : label;
+  const widest = label.length >= number.length ? label : number;
+
+  return (
+    <span className="grid">
+      <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-nowrap">
+        {widest}
+      </span>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={text}
+          initial={reduced ? false : { y: "60%", opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={reduced ? undefined : { y: "-60%", opacity: 0 }}
+          transition={{ duration: 0.34, ease: EASE }}
+          className="col-start-1 row-start-1 flex items-center justify-center whitespace-nowrap"
+        >
+          {text}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
 
 function CountUp({ value, suffix }: { value: number; suffix: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -75,6 +120,8 @@ export default function Hero() {
   const [ready, setReady] = useState(false);
   const [cometRequest, setCometRequest] = useState<CometRequest | null>(null);
   const [skyDiscovered, setSkyDiscovered] = useState(false);
+  /** Freezes the call CTA on the number while someone is reaching for it. */
+  const [holdNumber, setHoldNumber] = useState(false);
   const touchStartRef = useRef<{
     x: number;
     y: number;
@@ -202,6 +249,11 @@ export default function Hero() {
           </a>
           <a
             href={hero.ctaSecondary.href}
+            onMouseEnter={() => setHoldNumber(true)}
+            onMouseLeave={() => setHoldNumber(false)}
+            onFocus={() => setHoldNumber(true)}
+            onBlur={() => setHoldNumber(false)}
+            aria-label={`${hero.ctaSecondary.label} on ${hero.ctaSecondary.note}`}
             className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-8 py-4 font-medium backdrop-blur-sm transition-[transform,border-color,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform hover:scale-[1.035] hover:border-accent/70 hover:bg-accent/[0.08]"
           >
             <svg
@@ -226,22 +278,14 @@ export default function Hero() {
                 className="origin-center transition-opacity duration-500 group-hover:opacity-100 opacity-70"
               />
             </svg>
-            {hero.ctaSecondary.label}
+            <FlipLabel
+              label={hero.ctaSecondary.label}
+              number={hero.ctaSecondary.note}
+              held={holdNumber}
+            />
           </a>
         </motion.div>
 
-        {/* The tel: link only does anything on a phone, so the digits have to be
-            readable too — most visitors are at a desk and will dial by hand. */}
-        <motion.p {...fadeUp(0.62)} className="mt-5 text-sm text-muted">
-          <a
-            href={hero.ctaSecondary.href}
-            className="font-[family-name:var(--font-display)] tracking-wide text-foreground transition-colors duration-300 hover:text-accent"
-          >
-            {hero.ctaSecondary.note}
-          </a>
-          <span className="mx-2 opacity-40">·</span>
-          it answers 24/7, no signup
-        </motion.p>
 
         {/* The one quiet proof line */}
         <motion.p {...fadeUp(0.68)} className="mt-7 hidden text-sm text-muted sm:mt-10 sm:block">
