@@ -67,11 +67,33 @@ export async function POST(request: Request) {
       const detail = await res.text();
       console.error("[agent/book] Cal.com rejected:", res.status, detail);
 
-      // Almost always means the slot went in the seconds since we quoted it.
+      // The reason matters enormously to the caller. Reporting an email
+      // problem as "that slot is taken" sends the agent into a loop offering
+      // slots that were never the issue — which is exactly what happened on a
+      // live call before this branch existed.
+      if (/cannot_receive_mail|cannot receive mail|invalid.*email/i.test(detail)) {
+        return Response.json({
+          ok: false,
+          reason: "bad_email",
+          retry: false,
+          say: `I don't think ${email} can receive mail — I might have misheard it. Could you spell out the part before the at sign for me?`,
+        });
+      }
+
+      if (/no_available_users|slot|already booked|not available/i.test(detail)) {
+        return Response.json({
+          ok: false,
+          reason: "slot_taken",
+          retry: true,
+          say: "That slot just got taken while we were talking — let me get you the next few options.",
+        });
+      }
+
       return Response.json({
         ok: false,
-        say: "That slot just got taken while we were talking — let me get you the next few options.",
-        retry: true,
+        reason: "unknown",
+        retry: false,
+        say: "I can't lock that in from here, but I've got your details — Himanshu will email you to confirm.",
       });
     }
 

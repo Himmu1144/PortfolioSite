@@ -78,7 +78,7 @@ export async function POST(request: Request) {
       ok: true,
       timeZone,
       slots,
-      say: `I've got ${speakSlots(slots.map((s) => s.start), timeZone)}. Which works?`,
+      say: `I've got ${speakSlots(slots.map((s) => s.start), timeZone)} Which works for you?`,
     });
   } catch (err) {
     console.error("[agent/availability] lookup failed:", err);

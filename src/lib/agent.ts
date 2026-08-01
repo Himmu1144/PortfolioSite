@@ -105,29 +105,25 @@ export function speakTime(iso: string, timeZone: string): string {
 }
 
 /**
- * Groups slots by day so the agent offers options the way a person would —
- * "Monday the 3rd at 10 AM, 1 PM or 4 PM Eastern, or Tuesday the 4th at 10 AM"
- * — instead of restating the date before every single time.
+ * Renders each slot as a complete, self-contained option.
+ *
+ * An earlier version grouped by day to avoid repetition — "Monday the 3rd at
+ * 7 AM or 1 PM Pacific, or Tuesday the 4th at 7 AM". It reads well on a page
+ * and fails badly by ear: a caller heard that as "Monday the first, seven PM,
+ * first as specific" and lost the thread entirely. Repetition is a small price
+ * next to a caller who cannot parse their own options.
+ *
+ * Each option is a separate sentence so the TTS puts a real pause between them.
  */
 export function speakSlots(slots: string[], timeZone: string): string {
-  const days: { day: string; times: string[]; zone: string }[] = [];
-
-  for (const iso of slots) {
+  const spoken = slots.map((iso) => {
     const { day, time, zone } = describeSlot(iso, timeZone);
-    const existing = days.find((d) => d.day === day);
-    if (existing) existing.times.push(time);
-    else days.push({ day, times: [time], zone });
-  }
+    return `${day} at ${time} ${zone}`;
+  });
 
-  // Day groups always take a comma before the final "or" — without it the two
-  // levels of "or" run together and the sentence stops being parseable by ear.
-  return days
-    .map(
-      ({ day, times, zone }, i) =>
-        // Name the timezone once, on the first group — repeating it grates.
-        `${day} at ${speakList(times)}${i === 0 ? ` ${zone}` : ""}`,
-    )
-    .join(", or ");
+  if (spoken.length === 0) return "";
+  if (spoken.length === 1) return `${spoken[0]}.`;
+  return `${spoken.slice(0, -1).join(". ")}. Or ${spoken[spoken.length - 1]}.`;
 }
 
 function ordinal(n: number) {
