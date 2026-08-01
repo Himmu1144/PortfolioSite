@@ -12,7 +12,10 @@ export const identity = {
   linkedin: "https://www.linkedin.com/in/himanshu-sharma-2b10ba21a/",
   github: "https://github.com/Himmu1144",
   twitter: "https://x.com/TheSoloShipper",
-  demoNumber: "[DEMO-NUMBER]", // Zorrow voice agent live demo line
+  /** Live demo line — Riley answers 24/7, no signup. San Francisco number. */
+  demoNumber: "+1 (628) 277-4324",
+  /** E.164 for tel: links. Keep in sync with demoNumber. */
+  demoNumberTel: "+16282774324",
 };
 
 export const hero = {
@@ -24,7 +27,11 @@ export const hero = {
     tail: "leads handled by my AI systems — in production",
   },
   ctaPrimary: { label: "See the work", href: "#work" },
-  ctaSecondary: { label: "Call my AI agent", href: "#work", note: "[DEMO-NUMBER]" },
+  ctaSecondary: {
+    label: "Call my AI agent",
+    href: `tel:${identity.demoNumberTel}`,
+    note: identity.demoNumber,
+  },
 };
 
 export type GalleryItem = {
@@ -643,7 +650,7 @@ export const offers: Offer[] = [
     turnaround: "5–7 days",
     proof: {
       label: "Call my live demo agent",
-      value: "[DEMO-NUMBER]",
+      value: identity.demoNumber,
       workId: "ai-voice-agents",
     },
   },

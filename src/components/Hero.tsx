@@ -230,6 +230,19 @@ export default function Hero() {
           </a>
         </motion.div>
 
+        {/* The tel: link only does anything on a phone, so the digits have to be
+            readable too — most visitors are at a desk and will dial by hand. */}
+        <motion.p {...fadeUp(0.62)} className="mt-5 text-sm text-muted">
+          <a
+            href={hero.ctaSecondary.href}
+            className="font-[family-name:var(--font-display)] tracking-wide text-foreground transition-colors duration-300 hover:text-accent"
+          >
+            {hero.ctaSecondary.note}
+          </a>
+          <span className="mx-2 opacity-40">·</span>
+          it answers 24/7, no signup
+        </motion.p>
+
         {/* The one quiet proof line */}
         <motion.p {...fadeUp(0.68)} className="mt-7 hidden text-sm text-muted sm:mt-10 sm:block">
           <span className="font-[family-name:var(--font-display)] font-bold text-accent">
