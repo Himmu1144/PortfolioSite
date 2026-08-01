@@ -152,6 +152,32 @@ export function calHeaders(version: string) {
 }
 
 /**
+ * Suppresses repeat sends for the same key inside a short window.
+ *
+ * A live agent can decide to call the same tool several times in a row — during
+ * testing one call produced five identical summary emails in seconds. Prompt
+ * rules are advisory; a prospect receiving five copies is not recoverable, so
+ * the endpoint refuses instead of relying on the model behaving.
+ *
+ * Module scope, so it lives as long as the warm serverless instance. That is
+ * exactly the window that matters: duplicates arrive seconds apart and land on
+ * the same instance. A cold start losing the record only risks one extra send.
+ */
+const recentSends = new Map<string, number>();
+const DEDUPE_WINDOW_MS = 5 * 60 * 1000;
+
+export function alreadySent(key: string): boolean {
+  const now = Date.now();
+  for (const [k, at] of recentSends) {
+    if (now - at > DEDUPE_WINDOW_MS) recentSends.delete(k);
+  }
+  const seen = recentSends.get(key);
+  if (seen && now - seen < DEDUPE_WINDOW_MS) return true;
+  recentSends.set(key, now);
+  return false;
+}
+
+/**
  * Fire-and-report email send. Callers decide whether a failure matters — for
  * the lead notification it must never break the call, so the result is logged
  * and swallowed upstream.

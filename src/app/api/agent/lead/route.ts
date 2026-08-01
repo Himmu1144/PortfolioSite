@@ -1,5 +1,12 @@
 import { inquiryEmail } from "@/content";
-import { authorized, clean, escapeHtml, sendEmail, unauthorized } from "@/lib/agent";
+import {
+  alreadySent,
+  authorized,
+  clean,
+  escapeHtml,
+  sendEmail,
+  unauthorized,
+} from "@/lib/agent";
 
 /**
  * Fires on *every* call, whatever the outcome — booked, transferred, hung up,
@@ -60,6 +67,12 @@ export async function POST(request: Request) {
     "",
     ...captured.map(([label, value]) => `${label}: ${value}`),
   ].join("\n");
+
+  // Same call logged repeatedly is noise, not information.
+  if (alreadySent(`lead:${email ?? name}:${outcome}`)) {
+    console.warn("[agent/lead] duplicate suppressed for", name);
+    return Response.json({ ok: true, duplicate: true });
+  }
 
   // Replying to the notification should reach the caller when we have them.
   const ok = await sendEmail({

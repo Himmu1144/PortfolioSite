@@ -1,6 +1,7 @@
 import { inquiryEmail } from "@/content";
 import {
   EMAIL_RE,
+  alreadySent,
   authorized,
   clean,
   escapeHtml,
@@ -40,6 +41,16 @@ export async function POST(request: Request) {
     return Response.json({
       ok: false,
       say: "I don't think I got that address right — could you spell it out for me?",
+    });
+  }
+
+  // The caller must never receive two copies of this.
+  if (alreadySent(`summary:${email.toLowerCase()}`)) {
+    console.warn("[agent/summary] duplicate suppressed for", email);
+    return Response.json({
+      ok: true,
+      duplicate: true,
+      say: `That's already on its way to ${email}.`,
     });
   }
 
