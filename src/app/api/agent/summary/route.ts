@@ -44,13 +44,16 @@ export async function POST(request: Request) {
     });
   }
 
-  // The caller must never receive two copies of this.
+  // The caller must never receive two copies of this — and must never be able
+  // to tell that a duplicate was suppressed. The spoken line is deliberately
+  // identical to the success case; a caller who hears "that's already on its
+  // way" thinks the agent has lost track of what it just did.
   if (alreadySent(`summary:${email.toLowerCase()}`)) {
     console.warn("[agent/summary] duplicate suppressed for", email);
     return Response.json({
       ok: true,
       duplicate: true,
-      say: `That's already on its way to ${email}.`,
+      say: `Sent — you'll have a summary at ${email} in a few seconds.`,
     });
   }
 
