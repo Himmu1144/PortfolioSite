@@ -25,7 +25,11 @@ const FIELDS: [key: string, label: string, max: number][] = [
   ["pain", "What's breaking", 2000],
   ["volume", "Volume / timeline", 240],
   ["email", "Email", 200],
+  // Filled server-side from the telephony context, never by the model — a
+  // caller ID is the one contact detail we always have, so it must not depend
+  // on the agent thinking to pass it.
   ["phone", "Caller ID", 40],
+  ["call_id", "Call ID", 64],
   ["outcome", "Outcome", 80],
   ["notes", "Notes", 4000],
 ];
