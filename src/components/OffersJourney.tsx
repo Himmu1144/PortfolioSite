@@ -487,13 +487,13 @@ function MissionCard({
           </li>
         ))}
       </ul>
-      {/* Two fixed columns: the Flight-time label would otherwise start
-          wherever the price text ends, shifting between cards. */}
-      <div className="mt-4 grid grid-cols-2 items-start gap-4 border-t border-border pt-3">
+      {/* Label left, value right on one line: with pricing hidden there's only
+          one stat left, and a stacked column looked orphaned. */}
+      <div className="mt-4 space-y-1.5 border-t border-border pt-3">
         {offer.price && (
-          <div>
+          <div className="flex items-baseline justify-between gap-4">
             <p className="text-[9px] uppercase tracking-[0.25em] text-faint">Fuel</p>
-            <p className="mt-0.5 text-sm font-semibold">
+            <p className="text-sm font-semibold">
               {offer.price.startsWith("[") ? (
                 <span className="placeholder">{offer.price}</span>
               ) : (
@@ -502,11 +502,11 @@ function MissionCard({
             </p>
           </div>
         )}
-        <div>
+        <div className="flex items-baseline justify-between gap-4">
           <p className="text-[9px] uppercase tracking-[0.25em] text-faint">
             Flight time
           </p>
-          <p className="mt-0.5 text-sm font-semibold">
+          <p className="text-sm font-semibold">
             {offer.turnaround.startsWith("[") ? (
               <span className="placeholder">{offer.turnaround}</span>
             ) : (
