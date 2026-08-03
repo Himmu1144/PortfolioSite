@@ -629,7 +629,8 @@ export type Offer = {
   /** One-line promise shown under the title. */
   promise: string;
   scope: string[];
-  price: string;
+  /** Optional. Omitted while the site is also used for hiring conversations. */
+  price?: string;
   turnaround: string;
   /** Credibility line above the CTA. `workId` deep-links to that case study. */
   proof?: { label: string; value?: string; workId?: string };
@@ -646,7 +647,6 @@ export const offers: Offer[] = [
       "Call transcripts, recordings, and summaries after every call",
       "Handoff to a human when it matters, plus CRM/lead logging",
     ],
-    price: "From $500 setup",
     turnaround: "5–7 days",
     proof: {
       label: "Call my live demo agent",
@@ -664,7 +664,6 @@ export const offers: Offer[] = [
       "Auto-generated PDFs sent in-chat: quotes, invoices, receipts",
       "Connected to your CRM, or built into a new one",
     ],
-    price: "From $500",
     turnaround: "5–7 days",
     proof: {
       label: "Running in production on 10,600+ leads",
@@ -680,7 +679,6 @@ export const offers: Offer[] = [
       "Workflow automation (n8n / Make) and third-party API integrations",
       "Rescue work: fix, secure, and productionize an app that was AI-built",
     ],
-    price: "From $1,200",
     turnaround: "2–3 weeks",
     proof: { label: "See case studies", workId: "crm-systems" },
   },

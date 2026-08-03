@@ -490,16 +490,18 @@ function MissionCard({
       {/* Two fixed columns: the Flight-time label would otherwise start
           wherever the price text ends, shifting between cards. */}
       <div className="mt-4 grid grid-cols-2 items-start gap-4 border-t border-border pt-3">
-        <div>
-          <p className="text-[9px] uppercase tracking-[0.25em] text-faint">Fuel</p>
-          <p className="mt-0.5 text-sm font-semibold">
-            {offer.price.startsWith("[") ? (
-              <span className="placeholder">{offer.price}</span>
-            ) : (
-              offer.price
-            )}
-          </p>
-        </div>
+        {offer.price && (
+          <div>
+            <p className="text-[9px] uppercase tracking-[0.25em] text-faint">Fuel</p>
+            <p className="mt-0.5 text-sm font-semibold">
+              {offer.price.startsWith("[") ? (
+                <span className="placeholder">{offer.price}</span>
+              ) : (
+                offer.price
+              )}
+            </p>
+          </div>
+        )}
         <div>
           <p className="text-[9px] uppercase tracking-[0.25em] text-faint">
             Flight time
@@ -915,7 +917,7 @@ function MobileJourney({
             </h3>
             <p className="mt-1 line-clamp-1 text-[11px] text-muted">{offer.promise}</p>
             <div className="mt-2 flex items-center justify-between gap-3 border-t border-white/10 pt-2 text-[11px] text-muted">
-              <span>{offer.price}</span><span>{offer.turnaround}</span>
+              {offer.price && <span>{offer.price}</span>}<span>{offer.turnaround}</span>
             </div>
             {offer.proof && (
               <button
