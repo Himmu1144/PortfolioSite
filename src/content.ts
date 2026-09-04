@@ -26,7 +26,7 @@ export const hero = {
     suffix: "+",
     tail: "leads handled by my AI systems — in production",
   },
-  ctaPrimary: { label: "See the work", href: "#work" },
+  ctaPrimary: { label: "See my work", href: "#work" },
   ctaSecondary: {
     label: "Call my AI agent",
     href: `tel:${identity.demoNumberTel}`,
