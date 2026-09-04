@@ -294,10 +294,16 @@ export default function Hero({ mode }: { mode: "portfolio" | "studio" }) {
 
         {/* The one quiet proof line */}
         <motion.p {...fadeUp(0.68)} className="mt-7 hidden text-sm text-muted sm:mt-10 sm:block">
-          <span className="font-[family-name:var(--font-display)] font-bold text-accent">
-            <CountUp value={heroContent.stat.value} suffix={heroContent.stat.suffix} />
-          </span>{" "}
-          {heroContent.stat.tail}
+          {mode === "portfolio" ? (
+            portfolioHero.proofLine
+          ) : (
+            <>
+              <span className="font-[family-name:var(--font-display)] font-bold text-accent">
+                <CountUp value={heroContent.stat.value} suffix={heroContent.stat.suffix} />
+              </span>{" "}
+              {heroContent.stat.tail}
+            </>
+          )}
         </motion.p>
       </div>
 

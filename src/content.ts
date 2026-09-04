@@ -37,10 +37,8 @@ export const hero = {
 /** Neutral home-page positioning for recruiters and client visitors alike. */
 export const portfolioHero = {
   ...hero,
-  stat: {
-    ...hero.stat,
-    tail: "leads managed by systems I built — in production",
-  },
+  proofLine:
+    "Full-stack & AI systems - built, evaluated and engineered for production.",
 };
 
 export type GalleryItem = {
