@@ -704,14 +704,14 @@ export const capabilities: Capability[] = [
   {
     name: "Full-Stack Engineering",
     promise:
-      "Complete products built across interface, backend, data and deployment.",
+      "End-to-end products built across interface, backend, data and deployment - shipped to real users.",
     scope: [
       "React, Next.js and TypeScript frontends",
       "FastAPI, Django, Node.js, REST APIs and WebSockets",
       "PostgreSQL, Supabase, MongoDB and Redis",
       "Authentication, payments, dashboards and admin platforms",
     ],
-    focus: "End-to-end product engineering",
+    focus: "Serving real users in production",
   },
   {
     name: "Applied AI & Real-Time",

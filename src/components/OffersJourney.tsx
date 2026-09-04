@@ -1317,7 +1317,7 @@ export default function OffersJourney({ mode }: { mode: JourneyMode }) {
             </p>
           </div>
           <h2 id="services-title" className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold md:text-5xl">
-            {mode === "portfolio" ? "Full-stack. Applied AI." : "Seen the sky."}
+            {mode === "portfolio" ? "Full-stack & Applied AI." : "Seen the sky."}
             <br />
             <span className="text-accent">
               {mode === "portfolio" ? "Engineered for production." : "Now let's put yours in it."}
