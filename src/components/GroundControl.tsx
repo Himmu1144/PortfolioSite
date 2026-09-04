@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import MoonwalkerKid, { type MoonwalkerFrame } from "@/components/MoonwalkerKid";
-import { howIWork, identity } from "@/content";
+import { howIWork, identity, portfolioHowIWork } from "@/content";
 
 const SCENE_WIDTH = 1600;
 const SCENE_HEIGHT = 900;
@@ -14,6 +14,8 @@ type Direction = -1 | 1;
 type Walker = { progress: number; trailProgress: number; facing: Direction; frame: MoonwalkerFrame };
 type Point = { x: number; y: number };
 type Segment = { from: Point; c1: Point; c2: Point; to: Point; weight: number };
+type GroundMode = "portfolio" | "studio";
+type WorkPrinciple = { title: string; detail: string };
 
 const routeSegments: Segment[] = [
   {
@@ -279,9 +281,19 @@ function GroundStars() {
   return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />;
 }
 
-function ProcessPost({ index, active, visited }: { index: number; active: boolean; visited: boolean }) {
+function ProcessPost({
+  index,
+  active,
+  visited,
+  principles,
+}: {
+  index: number;
+  active: boolean;
+  visited: boolean;
+  principles: WorkPrinciple[];
+}) {
   const stop = posts[index];
-  const content = howIWork[index];
+  const content = principles[index];
   return (
     <>
       <div className={`gc-post ${active ? "is-near" : ""} ${visited ? "is-visited" : ""}`} style={{ left: stop.anchor.x, top: stop.anchor.y }} aria-hidden>
@@ -303,7 +315,7 @@ function ProcessPost({ index, active, visited }: { index: number; active: boolea
   );
 }
 
-function ContactFinish({ arrived }: { arrived: boolean }) {
+function ContactFinish({ arrived, mode }: { arrived: boolean; mode: GroundMode }) {
   return (
     <>
       <div className={`gc-finish ${arrived ? "is-arrived" : ""}`} aria-hidden>
@@ -316,7 +328,7 @@ function ContactFinish({ arrived }: { arrived: boolean }) {
       <aside className={`gc-contact-note ${arrived ? "is-arrived" : ""}`} aria-label="Contact details">
         <span className="gc-note-tail is-top-right" aria-hidden />
         <p className="gc-contact-eyebrow">{arrived ? "TRANSMISSION READY" : "GROUND CHANNEL"}</p>
-        <h3>Let&apos;s build something great.</h3>
+        <h3>{mode === "portfolio" ? "Let's connect." : "Let's build something great."}</h3>
         {arrived && <p className="gc-arrival-message">Happy to answer anything, even if you&apos;re just exploring. Just send a hi.</p>}
         <a href={`mailto:${identity.email}`} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><MailIcon /></span>{identity.email}</a>
         <a {...contactLink(identity.github)} className="gc-contact-link"><span className="gc-contact-icon" aria-hidden><GithubIcon /></span>GitHub</a>
@@ -357,6 +369,8 @@ function MobileMoonRunner({
   signalsFound,
   arrived,
   reduced,
+  mode,
+  principles,
   onPress,
   onRelease,
   onNudge,
@@ -366,6 +380,8 @@ function MobileMoonRunner({
   signalsFound: number;
   arrived: boolean;
   reduced: boolean;
+  mode: GroundMode;
+  principles: WorkPrinciple[];
   onPress: (direction: Direction) => void;
   onRelease: (direction: Direction) => void;
   onNudge: (direction: Direction) => void;
@@ -382,7 +398,7 @@ function MobileMoonRunner({
   const showContact = arrived || reduced;
   const started = reduced || trail > 0.015;
   const activeIndex = showContact ? -1 : posts.findIndex((post) => Math.abs(post.progress - progress) < 0.07 && trail >= post.progress - 0.018);
-  const transmission = activeIndex >= 0 ? howIWork[activeIndex] : null;
+  const transmission = activeIndex >= 0 ? principles[activeIndex] : null;
 
   const [flash, setFlash] = useState(false);
   const prevSignalsRef = useRef(signalsFound);
@@ -598,7 +614,7 @@ function MobileMoonRunner({
       {showContact && (
         <div className="mobile-runner-contact">
           <p>MISSION COMPLETE · CONTACT OPEN</p>
-          <h3>Let&apos;s build yours.</h3>
+          <h3>{mode === "portfolio" ? "Let's connect." : "Let's build yours."}</h3>
           {/* Opens the launch console, same as the nav's "Let's talk" — a form
               converts far better on a phone than handing off to a mail client. */}
           <button
@@ -606,7 +622,7 @@ function MobileMoonRunner({
             className="mobile-runner-contact-cta"
             onClick={() => window.dispatchEvent(new CustomEvent("open-launch"))}
           >
-            Start a mission ↗
+            {mode === "portfolio" ? "Start a conversation ↗" : "Start a mission ↗"}
           </button>
           <div className="mobile-runner-contact-links">
             <a {...contactLink(identity.github)} aria-label="GitHub"><GithubIcon /></a>
@@ -646,7 +662,8 @@ function MobileMoonRunner({
   );
 }
 
-export default function GroundControl() {
+export default function GroundControl({ mode }: { mode: GroundMode }) {
+  const principles = mode === "portfolio" ? portfolioHowIWork : howIWork;
   const sectionRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef(new Set<Direction>());
@@ -894,8 +911,8 @@ export default function GroundControl() {
           </svg>
 
           <div className="gc-desktop-info">
-            {posts.map((post, index) => <ProcessPost key={howIWork[index].title} index={index} active={Math.abs(walker.progress - post.progress) < 0.075} visited={walker.trailProgress >= post.progress - 0.018} />)}
-            <ContactFinish arrived={arrived} />
+            {posts.map((post, index) => <ProcessPost key={principles[index].title} index={index} principles={principles} active={Math.abs(walker.progress - post.progress) < 0.075} visited={walker.trailProgress >= post.progress - 0.018} />)}
+            <ContactFinish arrived={arrived} mode={mode} />
           </div>
           <div
             className={`gc-kid ${idleAttention ? "is-attention" : ""}`}
@@ -924,6 +941,8 @@ export default function GroundControl() {
         signalsFound={signalsFound}
         arrived={arrived}
         reduced={reduced}
+        mode={mode}
+        principles={principles}
         onPress={press}
         onRelease={release}
         onNudge={nudge}
@@ -931,9 +950,9 @@ export default function GroundControl() {
       />
 
       <div className="pointer-events-none absolute left-6 top-28 z-20 max-w-xl sm:left-10 sm:top-32 lg:left-14 lg:top-36">
-        <p className="mb-4 flex items-center gap-3 text-xs font-semibold tracking-[0.28em] text-accent sm:text-sm"><span className="h-px w-8 bg-accent" />GROUND CONTROL</p>
-        <h2 id="ground-control-title" className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-[-0.055em] text-foreground sm:text-5xl lg:text-6xl">Let&apos;s build yours.</h2>
-        <p className="mt-4 max-w-md text-base leading-7 text-muted sm:text-lg">From first step to launch — I&apos;m with you.</p>
+        <p className="mb-4 flex items-center gap-3 text-xs font-semibold tracking-[0.28em] text-accent sm:text-sm"><span className="h-px w-8 bg-accent" />{mode === "portfolio" ? "HOW I WORK" : "GROUND CONTROL"}</p>
+        <h2 id="ground-control-title" className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-[-0.055em] text-foreground sm:text-5xl lg:text-6xl">{mode === "portfolio" ? "From problem to production." : "Let's build yours."}</h2>
+        <p className="mt-4 max-w-md text-base leading-7 text-muted sm:text-lg">{mode === "portfolio" ? "I stay close to the system, the users and the outcome." : "From first step to launch — I'm with you."}</p>
       </div>
 
       <div className={`gc-control-dock absolute bottom-6 left-7 z-30 hidden md:flex ${idleAttention ? "is-attention" : ""}`} aria-label="Moon walk controls">

@@ -762,3 +762,26 @@ export const howIWork = [
       "Short video walkthroughs of what's actually built, plus a quick call whenever something needs a real conversation.",
   },
 ];
+
+export const portfolioHowIWork = [
+  {
+    title: "End-to-end ownership",
+    detail:
+      "I move from ambiguous requirements to architecture, implementation, deployment and iteration while keeping the outcome in view.",
+  },
+  {
+    title: "Production mindset",
+    detail:
+      "Testing, AI evals, failure handling and maintainability are part of the build - not cleanup after launch.",
+  },
+  {
+    title: "Remote collaboration",
+    detail:
+      "Clear async updates, documented decisions and US/EU working-hour overlap keep the team moving.",
+  },
+  {
+    title: "Visible progress",
+    detail:
+      "Working builds and short walkthroughs make progress concrete, with quick calls when a decision needs context.",
+  },
+];

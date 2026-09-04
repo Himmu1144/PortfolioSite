@@ -27,7 +27,7 @@ export default function SiteExperience({ mode }: { mode: "portfolio" | "studio" 
           <WorkShowcase />
           <OffersJourney mode={mode} />
           <ClientOrbit />
-          <GroundControl />
+          <GroundControl mode={mode} />
         </div>
       </main>
 
