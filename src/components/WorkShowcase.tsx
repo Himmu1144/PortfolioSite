@@ -635,6 +635,7 @@ function Carousel({
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const n = gallery.length;
   const activeIsVideo = gallery[i]?.type === "video";
 
@@ -654,12 +655,45 @@ function Carousel({
 
   const go = (idx: number) => setI(((idx % n) + n) % n);
 
+  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    if ((event.target as Element).closest("button, video")) {
+      touchStartRef.current = null;
+      return;
+    }
+    const touch = event.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || n <= 1) return;
+
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+
+    // Treat only a deliberate horizontal gesture as navigation. Vertical
+    // movement remains available for scrolling the case-study panel.
+    if (Math.abs(deltaX) < 44 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.2) return;
+
+    setPaused(true);
+    go(deltaX < 0 ? i + 1 : i - 1);
+  };
+
   return (
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="group relative overflow-hidden rounded-2xl border border-border bg-surface">
+      <div
+        className="group relative touch-pan-y overflow-hidden rounded-2xl border border-border bg-surface"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => {
+          touchStartRef.current = null;
+        }}
+      >
         {/* Sliding track */}
         <div
           className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -686,13 +720,11 @@ function Carousel({
                 />
               </div>
             ) : (
-              <button
+              <div
                 key={g.src}
-                onClick={() => onZoom(g.src, g.fit === "contain", g.caption)}
-                className={`relative aspect-[16/9] w-full shrink-0 cursor-zoom-in overflow-hidden ${
+                className={`relative aspect-[16/9] w-full shrink-0 overflow-hidden ${
                   g.fit === "contain" ? "bg-black" : ""
                 }`}
-                aria-label={g.caption}
               >
                 <img
                   src={g.src}
@@ -703,7 +735,23 @@ function Carousel({
                       : "object-cover object-top"
                   }`}
                 />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onZoom(g.src, g.fit === "contain", g.caption)}
+                  className="absolute inset-0 hidden cursor-zoom-in md:block"
+                  aria-label={`View ${g.caption} fullscreen`}
+                />
+                <button
+                  type="button"
+                  onClick={() => onZoom(g.src, g.fit === "contain", g.caption)}
+                  className="absolute bottom-3 right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/80 text-foreground shadow-lg backdrop-blur-sm transition-colors active:border-accent active:text-accent md:hidden"
+                  aria-label={`View ${g.caption} fullscreen`}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+                    <path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
             ),
           )}
         </div>

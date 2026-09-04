@@ -1665,6 +1665,7 @@ export default function OffersJourney({ mode }: { mode: JourneyMode }) {
 
       <LaunchModal
         open={launchFor !== null}
+        mode={mode}
         offerName={
           launchFor !== null && launchFor >= 0 ? items[launchFor].name : null
         }

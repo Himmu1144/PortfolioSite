@@ -13,6 +13,7 @@ const subscribeNoop = () => () => {};
 
 type Props = {
   open: boolean;
+  mode: "portfolio" | "studio";
   /** Which offer the visitor clicked — carried in as a pre-set chip. */
   offerName?: string | null;
   missionIndex?: number | null;
@@ -314,6 +315,7 @@ function ConsoleStars() {
 
 export default function LaunchModal({
   open,
+  mode,
   offerName,
   missionIndex,
   onClose,
@@ -503,7 +505,7 @@ export default function LaunchModal({
                     {mission}
                   </p>
                   <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-xl font-bold leading-tight">
-                    {offerName ?? "Tell me what you're building"}
+                    {offerName ?? (mode === "portfolio" ? "Start a conversation." : "Tell me what you're building")}
                   </h3>
                 </div>
                 {phase !== "launching" && (
@@ -611,7 +613,7 @@ export default function LaunchModal({
                         rows={3}
                         value={brief}
                         onChange={(e) => setBrief(e.target.value)}
-                        placeholder="What you need, and roughly when."
+                        placeholder={mode === "portfolio" ? "What would you like to discuss?" : "What you need, and roughly when."}
                         className={`${field} mt-1.5 resize-none`}
                         disabled={phase === "launching"}
                       />

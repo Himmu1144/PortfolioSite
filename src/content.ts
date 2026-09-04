@@ -767,7 +767,7 @@ export const portfolioHowIWork = [
   {
     title: "End-to-end ownership",
     detail:
-      "I move from ambiguous requirements to architecture, implementation, deployment and iteration while keeping the outcome in view.",
+      "I turn requirements into working products across architecture, development, deployment and iteration.",
   },
   {
     title: "Production mindset",

@@ -951,8 +951,8 @@ export default function GroundControl({ mode }: { mode: GroundMode }) {
 
       <div className="pointer-events-none absolute left-6 top-28 z-20 max-w-xl sm:left-10 sm:top-32 lg:left-14 lg:top-36">
         <p className="mb-4 flex items-center gap-3 text-xs font-semibold tracking-[0.28em] text-accent sm:text-sm"><span className="h-px w-8 bg-accent" />{mode === "portfolio" ? "HOW I WORK" : "GROUND CONTROL"}</p>
-        <h2 id="ground-control-title" className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-[-0.055em] text-foreground sm:text-5xl lg:text-6xl">{mode === "portfolio" ? "From problem to production." : "Let's build yours."}</h2>
-        <p className="mt-4 max-w-md text-base leading-7 text-muted sm:text-lg">{mode === "portfolio" ? "I stay close to the system, the users and the outcome." : "From first step to launch — I'm with you."}</p>
+        <h2 id="ground-control-title" className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-[-0.055em] text-foreground sm:text-5xl lg:text-6xl">{mode === "portfolio" ? "Built to ship." : "Let's build yours."}</h2>
+        <p className="mt-4 max-w-md text-base leading-7 text-muted sm:text-lg">{mode === "portfolio" ? "Ownership and reliability, end to end." : "From first step to launch — I'm with you."}</p>
       </div>
 
       <div className={`gc-control-dock absolute bottom-6 left-7 z-30 hidden md:flex ${idleAttention ? "is-attention" : ""}`} aria-label="Moon walk controls">
