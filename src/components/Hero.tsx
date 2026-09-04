@@ -9,13 +9,16 @@ import {
   useTransform,
 } from "framer-motion";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { hero } from "@/content";
+import { hero, portfolioHero } from "@/content";
 import { splashState } from "@/components/Splash";
 import LightRain from "@/components/LightRain";
 import NightSky, { type CometRequest } from "@/components/NightSky";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const MOBILE_HEADLINE = ["I BUILD", "AI SYSTEMS", "THAT RUN", "REAL", "BUSINESSES."];
+const MOBILE_HEADLINES = {
+  portfolio: ["FULL-STACK", "& AI ENGINEER", "BUILDING", "PRODUCTION", "SYSTEMS."],
+  studio: ["I BUILD", "AI SYSTEMS", "THAT RUN", "REAL", "BUSINESSES."],
+} as const;
 
 /**
  * Alternates the call CTA between its label and the demo number.
@@ -115,7 +118,9 @@ function MaskedLine({
   );
 }
 
-export default function Hero() {
+export default function Hero({ mode }: { mode: "portfolio" | "studio" }) {
+  const heroContent = mode === "portfolio" ? portfolioHero : hero;
+  const mobileHeadline = MOBILE_HEADLINES[mode];
   const reduced = useReducedMotion();
   const [ready, setReady] = useState(false);
   const [cometRequest, setCometRequest] = useState<CometRequest | null>(null);
@@ -214,17 +219,17 @@ export default function Hero() {
           {/* Desktop stays a two-line statement. */}
           <span className="hidden leading-[1.02] md:block">
             <MaskedLine delay={0.1} ready={ready}>
-              {hero.headlineLine1}
+              {heroContent.headlineLine1}
             </MaskedLine>
             <MaskedLine delay={0.24} ready={ready}>
-              <span className="text-accent">{hero.headlineLine2}</span>
+              <span className="text-accent">{heroContent.headlineLine2}</span>
             </MaskedLine>
           </span>
 
           {/* On phones, these deliberate line breaks create the editorial
               lockup from the reference. */}
           <span className="block leading-[1.03] md:hidden">
-            {MOBILE_HEADLINE.map((line, index) => (
+            {mobileHeadline.map((line, index) => (
               <MaskedLine key={line} delay={0.1 + index * 0.11} ready={ready}>
                 <span className={index >= 2 ? "text-accent" : undefined}>{line}</span>
               </MaskedLine>
@@ -237,23 +242,23 @@ export default function Hero() {
           className="mx-auto mt-9 flex w-full max-w-[85%] flex-col items-stretch justify-center gap-3 sm:mt-12 sm:max-w-none sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
         >
           <a
-            href={hero.ctaPrimary.href}
+            href={heroContent.ctaPrimary.href}
             className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-accent px-8 py-4 font-medium text-background shadow-[0_1px_0_rgba(255,255,255,0.15)_inset] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform hover:scale-[1.035] hover:shadow-[0_14px_40px_-10px_rgba(124,92,255,0.65)]"
           >
             {/* soft light sweep, one pass on hover */}
             <span className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(105deg,transparent_38%,rgba(255,255,255,0.35)_50%,transparent_62%)] transition-transform duration-700 ease-out group-hover:translate-x-full" aria-hidden />
-            <span className="relative">{hero.ctaPrimary.label}</span>
+            <span className="relative">{heroContent.ctaPrimary.label}</span>
             <span className="relative transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1">
               ↗
             </span>
           </a>
           <a
-            href={hero.ctaSecondary.href}
+            href={heroContent.ctaSecondary.href}
             onMouseEnter={() => setHoldNumber(true)}
             onMouseLeave={() => setHoldNumber(false)}
             onFocus={() => setHoldNumber(true)}
             onBlur={() => setHoldNumber(false)}
-            aria-label={`${hero.ctaSecondary.label} on ${hero.ctaSecondary.note}`}
+            aria-label={`${heroContent.ctaSecondary.label} on ${heroContent.ctaSecondary.note}`}
             className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-8 py-4 font-medium backdrop-blur-sm transition-[transform,border-color,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform hover:scale-[1.035] hover:border-accent/70 hover:bg-accent/[0.08]"
           >
             <svg
@@ -279,8 +284,8 @@ export default function Hero() {
               />
             </svg>
             <FlipLabel
-              label={hero.ctaSecondary.label}
-              number={hero.ctaSecondary.note}
+              label={heroContent.ctaSecondary.label}
+              number={heroContent.ctaSecondary.note}
               held={holdNumber}
             />
           </a>
@@ -290,9 +295,9 @@ export default function Hero() {
         {/* The one quiet proof line */}
         <motion.p {...fadeUp(0.68)} className="mt-7 hidden text-sm text-muted sm:mt-10 sm:block">
           <span className="font-[family-name:var(--font-display)] font-bold text-accent">
-            <CountUp value={hero.stat.value} suffix={hero.stat.suffix} />
+            <CountUp value={heroContent.stat.value} suffix={heroContent.stat.suffix} />
           </span>{" "}
-          {hero.stat.tail}
+          {heroContent.stat.tail}
         </motion.p>
       </div>
 

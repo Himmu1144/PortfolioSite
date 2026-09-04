@@ -12,7 +12,7 @@ export const siteName = "Himanshu Sharma";
 export const defaultTitle = "Himanshu Sharma — Full-stack & AI Developer";
 
 export const defaultDescription =
-  "I build AI systems that run real businesses — voice agents, WhatsApp automation, and CRMs live in production. 10,600+ leads managed.";
+  "Full-stack and AI engineer building production systems across real-time voice, SaaS platforms, CRMs and business automation.";
 
 /** Profiles used for schema.org `sameAs` and social verification. */
 export const sameAs = [identity.github, identity.twitter, identity.linkedin];

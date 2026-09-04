@@ -13,14 +13,14 @@ import { identity } from "@/content";
  * use the same composition until the home-page copy is neutralized section by
  * section; keeping it here prevents the large page shell from being duplicated.
  */
-export default function SiteExperience() {
+export default function SiteExperience({ mode }: { mode: "portfolio" | "studio" }) {
   return (
     <>
       <main className="flex-1">
         <JsonLd />
         <Splash />
         <Nav />
-        <Hero />
+        <Hero mode={mode} />
 
         {/* Everything after the hero rides OVER it as it shrinks and blurs away */}
         <div className="relative z-10 bg-background">

@@ -34,6 +34,17 @@ export const hero = {
   },
 };
 
+/** Neutral home-page positioning for recruiters and client visitors alike. */
+export const portfolioHero = {
+  ...hero,
+  headlineLine1: "Full-stack & AI engineer",
+  headlineLine2: "Building production systems.",
+  stat: {
+    ...hero.stat,
+    tail: "leads managed by systems I built — in production",
+  },
+};
+
 export type GalleryItem = {
   /** Image path, or the video file path when `type` is "video". */
   src: string;

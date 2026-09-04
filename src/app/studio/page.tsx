@@ -15,5 +15,5 @@ export const metadata: Metadata = {
 };
 
 export default function StudioPage() {
-  return <SiteExperience />;
+  return <SiteExperience mode="studio" />;
 }
