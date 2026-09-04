@@ -2,10 +2,34 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { offers } from "@/content";
+import { capabilities, offers } from "@/content";
 import LaunchModal from "@/components/LaunchModal";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+type JourneyMode = "portfolio" | "studio";
+
+type JourneyItem = {
+  name: string;
+  promise: string;
+  scope: string[];
+  metaLabel: string;
+  metaValue: string;
+  price?: string;
+  proof?: { label: string; value?: string; workId?: string };
+};
+
+const STUDIO_ITEMS: JourneyItem[] = offers.map((offer) => ({
+  ...offer,
+  metaLabel: "Flight time",
+  metaValue: offer.turnaround,
+}));
+
+const PORTFOLIO_ITEMS: JourneyItem[] = capabilities.map((capability) => ({
+  ...capability,
+  metaLabel: "Focus",
+  metaValue: capability.focus,
+}));
 
 /**
  * Section 3 — "The Journey": the kid leaves the hill riding a rocket along a
@@ -456,12 +480,15 @@ function DebrisField({
 /* ================= mission card ================= */
 function MissionCard({
   index,
+  item,
+  mode,
   onLaunch,
 }: {
   index: number;
+  item: JourneyItem;
+  mode: JourneyMode;
   onLaunch: (index: number) => void;
 }) {
-  const offer = offers[index];
   return (
     <motion.div
       initial={{ opacity: 0, y: 18, scale: 0.95 }}
@@ -471,16 +498,16 @@ function MissionCard({
       className="w-[330px] rounded-2xl border border-accent/25 bg-surface/85 p-5 shadow-[0_0_44px_rgba(124,92,255,0.13)] backdrop-blur-md"
     >
       <p className="text-[10px] uppercase tracking-[0.3em] text-accent">
-        Mission 0{index + 1}
+        {mode === "portfolio" ? "Capability" : "Mission"} 0{index + 1}
       </p>
       <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-xl font-bold">
-        {offer.name}
+        {item.name}
       </h3>
       <p className="mt-2 text-[13px] leading-snug text-foreground/80">
-        {offer.promise}
+        {item.promise}
       </p>
       <ul className="mt-3 space-y-1.5">
-        {offer.scope.map((s) => (
+        {item.scope.map((s) => (
           <li key={s} className="flex gap-2 text-xs leading-relaxed text-muted">
             <span className="mt-px shrink-0 text-accent">✦</span>
             {s}
@@ -490,49 +517,49 @@ function MissionCard({
       {/* Label left, value right on one line: with pricing hidden there's only
           one stat left, and a stacked column looked orphaned. */}
       <div className="mt-4 space-y-1.5 border-t border-border pt-3">
-        {offer.price && (
+        {item.price && (
           <div className="flex items-baseline justify-between gap-4">
             <p className="text-[9px] uppercase tracking-[0.25em] text-faint">Fuel</p>
             <p className="text-sm font-semibold">
-              {offer.price.startsWith("[") ? (
-                <span className="placeholder">{offer.price}</span>
+              {item.price.startsWith("[") ? (
+                <span className="placeholder">{item.price}</span>
               ) : (
-                offer.price
+                item.price
               )}
             </p>
           </div>
         )}
         <div className="flex items-baseline justify-between gap-4">
           <p className="text-[9px] uppercase tracking-[0.25em] text-faint">
-            Flight time
+            {item.metaLabel}
           </p>
           <p className="text-sm font-semibold">
-            {offer.turnaround.startsWith("[") ? (
-              <span className="placeholder">{offer.turnaround}</span>
+            {item.metaValue.startsWith("[") ? (
+              <span className="placeholder">{item.metaValue}</span>
             ) : (
-              offer.turnaround
+              item.metaValue
             )}
           </p>
         </div>
       </div>
-      {offer.proof && (
+      {mode === "studio" && item.proof && (
         <button
           type="button"
           onClick={() => {
-            if (offer.proof?.workId) {
+            if (item.proof?.workId) {
               window.dispatchEvent(
-                new CustomEvent("open-work", { detail: offer.proof.workId }),
+                new CustomEvent("open-work", { detail: item.proof.workId }),
               );
             }
           }}
           className="group/proof mt-3 flex w-full items-start gap-1.5 text-left text-[11px] leading-snug text-muted transition-colors hover:text-accent"
         >
           <span>
-            {offer.proof.label}
-            {offer.proof.value && (
+            {item.proof.label}
+            {item.proof.value && (
               <>
                 {" "}
-                <span className="placeholder">{offer.proof.value}</span>
+                <span className="placeholder">{item.proof.value}</span>
               </>
             )}
           </span>
@@ -541,13 +568,23 @@ function MissionCard({
           </span>
         </button>
       )}
-      <button
-        type="button"
-        onClick={() => onLaunch(index)}
-        className="mt-3 block w-full rounded-lg bg-accent py-2.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-background transition-all duration-300 hover:shadow-[0_0_24px_rgba(124,92,255,0.5)]"
-      >
-        Initiate launch →
-      </button>
+      {(mode === "studio" || item.proof?.workId) && (
+        <button
+          type="button"
+          onClick={() => {
+            if (mode === "portfolio" && item.proof?.workId) {
+              window.dispatchEvent(
+                new CustomEvent("open-work", { detail: item.proof.workId }),
+              );
+              return;
+            }
+            onLaunch(index);
+          }}
+          className="mt-3 block w-full rounded-lg bg-accent py-2.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-background transition-all duration-300 hover:shadow-[0_0_24px_rgba(124,92,255,0.5)]"
+        >
+          {mode === "portfolio" ? `${item.proof?.label} →` : "Initiate launch →"}
+        </button>
+      )}
     </motion.div>
   );
 }
@@ -742,9 +779,13 @@ function MobileRocket({ rocketRef }: { rocketRef: React.RefObject<SVGGElement | 
 
 function MobileJourney({
   wrapRef,
+  items,
+  mode,
   onLaunch,
 }: {
   wrapRef: React.RefObject<HTMLDivElement | null>;
+  items: JourneyItem[];
+  mode: JourneyMode;
   onLaunch: (index: number) => void;
 }) {
   const pathRef = useRef<SVGPathElement>(null);
@@ -776,7 +817,7 @@ function MobileJourney({
       rocketRef.current?.setAttribute("transform", `translate(${point.x} ${point.y}) rotate(${angle})`);
       flownRef.current?.setAttribute("stroke-dasharray", `${progress * total} ${total}`);
 
-      const nextMission = Math.min(offers.length - 1, Math.floor(progress * offers.length));
+      const nextMission = Math.min(items.length - 1, Math.floor(progress * items.length));
       if (nextMission !== shownMission) {
         shownMission = nextMission;
         setMission(nextMission);
@@ -795,9 +836,9 @@ function MobileJourney({
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [wrapRef]);
+  }, [items.length, wrapRef]);
 
-  const offer = offers[mission];
+  const item = items[mission];
   const resetParallax = () => {
     routeLayerRef.current?.setAttribute("transform", "translate(0 0)");
     planetLayerRef.current?.setAttribute("transform", "translate(0 0)");
@@ -898,7 +939,7 @@ function MobileJourney({
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          key={offer.name}
+          key={item.name}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
@@ -910,44 +951,63 @@ function MobileJourney({
           </div>
           <div className="mobile-transmission-panel rounded-xl border border-accent/35 bg-[#0a0a0d]/82 p-3.5 shadow-[0_0_32px_rgba(124,92,255,0.18)] backdrop-blur-md">
             <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-accent">
-              Incoming transmission · Mission 0{mission + 1}
+              Incoming transmission · {mode === "portfolio" ? "Capability" : "Mission"} 0{mission + 1}
             </p>
             <h3 className="mt-1 font-[family-name:var(--font-display)] text-base font-bold leading-tight text-foreground">
-              {offer.name}
+              {item.name}
             </h3>
-            <p className="mt-1 line-clamp-1 text-[11px] text-muted">{offer.promise}</p>
+            <p className="mt-1 line-clamp-1 text-[11px] text-muted">{item.promise}</p>
+            {mode === "portfolio" && (
+              <ul className="mt-2 space-y-1">
+                {item.scope.map((scopeItem) => (
+                  <li key={scopeItem} className="flex gap-1.5 text-[10px] leading-snug text-muted">
+                    <span className="shrink-0 text-accent">✦</span>
+                    <span>{scopeItem}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="mt-2 flex items-center justify-between gap-3 border-t border-white/10 pt-2 text-[11px] text-muted">
-              {offer.price && <span>{offer.price}</span>}<span>{offer.turnaround}</span>
+              {item.price && <span>{item.price}</span>}<span>{item.metaValue}</span>
             </div>
-            {offer.proof && (
+            {mode === "studio" && item.proof && (
               <button
                 type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent("open-work", { detail: offer.proof?.workId }))}
+                onClick={() => window.dispatchEvent(new CustomEvent("open-work", { detail: item.proof?.workId }))}
                 className="mt-2 flex w-full items-center justify-between text-left text-[11px] text-muted transition-colors active:text-accent"
               >
-                <span>{offer.proof.label}</span><span className="text-accent">→</span>
+                <span>{item.proof.label}</span><span className="text-accent">→</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => onLaunch(mission)}
-              className="mt-2.5 w-full rounded-md bg-accent py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-background shadow-[0_0_22px_rgba(124,92,255,0.35)]"
-            >
-              Initiate launch →
-            </button>
+            {(mode === "studio" || item.proof?.workId) && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (mode === "portfolio" && item.proof?.workId) {
+                    window.dispatchEvent(new CustomEvent("open-work", { detail: item.proof.workId }));
+                    return;
+                  }
+                  onLaunch(mission);
+                }}
+                className="mt-2.5 w-full rounded-md bg-accent py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-background shadow-[0_0_22px_rgba(124,92,255,0.35)]"
+              >
+                {mode === "portfolio" ? `${item.proof?.label} →` : "Initiate launch →"}
+              </button>
+            )}
           </div>
         </motion.div>
       </AnimatePresence>
 
       <div className="absolute bottom-6 right-6 z-30 font-[family-name:var(--font-display)] text-xs text-faint">
-        <span className="text-accent">Mission 0{mission + 1}</span> / 03
+        <span className="text-accent">{mode === "portfolio" ? "Capability" : "Mission"} 0{mission + 1}</span> / 03
       </div>
     </div>
   );
 }
 
 /* ================= the journey ================= */
-export default function OffersJourney() {
+export default function OffersJourney({ mode }: { mode: JourneyMode }) {
+  const items = mode === "portfolio" ? PORTFOLIO_ITEMS : STUDIO_ITEMS;
   const wrapRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const flownRef = useRef<SVGPathElement>(null);
@@ -1253,13 +1313,15 @@ export default function OffersJourney() {
           <div className="flex items-center gap-4">
             <span className="h-px w-12 bg-accent" />
             <p className="text-xs tracking-[0.3em] uppercase text-accent">
-              Productized offers
+              {mode === "portfolio" ? "Technical capabilities" : "Productized offers"}
             </p>
           </div>
           <h2 id="services-title" className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold md:text-5xl">
-            Seen the sky.
+            {mode === "portfolio" ? "Full-stack. Applied AI." : "Seen the sky."}
             <br />
-            <span className="text-accent">Now let&apos;s put yours in it.</span>
+            <span className="text-accent">
+              {mode === "portfolio" ? "Engineered for production." : "Now let's put yours in it."}
+            </span>
           </h2>
         </div>
 
@@ -1459,7 +1521,7 @@ export default function OffersJourney() {
                   letterSpacing={4}
                   style={{ textTransform: "uppercase", transition: "fill 0.4s" }}
                 >
-                  {`0${i + 1} · ${offers[i].name}`}
+                  {`0${i + 1} · ${items[i].name}`}
                 </text>
               </g>
             );
@@ -1547,7 +1609,7 @@ export default function OffersJourney() {
               <div className="pointer-events-auto">
                 <AnimatePresence>
                   {activeCard === i && (
-                    <MissionCard index={i} onLaunch={setLaunchFor} />
+                    <MissionCard index={i} item={items[i]} mode={mode} onLaunch={setLaunchFor} />
                   )}
                 </AnimatePresence>
               </div>
@@ -1566,15 +1628,26 @@ export default function OffersJourney() {
               className="absolute bottom-16 right-6 z-30 hidden max-w-xs text-right md:block lg:right-12"
             >
               <p className="text-sm leading-relaxed text-muted">
-                Your project isn&apos;t on this map yet.
+                {mode === "portfolio"
+                  ? "Built across the stack. Proven in production."
+                  : "Your project isn't on this map yet."}
               </p>
-              <button
-                type="button"
-                onClick={() => setLaunchFor(-1)}
-                className="mt-3 inline-block rounded-lg border border-accent/40 bg-surface/70 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-accent backdrop-blur-sm transition-all duration-300 hover:bg-accent hover:text-background hover:shadow-[0_0_28px_rgba(124,92,255,0.45)]"
-              >
-                Chart it with me →
-              </button>
+              {mode === "portfolio" ? (
+                <a
+                  href="#clients"
+                  className="mt-3 inline-block rounded-lg border border-accent/40 bg-surface/70 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-accent backdrop-blur-sm transition-all duration-300 hover:bg-accent hover:text-background hover:shadow-[0_0_28px_rgba(124,92,255,0.45)]"
+                >
+                  See systems in orbit →
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setLaunchFor(-1)}
+                  className="mt-3 inline-block rounded-lg border border-accent/40 bg-surface/70 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-accent backdrop-blur-sm transition-all duration-300 hover:bg-accent hover:text-background hover:shadow-[0_0_28px_rgba(124,92,255,0.45)]"
+                >
+                  Chart it with me →
+                </button>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -1582,18 +1655,18 @@ export default function OffersJourney() {
         {/* Progress */}
         <div className="absolute bottom-6 right-6 z-10 hidden font-[family-name:var(--font-display)] text-sm text-faint md:block">
           <span className="text-accent">
-            Mission {activeCard !== null ? `0${activeCard + 1}` : "——"}
+            {mode === "portfolio" ? "Capability" : "Mission"} {activeCard !== null ? `0${activeCard + 1}` : "——"}
           </span>{" "}
           / 03
         </div>
 
-        <MobileJourney wrapRef={wrapRef} onLaunch={setLaunchFor} />
+        <MobileJourney wrapRef={wrapRef} items={items} mode={mode} onLaunch={setLaunchFor} />
       </section>
 
       <LaunchModal
         open={launchFor !== null}
         offerName={
-          launchFor !== null && launchFor >= 0 ? offers[launchFor].name : null
+          launchFor !== null && launchFor >= 0 ? items[launchFor].name : null
         }
         missionIndex={launchFor !== null && launchFor >= 0 ? launchFor : null}
         onClose={() => setLaunchFor(null)}

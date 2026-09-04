@@ -691,6 +691,55 @@ export const offers: Offer[] = [
   },
 ];
 
+export type Capability = {
+  name: string;
+  promise: string;
+  scope: string[];
+  focus: string;
+  proof?: { label: string; workId: string };
+};
+
+/** Recruiter-neutral capability story used by the root portfolio journey. */
+export const capabilities: Capability[] = [
+  {
+    name: "Full-Stack Engineering",
+    promise:
+      "Complete products built across interface, backend, data and deployment.",
+    scope: [
+      "React, Next.js and TypeScript frontends",
+      "FastAPI, Django, Node.js, REST APIs and WebSockets",
+      "PostgreSQL, Supabase, MongoDB and Redis",
+      "Authentication, payments, dashboards and admin platforms",
+    ],
+    focus: "End-to-end product engineering",
+  },
+  {
+    name: "Applied AI & Real-Time",
+    promise:
+      "AI systems built around retrieval, orchestration, real-time interaction and measurable behaviour.",
+    scope: [
+      "LLM integration, RAG pipelines and vector retrieval",
+      "LangGraph agents, tool calling and structured outputs",
+      "LiveKit and real-time STT → LLM → TTS voice pipelines",
+      "CatBoost, YOLOv8 and human-in-the-loop workflows",
+    ],
+    focus: "Applied AI systems",
+    proof: { label: "Explore Zorrow Voice AI", workId: "ai-voice-agents" },
+  },
+  {
+    name: "Evals & Reliability",
+    promise:
+      "The testing and safeguards that turn a working AI demo into dependable production software.",
+    scope: [
+      "AI evaluations and regression testing",
+      "Retries, fallbacks and graceful degradation",
+      "Latency profiling, logging and failure analysis",
+      "Docker, CI/CD, cloud deployment and monitoring",
+    ],
+    focus: "Production engineering",
+  },
+];
+
 export const howIWork = [
   {
     title: "Milestone based payment",

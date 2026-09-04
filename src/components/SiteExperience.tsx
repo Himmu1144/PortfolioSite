@@ -25,7 +25,7 @@ export default function SiteExperience({ mode }: { mode: "portfolio" | "studio" 
         {/* Everything after the hero rides OVER it as it shrinks and blurs away */}
         <div className="relative z-10 bg-background">
           <WorkShowcase />
-          <OffersJourney />
+          <OffersJourney mode={mode} />
           <ClientOrbit />
           <GroundControl />
         </div>
