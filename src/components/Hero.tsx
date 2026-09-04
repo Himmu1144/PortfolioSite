@@ -16,7 +16,7 @@ import NightSky, { type CometRequest } from "@/components/NightSky";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const MOBILE_HEADLINES = {
-  portfolio: ["FULL-STACK", "& AI ENGINEER", "BUILDING", "PRODUCTION", "SYSTEMS."],
+  portfolio: ["I BUILD", "AI SYSTEMS", "THAT RUN", "REAL", "BUSINESSES."],
   studio: ["I BUILD", "AI SYSTEMS", "THAT RUN", "REAL", "BUSINESSES."],
 } as const;
 
